@@ -496,7 +496,7 @@ ${corps}
       conseil = `<section class="carte demi"><small>Le conseil du jour</small><h2>${net(C.t)}</h2><button class="lien" data-a="aller" data-id="conseil-${C.id}">Lire en ${C.min} min${ic('droite')}</button>${E.length ? `<div><h2>J’essaie aujourd’hui</h2>${E.map((x) => coche('fait', x.id, x.t, EVOLUTIONS[x.e].nom, estFait(x.id))).join('')}</div>` : ''}</section>`,
       ajuster = `<section class="carte demi"><h2>Besoin d’ajuster ?</h2><div class="rang"><button class="verre" data-a="ecrire">${ic('plume')}Écrire mes tâches</button><button class="verre" data-a="retard">J’ai pris du retard</button><button class="verre" data-a="bilan">Bilan du soir</button></div></section>`;
     return `<div class="ciel">${PAYSAGE()}<div><h1>Bonjour${S.nom ? ' ' + net(S.nom) : ''}</h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>
-<p class="barre pensee">Un petit pas chaque jour mène loin.</p>
+<p class="barre pensee">J'avance chaque jour, à mon rythme.</p>
 <section class="carte un"><small>Ma journée est plutôt</small>${goutte(
       'mode',
       Object.entries(MODES).map(([k, m]) => [k, m[0]]),
