@@ -100,6 +100,7 @@ const garder = () => {
   } catch {
     /* rien */
   }
+  prevoirEnvoi();
 };
 
 /* Les tâches cochées aujourd'hui. Chaque jour a sa propre liste, donc tout se décoche le lendemain. */
@@ -1639,6 +1640,12 @@ const ACTIONS = {
         S.rappels = 1;
         garder();
         if (!(await notifier('Les rappels sont activés', 'Un rappel arrivera à l’heure de chaque tâche.', 'essai'))) S.rappels = 0;
+        /* le serveur ne répond pas : les rappels marchent quand même, application ouverte */
+        else
+          await inscrire().catch(() => {
+            S.ferme = 0;
+            if (SERVEUR) dire('Le serveur ne répond pas. Réessaie plus tard.');
+          });
         garder();
         verifierRappels();
       }
@@ -1647,7 +1654,9 @@ const ACTIONS = {
     return false;
   },
   rappelsNon() {
+    if (S.ferme) desinscrire();
     S.rappels = 0;
+    S.ferme = 0;
     garder();
     ACTIONS.rappels();
     return false;
@@ -1696,7 +1705,7 @@ const ACTIONS = {
     return false;
   },
   effacerOui() {
-    S = { ...DEPART(), nom: S.nom, accueilli: 1 };
+    S = { ...DEPART(), nom: S.nom, accueilli: 1, rappels: S.rappels, ferme: S.ferme };
     appliquerTheme();
     fermer();
     location.hash = 'accueil';
@@ -1766,6 +1775,7 @@ const preparer = () => {
     lus: S.lus,
     chaines: S.chaines,
     rappels: S.rappels,
+    ferme: S.ferme,
     accueilli: 1,
     reveil: arr.reveil,
     coucher: arr.coucher,
@@ -1810,7 +1820,7 @@ const nouvellePriorite = (t, e, m, date = '') => {
 
 /* ---------- LES RAPPELS ----------
    À l'heure d'une tâche, l'appareil affiche une notification. Cela marche tant que l'application est ouverte :
-   sans serveur, un site ne peut pas prévenir quand il est fermé. */
+   un site ne peut pas prévenir tout seul quand il est fermé. Pour cela, il y a le serveur, plus bas. */
 const autorise = () => window.Notification?.permission === 'granted';
 /* sw.js est le fichier qui affiche les notifications. Il ne marche que sur le site en ligne. */
 const preparerRappels = async () => {
@@ -1830,7 +1840,8 @@ const notifier = async (titre, texte, tag) => {
 };
 /* Les tâches dont l'heure vient d'arriver, depuis 15 minutes au plus. Chacune prévient une seule fois par jour. */
 function verifierRappels() {
-  if (!S.rappels || !autorise()) return;
+  /* S.ferme : le serveur s'en occupe déjà, on ne prévient pas deux fois */
+  if (!S.rappels || S.ferme || !autorise()) return;
   if (S.avertis?.jour !== auj()) S.avertis = { jour: auj(), vus: [] };
   const m = maintenant();
   tachesDuJour()
@@ -1844,10 +1855,94 @@ function verifierRappels() {
       notifier(x.t, `C’est l’heure. ${heures(x.min)} suffisent.`, x.id);
     });
 }
+/* ---------- LES RAPPELS QUAND L'APPLICATION EST FERMÉE ----------
+   L'application donne au serveur les heures des 7 prochains jours, jamais le nom des tâches.
+   SERVEUR est dans donnees.js. Tant qu'il est vide, rien n'est envoyé. */
+/* Les tâches d'un jour à venir : n = 1 pour demain, 2 pour après-demain… */
+const tachesDansJours = (n) => {
+  if (!n) return tachesDuJour().filter((x) => !estFait(x.id));
+  const d = dans(n),
+    j = (jour() + n) % 7;
+  return [
+    ...S.priorites.slice(0, 3).map((p) => ({ ...p, min: 0 })),
+    ...planifiesDu(d),
+    ...S.habitudes.filter((h) => h.j[j] === '1'),
+  ].map((x) => ({ ...x, debut: S.heures[x.id] ? surLigne(S.heures[x.id]) : null }));
+};
+/* L'agenda des 7 jours : le moment exact, et ce que le téléphone affichera. */
+const agendaRappels = () =>
+  [0, 1, 2, 3, 4, 5, 6]
+    .flatMap((n) => {
+      const [a, m, j] = dans(n).split('-').map(Number);
+      return tachesDansJours(n)
+        .filter((x) => x.debut !== null)
+        .map((x) => ({
+          quand: new Date(a, m - 1, j, 0, x.debut).getTime(),
+          t: x.t,
+          texte: x.min ? `C’est l’heure. ${heures(x.min)} suffisent.` : 'C’est l’heure.',
+          id: x.id,
+        }));
+    })
+    .filter((x) => x.quand > Date.now())
+    .sort((a, b) => a.quand - b.quand);
+/* Parler au serveur. keepalive : la demande part même si on ferme l'application juste après. */
+const direAuServeur = async (adresse, heures) => {
+  const r = await fetch(SERVEUR + '/rappels', {
+    method: 'POST',
+    keepalive: true,
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ adresse, heures }),
+  });
+  if (!r.ok) throw new Error('serveur ' + r.status);
+};
+/* Ranger l'agenda dans le téléphone, puis envoyer les heures si elles ont changé. */
+let dernierEnvoi = '';
+const envoyerAgenda = async () => {
+  if (!SERVEUR || !S.rappels || !S.ferme) return;
+  const sw = await navigator.serviceWorker.ready,
+    abo = await sw.pushManager.getSubscription();
+  if (!abo || !autorise()) {
+    /* l'appareil n'est plus inscrit : on revient aux rappels « application ouverte » */
+    S.ferme = 0;
+    return garder();
+  }
+  const agenda = agendaRappels(),
+    L = [...new Set(agenda.map((x) => x.quand))].slice(0, 100),
+    cle = abo.endpoint + L;
+  await (await caches.open('rappels')).put('agenda', new Response(JSON.stringify(agenda)));
+  if (cle === dernierEnvoi) return;
+  await direAuServeur(abo.endpoint, L);
+  dernierEnvoi = cle;
+};
+/* Après un changement, on attend 2 secondes : dix touchers de suite font un seul envoi. */
+let attente = 0;
+function prevoirEnvoi() {
+  clearTimeout(attente);
+  if (SERVEUR && S.rappels && S.ferme) attente = setTimeout(() => envoyerAgenda().catch(() => {}), 2000);
+}
+/* Inscrire cet appareil auprès du serveur. */
+const inscrire = async () => {
+  if (!SERVEUR || !window.PushManager) return;
+  const sw = await preparerRappels(),
+    { cle } = await (await fetch(SERVEUR + '/cle')).json();
+  await sw.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: cle });
+  S.ferme = 1;
+  dernierEnvoi = '';
+  await envoyerAgenda();
+};
+/* Désinscrire : le serveur efface tout ce qu'il sait de cet appareil. */
+const desinscrire = async () => {
+  const sw = await navigator.serviceWorker.ready,
+    abo = await sw.pushManager.getSubscription();
+  if (!abo) return;
+  await direAuServeur(abo.endpoint, []).catch(() => {});
+  await abo.unsubscribe();
+};
+
 /* Ce que dit la cloche : les notifications sont activées, possibles ou impossibles ici. */
 const etatRappels = () => {
   if (S.rappels && autorise())
-    return `<p><b>Notifications activées</b><br><small>À l’heure de chaque tâche, tant que l’application reste ouverte.</small></p><button class="lien" data-a="rappelsNon">Désactiver</button>`;
+    return `<p><b>Notifications activées</b><br><small>À l’heure de chaque tâche, ${S.ferme ? 'même si l’application est fermée' : 'tant que l’application reste ouverte'}.</small></p>${SERVEUR && window.PushManager && !S.ferme ? `<button class="verre" data-a="rappelsOui">${ic('cloche')}Recevoir aussi application fermée</button>` : ''}<button class="lien" data-a="rappelsNon">Désactiver</button>`;
   if (!window.Notification || !navigator.serviceWorker || !location.protocol.startsWith('http'))
     return '<p class="p">Pour recevoir des notifications, ouvre l’application en ligne. Sur iPhone, ouvre-la depuis l’icône de l’écran d’accueil.</p>';
   if (Notification.permission === 'denied')
@@ -2464,7 +2559,12 @@ dessiner();
 if (S.rappels) preparerRappels();
 verifierRappels();
 setInterval(verifierRappels, 20000);
-document.addEventListener('visibilitychange', () => document.hidden || verifierRappels());
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) verifierRappels();
+  /* en quittant ou en revenant, le serveur reçoit les heures à jour */
+  envoyerAgenda().catch(() => {});
+});
+prevoirEnvoi();
 /* Chaque minute, on avance le repère « Maintenant » de la ligne du temps (sans toucher au reste). */
 setInterval(() => {
   const l = $('#ligne');

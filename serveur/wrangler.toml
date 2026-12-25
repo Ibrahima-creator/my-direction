@@ -1,0 +1,17 @@
+# La fiche du petit serveur, lue par Cloudflare.
+name = "my-direction-rappels"
+main = "serveur.js"
+compatibility_date = "2026-12-01"
+
+# Il se réveille chaque minute pour voir s'il y a un rappel à envoyer.
+[triggers]
+crons = ["* * * * *"]
+
+# Sa petite base de données.
+[[d1_databases]]
+binding = "BASE"
+database_name = "my-direction-rappels"
+
+# Garder les messages d'erreur quelques jours, pour comprendre un problème.
+[observability]
+enabled = true

@@ -33,6 +33,9 @@ const dans = (n) => {
   return d.toLocaleDateString('sv');
 };
 
+/* L'adresse du petit serveur de rappels (dossier serveur). Vide : les rappels marchent seulement application ouverte. */
+const SERVEUR = '';
+
 /* Tout ce que contient l'appli la première fois. app.js en fait une copie, appelée S. */
 const DEPART = () => ({
   /* le prénom (demandé à la première visite), le mode du jour (normal, leger, recup, court),
@@ -61,6 +64,8 @@ const DEPART = () => ({
   planifies: [],
   /* rappels : 1 si les notifications sont activées. avertis : les tâches qui ont déjà prévenu aujourd'hui. */
   rappels: 0,
+  /* ferme : 1 si le serveur envoie les rappels quand l'application est fermée. */
+  ferme: 0,
   avertis: null,
   chaines: [],
   datesPlusTard: {}, /* la date limite des idées en attente, retrouvée par leur titre */

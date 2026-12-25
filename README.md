@@ -43,6 +43,7 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 | `articles.js` | Les 17 articles. |
 | `app.js` | Ce qui se passe quand on touche un bouton. |
 | `sw.js` | Affiche les rappels et ouvre l'application quand on les touche. |
+| `serveur/` | Le petit serveur qui enverra les rappels quand l'application est fermée. Il ne reçoit que des heures, jamais le nom des tâches. |
 | `icones/` | L'icône de l'onglet et de l'écran d'accueil. |
 | `manifest.webmanifest` | La fiche de l'application installée : son nom et ses icônes. |
 | `outils/` | Fabrique la version en un seul fichier et l'aperçu téléphone. Le site n'en a pas besoin. |
@@ -66,11 +67,11 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 
 ### En cours
 
+- [ ] Brancher le petit serveur de rappels : le code est prêt, il reste le compte Cloudflare gratuit, puis l'adresse à mettre dans `donnees.js` (`SERVEUR`)
 - [ ] Essayer l'application en ligne sur un vrai iPhone
 
 ### À décider plus tard
 
-- [ ] Rappels quand l'application est fermée : par le calendrier du téléphone ou par un serveur
 - [ ] Cours, synthèses et podcasts
 - [ ] Le rôle de l'intelligence artificielle
 - [ ] Les comptes et la synchronisation entre appareils
