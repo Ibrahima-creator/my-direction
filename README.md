@@ -42,6 +42,8 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 | `donnees.js` | Les exemples et les textes de départ. |
 | `articles.js` | Les 17 articles. |
 | `app.js` | Ce qui se passe quand on touche un bouton. |
+| `icones/` | L'icône de l'onglet et de l'écran d'accueil. |
+| `manifest.webmanifest` | La fiche de l'application installée : son nom et ses icônes. |
 | `outils/` | Fabrique la version en un seul fichier et l'aperçu téléphone. Le site n'en a pas besoin. |
 
 ## Feuille de route
@@ -57,6 +59,7 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 - [x] Prototype en ligne avec GitHub Pages
 - [x] Code ouvert dans VS Code
 - [x] Premier changement de Khalilou depuis VS Code : la phrase de l'Accueil
+- [x] Icône de l'application : la montagne et le drapeau
 - [x] Aller-retour réussi entre VS Code, GitHub et Claude
 
 ### En cours

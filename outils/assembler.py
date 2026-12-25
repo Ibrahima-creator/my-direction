@@ -18,6 +18,8 @@ def remplacer(page, lien, contenu):
 
 
 page = lire('index.html')
+# le fichier unique voyage seul : on enlève les liens vers les icônes, qui sont dans un autre dossier
+page = '\n'.join(l for l in page.split('\n') if 'href="icones/' not in l and 'rel="manifest"' not in l)
 page = remplacer(page, '<link rel="stylesheet" href="style.css">', '<style>\n' + lire('style.css') + '</style>')
 for nom in ('donnees.js', 'articles.js', 'app.js'):
     page = remplacer(page, f'<script src="{nom}"></script>', '<script>\n' + lire(nom) + '</script>')
