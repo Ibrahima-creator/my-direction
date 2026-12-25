@@ -22,6 +22,17 @@ La règle, à chaque fois :
 
 Quand un changement arrive sur GitHub, l'application en ligne se met à jour en quelques minutes. Un changement pas encore envoyé n'est visible que là où il a été fait. On évite de modifier le même fichier des deux côtés en même temps.
 
+### La routine dans VS Code
+
+Tout se passe dans **Source Control** (`Ctrl + Maj + G`).
+
+1. **Avant de commencer** : `…` puis **Pull**.
+2. **Pendant** : modifier, puis enregistrer avec `Ctrl + S`. Double-cliquer sur `index.html` pour voir le résultat sur son ordinateur.
+3. **Avant d'envoyer** : cliquer sur le fichier dans la liste. En rouge, ce qui part ; en vert, ce qui arrive.
+4. **Pour envoyer** : écrire une phrase, **Commit**, puis **Sync Changes**.
+
+Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demande de l'aide.
+
 ## Où trouver quoi
 
 | Fichier | Rôle |
@@ -46,14 +57,14 @@ Quand un changement arrive sur GitHub, l'application en ligne se met à jour en 
 - [x] Prototype en ligne avec GitHub Pages
 - [x] Code ouvert dans VS Code
 - [x] Premier changement de Khalilou depuis VS Code : la phrase de l'Accueil
+- [x] Aller-retour réussi entre VS Code, GitHub et Claude
 
 ### En cours
 
-- [ ] Essayer un changement dans les deux sens
+- [ ] Essayer l'application en ligne sur un vrai iPhone
 
 ### À décider plus tard
 
-- [ ] Vérifier sur un vrai iPhone : le clavier, le choix de l'heure, le retour en glissant
 - [ ] Cours, synthèses et podcasts
 - [ ] Le rôle de l'intelligence artificielle
 - [ ] Les comptes et la synchronisation entre appareils
