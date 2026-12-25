@@ -2,6 +2,8 @@
 
 Une application pour organiser ses journées sans se surcharger, autour de quatre évolutions : physique, mentale, spirituelle et émotionnelle.
 
+**Voir l'application : https://ibrahima-creator.github.io/my-direction/**
+
 C'est encore une **maquette** : on peut l'utiliser, mais les données restent dans le navigateur de chaque personne et l'assistant est simulé.
 
 ## Travailler à trois
@@ -18,7 +20,7 @@ La règle, à chaque fois :
 2. **Modifier** le code.
 3. **Envoyer** le changement sur GitHub (*push*), avec une phrase qui dit ce qui a changé.
 
-Rien n'est automatique : un changement pas encore envoyé n'est visible que là où il a été fait. On évite de modifier le même fichier des deux côtés en même temps.
+Quand un changement arrive sur GitHub, l'application en ligne se met à jour en quelques minutes. Un changement pas encore envoyé n'est visible que là où il a été fait. On évite de modifier le même fichier des deux côtés en même temps.
 
 ## Où trouver quoi
 
@@ -41,10 +43,10 @@ Rien n'est automatique : un changement pas encore envoyé n'est visible que là 
 - [x] Projets, avec ajout et suppression
 - [x] Apprendre : étapes, articles et livres, trois chaînes YouTube
 - [x] Code déposé sur GitHub
+- [x] Prototype en ligne avec GitHub Pages
 
 ### En cours
 
-- [ ] Mettre le prototype en ligne avec GitHub
 - [ ] Ouvrir le code dans VS Code
 - [ ] Essayer un changement dans les deux sens
 
