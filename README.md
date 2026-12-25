@@ -44,10 +44,11 @@ Quand un changement arrive sur GitHub, l'application en ligne se met à jour en 
 - [x] Apprendre : étapes, articles et livres, trois chaînes YouTube
 - [x] Code déposé sur GitHub
 - [x] Prototype en ligne avec GitHub Pages
+- [x] Code ouvert dans VS Code
+- [x] Premier changement de Khalilou depuis VS Code : la phrase de l'Accueil
 
 ### En cours
 
-- [ ] Ouvrir le code dans VS Code
 - [ ] Essayer un changement dans les deux sens
 
 ### À décider plus tard
