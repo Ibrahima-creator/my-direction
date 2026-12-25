@@ -1621,10 +1621,35 @@ const ACTIONS = {
   rappels() {
     const p = prioritesDuJour().find((x) => !estFait(x.id)),
       D = S.priorites.filter((x) => !estFait(x.id) && estProche(x)),
-      T = S.plusTard.filter((t) => estProche({ date: S.datesPlusTard[t] }));
+      T = S.plusTard.filter((t) => estProche({ date: S.datesPlusTard[t] })),
+      /* les trois prochaines tâches qui ont une heure */
+      H = tachesDuJour()
+        .filter((x) => x.debut !== null && !estFait(x.id) && x.debut >= maintenant())
+        .sort((a, b) => a.debut - b.debut)
+        .slice(0, 3);
     ouvrir(
-      `<h2 style="font-size:24px">Mes rappels</h2>${p && !estProche(p) ? `<p><b>${net(p.t)}</b><br><small>L’essentiel du jour attend encore.</small></p>` : ''}${[...D.map((x) => [x.t, x.date]), ...T.map((t) => [t, S.datesPlusTard[t]])].map(([t, d]) => `<p><b>${net(t)}</b><br><small class="date proche">${quand(d)}</small></p>`).join('')}<p><b>Bilan du soir</b><br><small>Deux minutes avant de dormir.</small></p><p class="p">Maquette : les vraies notifications viendront plus tard.</p>${BFERMER}`,
+      `<h2 style="font-size:24px">Mes rappels</h2>${p && !estProche(p) && !H.some((x) => x.id === p.id) ? `<p><b>${net(p.t)}</b><br><small>L’essentiel du jour attend encore.</small></p>` : ''}${[...D.map((x) => [x.t, x.date]), ...T.map((t) => [t, S.datesPlusTard[t]])].map(([t, d]) => `<p><b>${net(t)}</b><br><small class="date proche">${quand(d)}</small></p>`).join('')}<p><b>Bilan du soir</b><br><small>Deux minutes avant de dormir.</small></p>${H.map((x) => `<p><b>${net(x.t)}</b><br><small>Aujourd’hui à ${enHeure(x.debut)}</small></p>`).join('')}<div>${etatRappels()}</div>${BFERMER}`,
     );
+    return false;
+  },
+  /* Demander l'autorisation à l'appareil, puis envoyer un premier rappel pour montrer que ça marche. */
+  rappelsOui() {
+    Notification.requestPermission().then(async (rep) => {
+      if (rep === 'granted') {
+        S.rappels = 1;
+        garder();
+        if (!(await notifier('Les rappels sont activés', 'Un rappel arrivera à l’heure de chaque tâche.', 'essai'))) S.rappels = 0;
+        garder();
+        verifierRappels();
+      }
+      ACTIONS.rappels();
+    });
+    return false;
+  },
+  rappelsNon() {
+    S.rappels = 0;
+    garder();
+    ACTIONS.rappels();
     return false;
   },
   profil() {
@@ -1740,6 +1765,7 @@ const preparer = () => {
     bilans: S.bilans,
     lus: S.lus,
     chaines: S.chaines,
+    rappels: S.rappels,
     accueilli: 1,
     reveil: arr.reveil,
     coucher: arr.coucher,
@@ -1780,6 +1806,53 @@ const nouvellePriorite = (t, e, m, date = '') => {
     if (x.date) S.datesPlusTard[x.t] = x.date;
     return x.t;
   }
+};
+
+/* ---------- LES RAPPELS ----------
+   À l'heure d'une tâche, l'appareil affiche une notification. Cela marche tant que l'application est ouverte :
+   sans serveur, un site ne peut pas prévenir quand il est fermé. */
+const autorise = () => window.Notification?.permission === 'granted';
+/* sw.js est le fichier qui affiche les notifications. Il ne marche que sur le site en ligne. */
+const preparerRappels = async () => {
+  try {
+    await navigator.serviceWorker.register('sw.js');
+    return await navigator.serviceWorker.ready;
+  } catch {
+    return null;
+  }
+};
+/* tag : deux rappels de la même tâche se remplacent au lieu de s'empiler */
+const notifier = async (titre, texte, tag) => {
+  const sw = await preparerRappels();
+  if (!sw || !autorise()) return false;
+  await sw.showNotification(titre, { body: texte, tag, icon: 'icones/icone-192.png', lang: 'fr' });
+  return true;
+};
+/* Les tâches dont l'heure vient d'arriver, depuis 15 minutes au plus. Chacune prévient une seule fois par jour. */
+function verifierRappels() {
+  if (!S.rappels || !autorise()) return;
+  if (S.avertis?.jour !== auj()) S.avertis = { jour: auj(), vus: [] };
+  const m = maintenant();
+  tachesDuJour()
+    .filter((x) => x.debut !== null && !estFait(x.id) && x.debut <= m && m - x.debut < 15)
+    .forEach((x) => {
+      /* si on change l'heure de la tâche, elle peut prévenir à nouveau */
+      const cle = x.id + x.debut;
+      if (S.avertis.vus.includes(cle)) return;
+      S.avertis.vus.push(cle);
+      garder();
+      notifier(x.t, `C’est l’heure. ${heures(x.min)} suffisent.`, x.id);
+    });
+}
+/* Ce que dit la cloche : les notifications sont activées, possibles ou impossibles ici. */
+const etatRappels = () => {
+  if (S.rappels && autorise())
+    return `<p><b>Notifications activées</b><br><small>À l’heure de chaque tâche, tant que l’application reste ouverte.</small></p><button class="lien" data-a="rappelsNon">Désactiver</button>`;
+  if (!window.Notification || !navigator.serviceWorker || !location.protocol.startsWith('http'))
+    return '<p class="p">Pour recevoir des notifications, ouvre l’application en ligne. Sur iPhone, ouvre-la depuis l’icône de l’écran d’accueil.</p>';
+  if (Notification.permission === 'denied')
+    return '<p class="p">Les notifications sont bloquées. Autorise-les pour ce site dans les réglages de ton appareil ou de ton navigateur.</p>';
+  return `<button class="verre" data-a="rappelsOui">${ic('cloche')}Activer les notifications</button>`;
 };
 
 /* CE QU'ON PEUT SUPPRIMER. trouver : son nom, effet : ce qui sera perdu, enlever : le retirer de S. */
@@ -2387,6 +2460,11 @@ $('#onglets').insertAdjacentHTML(
 if (!S.accueilli && !location.hash) location.replace('#bienvenue');
 appliquerTheme();
 dessiner();
+/* on vérifie les rappels au départ, toutes les 20 secondes, et quand on revient sur l'application */
+if (S.rappels) preparerRappels();
+verifierRappels();
+setInterval(verifierRappels, 20000);
+document.addEventListener('visibilitychange', () => document.hidden || verifierRappels());
 /* Chaque minute, on avance le repère « Maintenant » de la ligne du temps (sans toucher au reste). */
 setInterval(() => {
   const l = $('#ligne');

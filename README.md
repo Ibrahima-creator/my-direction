@@ -42,6 +42,7 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 | `donnees.js` | Les exemples et les textes de départ. |
 | `articles.js` | Les 17 articles. |
 | `app.js` | Ce qui se passe quand on touche un bouton. |
+| `sw.js` | Affiche les rappels et ouvre l'application quand on les touche. |
 | `icones/` | L'icône de l'onglet et de l'écran d'accueil. |
 | `manifest.webmanifest` | La fiche de l'application installée : son nom et ses icônes. |
 | `outils/` | Fabrique la version en un seul fichier et l'aperçu téléphone. Le site n'en a pas besoin. |
@@ -60,6 +61,7 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 - [x] Code ouvert dans VS Code
 - [x] Premier changement de Khalilou depuis VS Code : la phrase de l'Accueil
 - [x] Icône de l'application : la montagne et le drapeau
+- [x] Rappels à l'heure des tâches, quand l'application est ouverte
 - [x] Aller-retour réussi entre VS Code, GitHub et Claude
 
 ### En cours
@@ -68,6 +70,7 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 
 ### À décider plus tard
 
+- [ ] Rappels quand l'application est fermée : par le calendrier du téléphone ou par un serveur
 - [ ] Cours, synthèses et podcasts
 - [ ] Le rôle de l'intelligence artificielle
 - [ ] Les comptes et la synchronisation entre appareils

@@ -59,6 +59,9 @@ const DEPART = () => ({
   arrive: null,
   /* planifies : les tâches posées sur un jour précis. chaines : trois chaînes YouTube qui inspirent. */
   planifies: [],
+  /* rappels : 1 si les notifications sont activées. avertis : les tâches qui ont déjà prévenu aujourd'hui. */
+  rappels: 0,
+  avertis: null,
   chaines: [],
   datesPlusTard: {}, /* la date limite des idées en attente, retrouvée par leur titre */
   mode: 'normal',
