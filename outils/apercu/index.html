@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MY DIRECTION sur téléphone</title>
+<meta name="claude:search" content="Aperçu de l'application MY DIRECTION au format téléphone : deux téléphones cliquables, un en mode clair et un en mode sombre, à essayer depuis un ordinateur. Maquette de productivité en français.">
+<style>
+:root{color-scheme:light dark}:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:21px 13px;background:light-dark(#ffe9dd,#2a1226);color:light-dark(#321d32,#fff3ef);font:16px/1.4 Figtree,system-ui,sans-serif;text-align:center}
+h1{margin:0;font-size:21px}p{margin:5px 0 21px}
+main{display:flex;flex-wrap:wrap;justify-content:center;gap:34px 55px}figure{margin:0}figcaption{margin-bottom:8px;font-weight:700}
+.tel{width:calc(416px*var(--z,1));height:calc(870px*var(--z,1))}
+.tel div{width:416px;height:870px;padding:13px;border-radius:68px;background:#1d0c1a;transform:scale(var(--z,1));transform-origin:0 0;box-shadow:0 21px 55px #35152f59}
+iframe{display:block;width:390px;height:844px;border:0;border-radius:55px;background:#fff8f5}
+</style></head><body>
+<h1>MY DIRECTION sur téléphone</h1><p>Clique et fais défiler, comme avec ton doigt.</p>
+<main><figure><figcaption>Mode clair</figcaption><div class="tel"><div><iframe src="clair.html" title="Téléphone en mode clair"></iframe></div></div></figure>
+<figure><figcaption>Mode sombre</figcaption><div class="tel"><div><iframe src="sombre.html" title="Téléphone en mode sombre"></iframe></div></div></figure></main>
+<script>
+// réduit les téléphones pour qu'ils tiennent en entier dans la fenêtre
+const taille = () => document.documentElement.style.setProperty('--z', Math.max(.6, Math.min(1, (innerHeight - 138) / 870, (innerWidth - 26) / 416)));
+taille(); addEventListener('resize', taille);
+</script></body></html>

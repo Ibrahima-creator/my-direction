@@ -1,0 +1,1634 @@
+/* =====================================================================
+   STYLE.CSS : l'apparence de MY DIRECTION
+
+   Comment lire une règle :
+       .carte { padding: 21px; }
+       .carte   = qui ?   les éléments qui ont class="carte" dans le HTML
+       padding  = quoi ?  la marge à l'intérieur
+       21px     = combien ?
+   Les signes devant un nom :  .nom = une classe   #nom = un id   nom seul = une balise
+   var(--e21) reprend une valeur nommée tout en haut, dans :root.
+
+   Sommaire (cherche ces titres avec Ctrl + F) :
+     1. LES COULEURS   2. LES BASES   3. LE VERRE LIQUIDE
+     4. LA PAGE        5. TABLETTE ET ORDINATEUR   6. CONFORT
+
+   Sans risque pour t'entraîner : les couleurs et les espacements du bloc :root.
+   ===================================================================== */
+
+/* 1. LES COULEURS : tout le site utilise ces noms. Change ici, tout change. */
+:root {
+  color-scheme: light dark;
+  /* LES ESPACEMENTS : suite de Fibonacci (chaque nombre = somme des deux précédents). Rien d'autre n'est utilisé.
+     3 et 5 : détails   8 : entre deux boutons   13 : dans un bloc   21 : entre deux blocs   34 et plus : grandes marges */
+  --e3: 3px;
+  --e5: 5px;
+  --e8: 8px;
+  --e13: 13px;
+  --e21: 21px;
+  --e34: 34px;
+  --e55: 55px;
+  --e89: 89px;
+  /* Les cinq couleurs de base, venues de ton cahier des charges. Le code après # est la couleur. */
+  --corail: #f07872;
+  --peche: #ffc6a8;
+  --rose: #e9a1b9;
+  --violet: #77417e;
+  --prune: #35152f;
+  /* light-dark(A, B) : A sert en mode clair, B en mode sombre.
+     Deux chiffres de plus à la fin (#ffffff8c) = transparence : 00 invisible, ff opaque. */
+  --fond: light-dark(#fff8f5, #35152f);
+  /* texte principal */
+  --texte: light-dark(#321d32, #fff3ef);
+  /* petits textes, moins importants */
+  --doux: light-dark(#6a4a63, #e6c6d3);
+  --accent: light-dark(#a93540, #ffbda4); /* liens et icônes */
+  --plein: light-dark(#b8404a, #ffb196); /* cases cochées, jauges */
+  /* texte posé sur une case cochée */
+  --surplein: light-dark(#fff, #35152f);
+  /* fond des blocs */
+  --carte: light-dark(#ffffff8c, #ffffff12);
+  /* lignes fines de séparation */
+  --trait: light-dark(#77417e24, #ffffff24);
+  /* fond des fenêtres */
+  --feuille: light-dark(#fff4f0f2, #472040f2);
+  /* une couleur par évolution : physique, mentale, spirituelle, émotionnelle */
+  --phy: light-dark(#a93540, #ffb39f);
+  --men: light-dark(#7a3f84, #e2b4ec);
+  --spi: light-dark(#4c55a0, #bcc6ff);
+  --emo: light-dark(#96501a, #ffcf94);
+}
+/* Le thème choisi dans « Mon profil ». app.js écrit data-theme sur la page, le CSS suit. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+/* Taille et place des lueurs du fond en mode sombre (utilisées seulement sur grand écran). */
+:root[data-theme='dark'] {
+  --f1: 90vmax 60vmax at 110% 8%;
+  --f2: 80vmax 60vmax at 105% 95%;
+  --f3: 70vmax 50vmax at -5% 108%;
+}
+/* Même chose quand c'est le téléphone ou le PC qui est réglé en sombre. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --f1: 90vmax 60vmax at 110% 8%;
+    --f2: 80vmax 60vmax at 105% 95%;
+    --f3: 70vmax 50vmax at -5% 108%;
+  }
+}
+
+/* 2. LES BASES */
+/* * veut dire « tous les éléments ». border-box : la marge intérieure est comprise dans la largeur. */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Un élément marqué hidden dans le HTML ne s'affiche pas. */
+[hidden] {
+  display: none !important;
+}
+/* Quand on saute à un endroit de la page, on laisse la place de l'en-tête. */
+html {
+  scroll-padding-top: var(--e89);
+}
+/* Toute la page : couleur du fond, du texte, et police Figtree en 16 px. */
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font:
+    16px/1.45 Figtree,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+/* Le décor de couleur derrière tout. Quatre halos (radial-gradient), un par coin. fixed : il ne défile pas. */
+#fond {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(90vmax 60vmax at 110% 8%, light-dark(#ffcdb4, #7a3350), transparent 68%),
+    radial-gradient(80vmax 60vmax at -20% 45%, light-dark(#ffd9d2, #55265f), transparent 70%),
+    radial-gradient(80vmax 60vmax at 105% 95%, light-dark(#eebfd3, #8a3f55), transparent 68%),
+    radial-gradient(70vmax 50vmax at -5% 108%, light-dark(#dcc3e6, #43245f), transparent 70%);
+}
+/* Le navigateur ajoute des marges tout seul : on les enlève pour garder nos propres espacements. */
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+/* Pas de points devant les listes. */
+ul,
+ol {
+  list-style: none;
+}
+/* Le grand titre de chaque écran. */
+h1 {
+  font-size: 33px;
+  line-height: 1.08;
+  font-weight: 800;
+  text-wrap: balance;
+}
+/* Les titres des blocs. */
+h2 {
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 750;
+}
+/* Les petits textes. Le point devant « p » veut dire : tout élément qui a class="p". */
+small,
+.p {
+  font-size: 14px;
+  color: var(--doux);
+}
+/* On efface le style gris des boutons du navigateur. Le verre sera ajouté plus bas. */
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* Les liens. */
+a {
+  color: var(--accent);
+}
+/* Les champs à remplir. 16 px au moins : sinon l'iPhone zoome quand on écrit. */
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--e13) var(--e13);
+  border-radius: 16px;
+  border: 1px solid light-dark(#8b6884, #b58ba9);
+  background: light-dark(#ffffff99, #ffffff14);
+}
+/* Sur iPhone, un champ de date dépasse parfois : on lui donne la même forme que les autres. */
+input[type='date'],
+input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+::-webkit-date-and-time-value {
+  text-align: start;
+}
+/* Le grand champ de texte sur plusieurs lignes. */
+textarea {
+  min-height: 210px;
+  line-height: 1.7;
+  resize: vertical;
+}
+/* Le texte d'exemple affiché dans un champ vide. */
+::placeholder {
+  color: var(--doux);
+  opacity: 1;
+}
+/* Les choix d'une liste déroulante. */
+option {
+  background: light-dark(#fff, #472040);
+  color: var(--texte);
+}
+/* Le nom d'un champ, placé au-dessus de lui. */
+label {
+  display: grid;
+  gap: var(--e5);
+  font-weight: 650;
+}
+/* Le contour qui montre où l'on est quand on utilise le clavier. À garder : il aide beaucoup de gens. */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Les icônes : dessinées au trait, elles prennent la couleur du texte (currentColor). */
+.ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Le lien « Aller au contenu » : caché, il apparaît avec la touche Tab. */
+.saut {
+  position: fixed;
+  top: -90px;
+  left: 12px;
+  z-index: 50;
+  background: var(--fond);
+  padding: var(--e13) var(--e13);
+  border-radius: 14px;
+}
+.saut:focus {
+  top: 12px;
+}
+
+/* 3. LE VERRE LIQUIDE : presque aucune couleur, seulement la lumière sur les bords */
+/* Le style commun aux boutons (.verre), aux barres (.barre) et à la goutte (.goutte). */
+.verre,
+.barre,
+.goutte {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    light-dark(#ffffff40, #ffffff24),
+    light-dark(#ffffff00, #ffffff08) 45%,
+    light-dark(#ffffff24, #ffffff17)
+  );
+  /* Les reflets, ligne par ligne : bord fin, éclat en haut à gauche, éclat en bas à droite,
+     épaisseur du verre, contour, ombre dessous, lueur rose à l'intérieur (en mode clair). */
+  box-shadow:
+    inset 0 0 0 0.75px light-dark(#ffffffb3, #ffffff40),
+    inset 1.5px 2px 1.5px -1px light-dark(#fff, #ffffffcc),
+    inset -1.5px -2px 1.5px -1px light-dark(#ffffffe6, #ffffff80),
+    inset 0 -9px 14px -11px light-dark(#ffffffe6, #ffffff59),
+    0 0 0 0.75px light-dark(#77417e40, #0000),
+    0 7px 18px light-dark(#77417e2e, #1a051759),
+    inset 0 -1px 5px light-dark(#e9a1b94d, #0000);
+}
+/* Le bouton. backdrop-filter floute légèrement ce qui passe derrière : c'est l'effet verre.
+   Pour un verre plus trouble, monte blur(3px) à blur(8px). */
+.verre {
+  -webkit-backdrop-filter: blur(3px) saturate(115%);
+  backdrop-filter: blur(3px) saturate(115%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e8);
+  min-height: 50px;
+  padding: var(--e8) var(--e21);
+  border-radius: 26px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  color: var(--texte);
+  overflow: hidden;
+  transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.45, 1);
+}
+/* Variantes : class="verre rond" (icône seule), "verre large" (toute la largeur), "verre petit". */
+.verre.rond {
+  width: 46px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+.verre.large {
+  width: 100%;
+}
+.verre.petit {
+  min-height: 44px;
+  padding: var(--e8) var(--e13);
+  font-size: 15px;
+}
+/* la lumière qui suit le doigt */
+/* ::after ajoute une couche au-dessus du bouton. --x et --y sont la position du doigt, donnée par app.js. */
+.verre::after,
+[data-goutte] > button::after,
+#onglets a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s;
+  background: radial-gradient(
+    circle at var(--x, 50%) var(--y, 50%),
+    light-dark(#fff, #ffffff8c),
+    light-dark(#ffffff59, #ffffff1f) 34%,
+    transparent 70%
+  );
+}
+/* Pendant l'appui : la lumière s'allume et le bouton grossit un peu. */
+.appui::after {
+  opacity: 1 !important;
+  transition-duration: 0.08s !important;
+}
+.verre.appui {
+  transform: scale(1.07, 1.05);
+  transition-duration: 0.16s;
+}
+/* L'animation « gelée » : le bouton s'écrase puis s'étire, de moins en moins, comme un liquide. */
+@keyframes gelee {
+  0% {
+    transform: scale(1.07, 1.05);
+  }
+  28% {
+    transform: scale(0.955, 1.045);
+  }
+  52% {
+    transform: scale(1.03, 0.97);
+  }
+  76% {
+    transform: scale(0.99, 1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+.gelee {
+  animation: gelee 0.62s ease-out;
+}
+/* la goutte qui glisse d'un choix à l'autre */
+/* Le fond arrondi des barres de choix. */
+.barre {
+  border-radius: 26px;
+}
+/* La goutte claire posée sous le choix actif. */
+.goutte {
+  position: absolute;
+  display: block;
+  left: 0;
+  top: 0;
+  border-radius: 22px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    light-dark(#ffffffb3, #ffffff38),
+    light-dark(#ffffff47, #ffffff14) 55%,
+    light-dark(#ffffff94, #ffffff2b)
+  );
+}
+/* Les barres de choix (Normal, Léger, Repos…). Si elles sont trop larges, elles défilent sur le côté. */
+[data-goutte] {
+  display: flex;
+  padding: var(--e5);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[data-goutte]::-webkit-scrollbar {
+  display: none;
+}
+/* Un choix dans la barre. Le signe > veut dire « enfant direct ». */
+[data-goutte] > button {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: var(--e5) var(--e13);
+  border-radius: 22px;
+  text-align: center;
+  font-weight: 650;
+  font-size: 15px;
+  color: var(--doux);
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* Le choix sélectionné. */
+[data-goutte] > [aria-pressed='true'] {
+  color: var(--texte);
+  font-weight: 750;
+}
+
+/* 4. LA PAGE */
+/* L'en-tête : logo à gauche, trois boutons à droite. sticky : il reste en haut quand on défile.
+   env(safe-area-inset-top) laisse la place de l'encoche de l'iPhone. */
+header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: var(--e8);
+  padding: max(var(--e13), env(safe-area-inset-top, 0px)) var(--e13) var(--e13);
+}
+/* Le logo et le nom. La marge « auto » pousse les boutons vers la droite. */
+.marque {
+  display: flex;
+  align-items: center;
+  gap: var(--e8);
+  margin-inline-end: auto;
+  color: inherit;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.marque svg {
+  width: 38px;
+  flex: none;
+}
+.marque b {
+  font-weight: 800;
+  letter-spacing: 0.01em;
+}
+/* Le léger flou derrière l'en-tête, qui s'efface vers le bas. */
+header::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 -14px;
+  z-index: -1;
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  -webkit-mask: linear-gradient(#000 65%, transparent);
+  mask: linear-gradient(#000 65%, transparent);
+}
+/* La zone des écrans. gap : 21 px entre deux blocs. En bas, on laisse la place du menu. */
+main {
+  display: grid;
+  gap: var(--e21);
+  padding: var(--e8) var(--e13) calc(70px + var(--e13) + var(--e34) + env(safe-area-inset-bottom, 0px));
+  outline: 0;
+  max-width: 1080px;
+  margin-inline: auto;
+  align-items: start;
+}
+/* Par défaut, chaque bloc prend toute la largeur. */
+main > * {
+  grid-column: 1/-1;
+}
+/* Le titre de l'écran avec son bouton +. */
+.tete {
+  display: flex;
+  align-items: center;
+  gap: var(--e8);
+}
+.tete h1 {
+  flex: 1;
+}
+/* Un bloc. C'est le style que tu verras le plus souvent. */
+.carte {
+  background: var(--carte);
+  border-radius: 26px;
+  padding: var(--e21);
+  display: grid;
+  gap: var(--e13);
+  box-shadow:
+    inset 0 0 0 1px light-dark(#ffffffb3, #ffffff1f),
+    0 10px 30px light-dark(#77417e14, #1a051733);
+  align-content: start;
+}
+/* Une ligne : plusieurs éléments côte à côte. */
+.lig {
+  display: flex;
+  align-items: center;
+  gap: var(--e13);
+}
+.lig > h2 {
+  flex: 1;
+}
+/* Un élément poussé au bout de la ligne, comme « 2/4 ». */
+.fin {
+  margin-inline-start: auto;
+  font-weight: 700;
+  white-space: nowrap;
+}
+/* Plusieurs boutons côte à côte, qui passent à la ligne s'il n'y a plus de place. */
+.rang {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e8);
+}
+/* Un bouton qui ressemble à un lien, comme « Voir ma semaine ». */
+.lien {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--e8);
+  color: var(--accent);
+  font-weight: 700;
+}
+/* paysage de l'accueil */
+/* Le cadre du paysage. La marge négative le fait monter derrière l'en-tête. mask : il s'efface en bas. */
+.ciel {
+  position: relative;
+  margin: calc(-46px - 2 * var(--e13) - var(--e8)) calc(-1 * var(--e13)) 0;
+  height: 233px;
+  overflow: hidden;
+  -webkit-mask: linear-gradient(#000 72%, transparent);
+  mask: linear-gradient(#000 72%, transparent);
+}
+/* Le dessin remplit le cadre. */
+.ciel svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* « Bonjour » et la date, posés sur le dessin. */
+.ciel div {
+  position: absolute;
+  left: var(--e13);
+  right: var(--e13);
+  top: var(--e89);
+  max-width: 1048px;
+  margin: auto;
+}
+.ciel p {
+  font-size: 15px;
+  font-weight: 600;
+}
+/* Les couleurs du ciel, de haut (m0) en bas (m2). */
+.m0 {
+  stop-color: light-dark(#ffe0c8, #4a2150);
+}
+.m1 {
+  stop-color: light-dark(#ffc0ac, #9c4a62);
+}
+.m2 {
+  stop-color: light-dark(#f3a9b4, #e58a74);
+}
+/* Les couleurs des montagnes, de la plus lointaine (c1) à la plus proche (c4). c5 : côté à l'ombre du sommet. */
+.c1 {
+  fill: light-dark(#f2b3b9, #8e4a72);
+}
+.c2 {
+  fill: light-dark(#d98aa6, #70386a);
+}
+.c3 {
+  fill: light-dark(#a8628f, #512656);
+}
+.c4 {
+  fill: light-dark(#77417e, #3a1739);
+}
+.c5 {
+  fill: light-dark(#8f5590, #4b2150);
+}
+/* Le paysage et la phrase partagent la même case de la grille : la phrase se pose sur le bas du dessin. */
+.ciel,
+/* La phrase « Un petit pas chaque jour mène loin ». */
+.pensee {
+  grid-row: 1;
+}
+.pensee {
+  align-self: end;
+  position: relative;
+  display: flex;
+  gap: var(--e13);
+  align-items: center;
+  padding: var(--e13) var(--e21);
+  border-radius: 24px;
+  font-weight: 600;
+  -webkit-backdrop-filter: blur(5px) saturate(160%);
+  backdrop-filter: blur(5px) saturate(160%);
+  background: light-dark(#fff5f0a6, #4a214a99);
+}
+/* listes à cocher */
+/* Une ligne à cocher : un texte à gauche, une case à droite. */
+.coche {
+  display: flex;
+  align-items: center;
+  gap: var(--e13);
+  width: 100%;
+  min-height: 52px;
+  padding: var(--e5) 0;
+}
+/* Le signe + veut dire « juste après » : un trait entre deux lignes, mais pas avant la première. */
+.coche + .coche,
+li + li > .coche {
+  border-top: 1px solid var(--trait);
+}
+/* Le texte de la ligne, puis son petit texte. */
+.coche > span:nth-of-type(1) {
+  flex: 1;
+  font-weight: 600;
+}
+.coche small {
+  display: inline-block;
+  width: 100%;
+  font-weight: 400;
+}
+/* Avec une icône devant : l'icône garde sa taille, le texte prend la place. */
+.coche > span.pic:nth-of-type(1) {
+  flex: none;
+}
+.coche > .pic + span {
+  flex: 1;
+}
+/* La date limite. .proche : aujourd'hui, demain ou date passée. */
+.date {
+  display: block;
+}
+.date.proche {
+  color: var(--accent);
+  font-weight: 700 !important;
+}
+/* La case. La coche est déjà dedans, mais invisible (opacity: 0). */
+.coche .b {
+  order: 9;
+  width: 27px;
+  height: 27px;
+  border-radius: 9px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 1.75px solid light-dark(#8b6884, #d3a8c5);
+  transition: background 0.2s;
+}
+.b .ic {
+  width: 17px;
+  stroke-width: 3;
+  opacity: 0;
+}
+/* Quand la ligne est cochée : case remplie, coche visible, texte barré. */
+.coche[aria-pressed='true'] .b {
+  background: var(--plein);
+  border-color: var(--plein);
+  color: var(--surplein);
+  animation: gelee 0.5s;
+}
+.coche[aria-pressed='true'] .b .ic {
+  opacity: 1;
+}
+.coche[aria-pressed='true'] > span:nth-of-type(1) {
+  color: var(--doux);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+/* Le numéro dans un rond : 1, 2, 3. */
+.num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  flex: none;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 15px;
+  background: light-dark(#ffc6a8b3, #f0787259);
+  color: light-dark(#7c2430, #fff);
+}
+/* Le bloc coloré « L'essentiel d'abord ». */
+.un {
+  background: linear-gradient(150deg, light-dark(#ffd6c2cc, #a5485a80), light-dark(#f4bccbb3, #77417e80));
+}
+.un .verre {
+  flex: 1 1 auto;
+  padding-inline: var(--e13);
+}
+.un h2 {
+  font-size: 23px;
+  text-wrap: balance;
+}
+/* anneau, jauges */
+/* L'anneau de progression : deux cercles l'un sur l'autre, un pâle et un coloré. */
+.anneau {
+  position: relative;
+  width: 118px;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+.anneau svg {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.anneau circle {
+  fill: none;
+  stroke-width: 11;
+  stroke: light-dark(#e9a1b959, #ffffff24);
+}
+.anneau circle + circle {
+  stroke: url(#arc);
+  stroke-linecap: round;
+  transition: stroke-dasharray 0.7s;
+}
+.anneau b {
+  font-size: 25px;
+  font-weight: 800;
+}
+/* L'anneau des étapes : une part par étape, allumée quand elle est faite. */
+.anneau.etapes {
+  width: 144px;
+}
+.etapes.anneau circle + circle {
+  stroke-linecap: butt;
+  stroke: light-dark(#e9a1b959, #ffffff24);
+}
+.etapes circle {
+  stroke-linecap: butt;
+  stroke-width: 13;
+}
+.etapes.anneau circle.ok {
+  stroke: url(#arc2);
+  stroke-linecap: butt;
+}
+.etapes b {
+  font-size: 34px;
+  line-height: 1;
+  text-align: center;
+}
+.etapes small {
+  display: block;
+  font-weight: 600;
+}
+/* La progression du jour, en petit, au-dessus de la ligne du temps. */
+.progres .anneau {
+  width: 72px;
+}
+.progres .anneau b {
+  font-size: 16px;
+}
+.progres p {
+  flex: 1;
+}
+/* L'essentiel, dans le même bloc que l'énergie du jour. */
+.essentiel {
+  display: grid;
+  gap: var(--e3);
+}
+.liste,
+.dujour {
+  display: grid;
+  gap: var(--e13);
+}
+/* Le jour touché dans l'agenda : séparé des jours par une ligne fine. */
+.dujour {
+  padding-top: var(--e13);
+  border-top: 1px solid var(--trait);
+}
+.dujour .coche > span:nth-of-type(2) {
+  flex: 1;
+}
+details {
+  display: grid;
+  gap: var(--e8);
+}
+summary {
+  min-height: 44px;
+  align-content: center;
+  color: var(--accent);
+  font-weight: 650;
+  cursor: pointer;
+}
+details .lig {
+  padding-block: var(--e5);
+}
+.chaine {
+  display: grid;
+  gap: var(--e8);
+  padding-bottom: var(--e13);
+  border-bottom: 1px solid var(--trait);
+}
+.erreur:empty {
+  display: none;
+}
+.erreur {
+  color: var(--accent);
+  font-weight: 600;
+}
+/* La flèche qui accompagne le doigt quand on glisse pour revenir. */
+#fleche {
+  position: fixed;
+  left: var(--e13);
+  top: 50%;
+  z-index: 50;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  opacity: 0;
+  transform: translate(-55px, -50%);
+  pointer-events: none;
+  background: var(--feuille);
+  box-shadow: inset 0 0 0 1px var(--trait);
+}
+#fleche.pret {
+  background: var(--plein);
+  color: var(--surplein);
+}
+/* La barre de progression. app.js règle la largeur de la partie colorée. */
+.jauge {
+  height: 9px;
+  border-radius: 5px;
+  background: light-dark(#e9a1b959, #ffffff24);
+  overflow: hidden;
+}
+.jauge i {
+  display: block;
+  height: 100%;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #f7a583, #d9566a);
+  transition: width 0.6s;
+}
+/* quatre évolutions */
+/* Quatre colonnes égales, une par évolution. */
+.quatre {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--e8);
+}
+.quatre .verre {
+  flex-direction: column;
+  gap: var(--e5);
+  padding: var(--e13) var(--e3);
+  border-radius: 24px;
+  font-size: 13px;
+  min-height: 92px;
+  letter-spacing: -0.02em;
+}
+/* Sur un petit téléphone, texte un peu plus petit pour que « Émotionnelle » tienne. */
+@media (max-width: 420px) {
+  .quatre .verre {
+    font-size: 12px;
+  }
+}
+/* --c est la couleur de l'évolution, donnée par app.js. */
+.quatre .ic {
+  width: 26px;
+  height: 26px;
+  color: var(--c);
+}
+.quatre b {
+  font-size: 15px;
+  font-weight: 800;
+}
+/* L'évolution choisie comme filtre : verre plus clair. */
+.quatre [aria-pressed='true'] {
+  background: linear-gradient(
+    180deg,
+    light-dark(#ffffffd9, #ffffff47),
+    light-dark(#ffffff6b, #ffffff1a) 55%,
+    light-dark(#ffffffb3, #ffffff33)
+  );
+}
+/* La petite étiquette « En cours ». */
+.puce {
+  font-size: 13px;
+  font-weight: 700;
+  padding: var(--e5) var(--e13);
+  border-radius: 12px;
+  background: light-dark(#77417e1f, #ffffff24);
+  color: var(--texte);
+  white-space: nowrap;
+}
+/* Le carré arrondi qui contient une icône. */
+.pic {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  background: linear-gradient(150deg, light-dark(#ffd3bd, #a34c68), light-dark(#efb4ca, #6d3a76));
+  color: light-dark(#7c2430, #fff);
+}
+/* Les petites informations d'un projet : jalons et date. */
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--e5) var(--e21);
+}
+.meta span {
+  display: inline-flex;
+  gap: var(--e5);
+  align-items: center;
+  font-size: 14px;
+  color: var(--doux);
+}
+.meta .ic {
+  width: 17px;
+}
+/* échelle d'un objectif */
+/* Chaque marche, de « À terme » à « Cette semaine ». */
+.ech li {
+  position: relative;
+  padding: 0 0 var(--e13) var(--e34);
+}
+/* Le point devant la marche. */
+.ech li::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--plein);
+}
+/* Le trait qui relie ce point au suivant. Le dernier n'en a pas. */
+.ech li::after {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 20px;
+  bottom: -4px;
+  width: 2px;
+  background: var(--trait);
+}
+.ech li:last-child::after {
+  display: none;
+}
+.ech b {
+  display: block;
+}
+/* semaine et progression */
+/* Sept colonnes, une par jour. */
+.sept {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--e5);
+}
+/* Les boutons des jours. Un jour choisi est rempli. */
+.jours button {
+  min-height: 46px;
+  border-radius: 16px;
+  text-align: center;
+  font-weight: 700;
+  font-size: 14px;
+  background: light-dark(#ffffff66, #ffffff12);
+  box-shadow: inset 0 0 0 1px var(--trait);
+}
+.jours [aria-pressed='true'] {
+  background: var(--plein);
+  color: var(--surplein);
+}
+/* LA LIGNE DU TEMPS. Chaque rangée : l'heure, la pastille, le texte, le rond à cocher. */
+.temps {
+  position: relative;
+  display: grid;
+  gap: var(--e8);
+}
+/* le trait vertical, derrière les pastilles : heure (44) + espace (8) + moitié de la pastille (23) */
+.temps::before {
+  content: '';
+  position: absolute;
+  left: 74px;
+  top: var(--e21);
+  bottom: var(--e21);
+  width: 2px;
+  background: var(--trait);
+}
+.temps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44px 46px minmax(0, 1fr) 44px;
+  gap: var(--e8);
+  align-items: center;
+}
+.temps time {
+  font-size: 13px;
+  color: var(--doux);
+  font-variant-numeric: tabular-nums;
+}
+/* La pastille : plus haute quand la tâche dure plus longtemps (--h), à la couleur de l'évolution (--c). */
+.pilule {
+  height: var(--h);
+  display: grid;
+  place-items: center;
+  border-radius: 23px;
+  color: var(--c);
+  background:
+    linear-gradient(color-mix(in srgb, var(--c) 22%, transparent) 0 0),
+    var(--fond);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, transparent);
+}
+.temps li > button:not(.rond-ok) {
+  min-height: 46px;
+  display: grid;
+  align-content: center;
+}
+.temps b {
+  font-weight: 650;
+}
+.repere .pic {
+  border-radius: 50%;
+}
+.rond-ok {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+}
+.rond-ok .ic {
+  width: 27px;
+  height: 27px;
+  padding: var(--e5);
+  border-radius: 50%;
+  stroke-width: 3;
+  color: transparent;
+  box-shadow: inset 0 0 0 1.75px light-dark(#8b6884, #d3a8c5);
+}
+.rond-ok[aria-pressed='true'] .ic {
+  background: var(--plein);
+  color: var(--surplein);
+  box-shadow: none;
+}
+.fait b {
+  color: var(--doux);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.fait .pilule {
+  opacity: 0.6;
+}
+.encours .pilule {
+  background: var(--c);
+  color: var(--fond);
+}
+.libre span {
+  grid-column: 3 / -1;
+  font-size: 14px;
+  color: var(--doux);
+}
+/* « Maintenant » : un point sur la ligne */
+.temps .ici {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+.ici time {
+  color: inherit;
+}
+.ici span {
+  grid-column: 3 / -1;
+}
+.ici::after {
+  content: '';
+  position: absolute;
+  left: 69px;
+  top: calc(50% - 6px);
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--plein);
+}
+/* deux blocs l'un sous l'autre à droite de la ligne, sur ordinateur */
+.colonne {
+  display: grid;
+  gap: var(--e21);
+}
+/* Le calendrier : sept colonnes, une case par jour, des points pour les dates limites. */
+.cal {
+  text-align: center;
+}
+.cal button {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--e3);
+  min-height: 46px;
+  border-radius: 13px;
+  font-weight: 600;
+}
+.cal button span {
+  display: flex;
+  gap: var(--e3);
+  height: 5px;
+}
+.cal i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--plein);
+}
+/* aujourd'hui : un contour ; le jour choisi : rempli */
+.cal .auj {
+  box-shadow: inset 0 0 0 1.75px var(--accent);
+  font-weight: 800;
+}
+.cal [aria-pressed='true'] {
+  background: var(--plein);
+  color: var(--surplein);
+}
+.cal [aria-pressed='true'] i {
+  background: var(--surplein);
+}
+/* La semaine : le nom du jour est dans la case, donc la case est plus haute. */
+.jours button {
+  min-height: 72px;
+}
+.cal [aria-pressed='true'] small {
+  color: inherit;
+}
+.mois::first-letter {
+  text-transform: uppercase;
+}
+.sansdate {
+  display: grid;
+  gap: var(--e13);
+  padding-top: var(--e13);
+  border-top: 1px solid var(--trait);
+}
+/* Le graphique en bâtons. Chaque bâton (i) reçoit sa hauteur de app.js. */
+.bat {
+  align-items: end;
+  height: 150px;
+}
+.bat span {
+  white-space: nowrap;
+}
+.bat div {
+  display: grid;
+  gap: var(--e5);
+  justify-items: center;
+  align-content: end;
+  height: 100%;
+  font-size: 13px;
+  color: var(--doux);
+}
+.bat i {
+  width: 100%;
+  max-width: 34px;
+  border-radius: 9px;
+  background: linear-gradient(#f7a583, #c04a6c);
+}
+/* Aujourd'hui est écrit en gras. */
+.bat .auj {
+  color: var(--texte);
+  font-weight: 800;
+}
+/* apprendre */
+/* Les six boutons de « Mes contenus », sur trois colonnes. */
+.six {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--e8);
+}
+.six .verre {
+  flex-direction: column;
+  gap: var(--e3);
+  border-radius: 22px;
+  padding: var(--e13) var(--e5);
+  min-height: 92px;
+}
+.six small {
+  font-weight: 500;
+}
+.six .ic {
+  color: var(--accent);
+}
+/* Le bloc coloré « Mon parcours en cours ». */
+.livre {
+  background: linear-gradient(120deg, light-dark(#b34455, #a5485a), light-dark(#77417e, #6d3a76));
+  color: #fff;
+}
+.livre small {
+  color: #fff;
+}
+/* conseils : la page de lecture */
+/* 66ch : environ 66 lettres par ligne, une largeur agréable à lire. */
+.lecture {
+  display: grid;
+  gap: var(--e13);
+  max-width: 66ch;
+  width: 100%;
+  margin-inline: auto;
+}
+.lecture h1 {
+  text-wrap: balance;
+}
+.lecture > h2 {
+  margin-top: var(--e8);
+}
+.lecture > p {
+  line-height: 1.65;
+}
+.lecture .intro {
+  font-size: 19px;
+  font-weight: 550;
+}
+.lecture .carte {
+  margin-top: var(--e8);
+}
+.retour {
+  justify-self: start;
+}
+/* assistant */
+/* Une bulle de message. À gauche l'assistant, à droite (.moi) toi. */
+.bulle {
+  max-width: 88%;
+  padding: var(--e13) var(--e13);
+  border-radius: 22px;
+  background: var(--carte);
+  box-shadow: inset 0 0 0 1px var(--trait);
+  justify-self: start;
+  display: grid;
+  gap: var(--e8);
+  white-space: pre-line;
+}
+.bulle.moi {
+  justify-self: end;
+  background: light-dark(#ffd3bdb3, #a34c6880);
+}
+/* Le champ d'écriture et son bouton d'envoi. */
+.dire {
+  display: flex;
+  gap: var(--e8);
+  align-items: center;
+}
+.dire input {
+  border-radius: 25px;
+  min-height: 50px;
+}
+/* étapes de « Écrire » */
+/* Les cinq petits traits en haut du parcours. .ok : étape faite. */
+.pas {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--e5);
+}
+.pas i {
+  height: 6px;
+  border-radius: 3px;
+  background: light-dark(#77417e26, #ffffff2b);
+}
+.pas .ok {
+  background: var(--plein);
+}
+/* L'accueil de départ : une question par écran, au centre. Le menu et les boutons du haut sont cachés. */
+.bienvenue {
+  display: grid;
+  gap: var(--e21);
+  width: min(520px, 100%);
+  margin: var(--e13) auto;
+}
+.bienvenue h1 {
+  margin-bottom: var(--e8);
+}
+.bienvenue .pas {
+  flex: 1;
+}
+/* Les champs de l'accueil de départ ; une tâche et sa durée tiennent sur la même ligne. */
+.champs {
+  display: grid;
+  gap: var(--e13);
+}
+.tache {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px;
+  gap: var(--e8);
+}
+.bienvenue .p + .p {
+  margin-top: var(--e5);
+}
+/* Une réponse : grand bouton de verre, texte à gauche. */
+.choix {
+  justify-content: flex-start;
+  gap: var(--e13);
+  padding: var(--e13);
+  text-align: start;
+}
+.choix + .choix {
+  margin-top: calc(-1 * var(--e8)); /* 13 entre deux réponses au lieu de 21 */
+}
+.choix small {
+  display: block;
+  font-weight: 500;
+}
+.choix > span:nth-of-type(2) {
+  flex: 1;
+}
+/* dans une fenêtre, l'écart entre deux réponses est déjà de 13 */
+#feuille .choix + .choix {
+  margin-top: 0;
+}
+/* La case à cocher : vide, puis remplie avec le numéro de l'ordre choisi. */
+.case {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  border: 1.75px solid light-dark(#8b6884, #d3a8c5);
+  font-weight: 800;
+}
+[aria-checked='true'] > .case {
+  background: var(--plein);
+  border-color: var(--plein);
+  color: var(--surplein);
+}
+.choix[aria-checked='true'],
+.choix[aria-pressed='true'] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.bienvenue .fort {
+  flex: 1;
+}
+.arrivee #onglets,
+.arrivee header button {
+  display: none;
+}
+/* fenêtres */
+/* dialog est la vraie balise HTML des fenêtres. Elle s'ouvre en bas sur téléphone. */
+dialog {
+  border: 0;
+  color: inherit;
+  background: var(--feuille);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border-radius: 32px;
+  padding: var(--e21);
+  width: min(520px, calc(100vw - 2 * var(--e13)));
+  max-height: 82dvh;
+  overflow: auto;
+  margin: auto auto var(--e13);
+  box-shadow:
+    inset 0 0 0 1px light-dark(#fff, #ffffff33),
+    0 24px 70px #2a0d2666;
+}
+/* Elle monte en douceur quand elle s'ouvre. */
+dialog[open] {
+  animation: monte 0.42s cubic-bezier(0.25, 1.25, 0.4, 1);
+}
+/* Le voile sombre derrière la fenêtre. */
+dialog::backdrop {
+  background: #35152f59;
+}
+dialog > div {
+  display: grid;
+  gap: var(--e13);
+}
+@keyframes monte {
+  from {
+    transform: translateY(60px) scale(0.97);
+    opacity: 0;
+  }
+}
+/* Le petit message qui apparaît quelques secondes (« Priorité ajoutée »). */
+#message {
+  position: fixed;
+  left: 50%;
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 40;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+#message:not(:empty) {
+  padding: var(--e13) var(--e21);
+  border-radius: 22px;
+  background: #35152ff2;
+  color: #fff;
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px #ffffff40,
+    0 10px 30px #0005;
+}
+/* Le minuteur : il couvre tout l'écran pour ne garder qu'une seule tâche. */
+#minuteur {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  align-content: space-between;
+  justify-items: center;
+  text-align: center;
+  gap: var(--e21);
+  padding: max(var(--e34), env(safe-area-inset-top, 0px)) var(--e21)
+    max(var(--e34), env(safe-area-inset-bottom, 0px));
+  color: #fff;
+  background:
+    radial-gradient(70vmax 40vmax at 50% 122%, #f0906f, transparent 72%),
+    radial-gradient(90vmax 60vmax at 80% 92%, #a63d5e, transparent 72%), linear-gradient(#35152f, #6b3170);
+}
+#minuteur time {
+  font-size: 92px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+#minuteur .verre {
+  color: #fff;
+  background: linear-gradient(180deg, #ffffff33, #ffffff08 50%, #ffffff1f);
+}
+#minuteur form {
+  width: min(440px, 100%);
+}
+#minuteur input {
+  background: #35152f99;
+  border-color: #ffffffa6;
+  border-radius: 25px;
+}
+#minuteur ::placeholder {
+  color: #fff;
+}
+/* CLAVIER : une fenêtre où l'on écrit s'ouvre en haut ; app.js calcule --dispo (place libre au-dessus du clavier) */
+/* Sur téléphone seulement : la fenêtre se place en haut. */
+@media (max-width: 899px) {
+  dialog.saisie {
+    margin-top: calc(var(--decale, 0px) + max(var(--e13), env(safe-area-inset-top, 0px)));
+    margin-bottom: auto;
+  }
+  dialog.saisie[open] {
+    animation-name: descend;
+  }
+}
+@keyframes descend {
+  from {
+    transform: translateY(-40px) scale(0.97);
+    opacity: 0;
+  }
+}
+/* app.js ajoute la classe « clavier » à la page quand on écrit, et l'enlève après. */
+.clavier dialog.saisie {
+  margin-top: calc(var(--decale, 0px) + max(var(--e13), env(safe-area-inset-top, 0px)));
+  margin-bottom: auto;
+  max-height: calc(var(--dispo) - max(var(--e13), env(safe-area-inset-top, 0px)) - 8px);
+}
+/* Pendant qu'on écrit : le menu se cache, et la page peut monter plus haut. */
+.clavier #onglets {
+  visibility: hidden;
+}
+.clavier main {
+  padding-bottom: 60vh;
+}
+.clavier #minuteur {
+  align-content: start;
+  gap: var(--e13);
+  padding-top: calc(var(--decale, 0px) + max(var(--e13), env(safe-area-inset-top, 0px)));
+}
+.clavier #minuteur time {
+  font-size: 56px;
+}
+.clavier #minuteur h1 {
+  font-size: 22px;
+}
+/* barre des rubriques */
+/* Le menu des cinq rubriques, fixé en bas de l'écran. */
+#onglets {
+  position: fixed;
+  z-index: 12;
+  left: var(--e13);
+  right: var(--e13);
+  bottom: calc(var(--e13) + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: var(--e5);
+  border-radius: 36px;
+  -webkit-backdrop-filter: blur(9px) saturate(125%);
+  backdrop-filter: blur(9px) saturate(125%);
+  background-color: light-dark(#fff3eea6, #4a214ab3);
+}
+#onglets .goutte {
+  border-radius: 31px;
+}
+/* Une rubrique : l'icône au-dessus, le nom en dessous. */
+#onglets a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--e3);
+  height: 60px;
+  border-radius: 31px;
+  color: var(--texte);
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+}
+/* La rubrique ouverte. */
+#onglets a[aria-current='page'] {
+  font-weight: 800;
+}
+#onglets a[aria-current='page'] .ic {
+  color: var(--accent);
+}
+
+/* 5. TABLETTE ET ORDINATEUR */
+/* @media applique ces règles seulement si l'écran fait 900 px de large ou plus. */
+@media (min-width: 900px) {
+  body {
+    padding-left: calc(84px + 2 * var(--e13));
+  }
+  /* Le menu passe à gauche, à la verticale. */
+  #onglets {
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    left: var(--e13);
+    width: 84px;
+    transform: translateY(-50%);
+    grid-template-columns: none;
+    grid-auto-rows: 72px;
+  }
+  #onglets a {
+    height: 72px;
+  }
+  /* Deux colonnes. Les blocs class="demi" en prennent une seule, les autres gardent toute la largeur. */
+  main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: var(--e34);
+    padding-bottom: var(--e55);
+  }
+  main > .demi {
+    grid-column: auto;
+  }
+  /* Le paysage devient un cadre arrondi. */
+  /* pas de menu à gauche pendant l'accueil de départ */
+  .arrivee body {
+    padding-left: 0;
+  }
+  .ciel {
+    margin: 0;
+    height: 330px;
+    border-radius: 36px;
+    -webkit-mask: none;
+    mask: none;
+  }
+  .ciel div {
+    left: var(--e34);
+    top: var(--e34);
+  }
+  .pensee {
+    margin: 0 0 var(--e34) var(--e34);
+  }
+  header {
+    padding-inline: var(--e34);
+    max-width: 1080px;
+    margin: auto;
+  }
+  .pensee {
+    justify-self: start;
+  }
+  /* Les fenêtres s'ouvrent au centre. */
+  dialog {
+    margin: auto;
+  }
+  #message {
+    bottom: 32px;
+  }
+  .quatre {
+    gap: var(--e13);
+  }
+  .un .verre {
+    flex: none;
+    padding-inline: var(--e21);
+  }
+}
+/* Sur grand écran, le mode clair est plus lumineux : fond presque blanc, couleur seulement dans les coins.
+   Dans light-dark(clair,sombre), la 2e valeur est celle du mode sombre, inchangée. */
+@media (min-width: 900px) {
+  :root {
+    --fond: light-dark(#fffdfc, #35152f);
+    --carte: light-dark(#ffffffe0, #ffffff12);
+    --doux: light-dark(#5f4059, #e6c6d3);
+  }
+  #fond {
+    background:
+      radial-gradient(var(--f1, 52vmax 38vmax at 108% -4%), light-dark(#ffe6d8, #7a3350), transparent 68%),
+      radial-gradient(80vmax 60vmax at -20% 45%, light-dark(#fff6f3, #55265f), transparent 70%),
+      radial-gradient(var(--f2, 50vmax 36vmax at 106% 106%), light-dark(#fbe6ee, #8a3f55), transparent 68%),
+      radial-gradient(var(--f3, 46vmax 34vmax at -4% 108%), light-dark(#f3e9f8, #43245f), transparent 70%);
+  }
+  .m0 {
+    stop-color: light-dark(#fff1e4, #4a2150);
+  }
+  .m1 {
+    stop-color: light-dark(#ffdccd, #9c4a62);
+  }
+  .m2 {
+    stop-color: light-dark(#fbc9cd, #e58a74);
+  }
+  .c1 {
+    fill: light-dark(#f8ccd0, #8e4a72);
+  }
+  .c2 {
+    fill: light-dark(#e6a6bb, #70386a);
+  }
+  .un {
+    background: linear-gradient(150deg, light-dark(#fff0e8, #a5485a80), light-dark(#fdebf1, #77417e80));
+  }
+  #onglets {
+    background-color: light-dark(#ffffffd9, #4a214ab3);
+  }
+}
+/* 6. CONFORT : moins de mouvement ou moins de transparence si le téléphone le demande */
+@media (max-width: 420px) {
+  [data-goutte] > button {
+    padding-inline: var(--e8);
+    font-size: 14.5px;
+  }
+}
+/* La personne a demandé moins d'animations dans ses réglages : on les coupe toutes. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* Elle a demandé moins de transparence : le verre devient plein. */
+@media (prefers-reduced-transparency: reduce) {
+  .verre,
+  .barre,
+  dialog {
+    background-color: light-dark(#fff4f0, #54294e) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

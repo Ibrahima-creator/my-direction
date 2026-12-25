@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<!-- ===================================================================
+  INDEX.HTML : le squelette de MY DIRECTION
+  Le HTML dit ce qu'il y a sur la page. style.css l'habille. app.js le fait réagir.
+  Une balise s'ouvre et se ferme : <main> ... </main>
+  Ordre conseillé pour lire : index.html, donnees.js, style.css, puis app.js.
+==================================================================== -->
+<html lang="fr">
+<!-- head : les réglages, invisibles sur la page -->
+<head>
+<meta charset="utf-8">
+<!-- s'adapter à la largeur du téléphone, encoche de l'iPhone comprise -->
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<!-- le nom affiché dans l'onglet -->
+<title>MY DIRECTION</title>
+<!-- une courte description de la page -->
+<meta name="claude:search" content="Maquette cliquable de l'application MY DIRECTION, en français : accueil avec trois priorités et quatre évolutions, objectifs, projets, apprentissages et assistant simulé. Couleurs pêche, corail et prune, boutons en verre transparent. Application de productivité et de développement personnel.">
+<!-- la police Figtree, gratuite, chez Google Fonts. Sans connexion, le téléphone prend la sienne. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap">
+<!-- notre fichier de style -->
+<link rel="stylesheet" href="style.css">
+</head>
+<!-- body : tout ce qui se voit. class sert surtout au CSS, id est un nom unique, data-a est l'action du bouton. -->
+<body>
+<!-- lien pour ceux qui utilisent le clavier : il apparaît avec la touche Tab -->
+<a class="saut" href="#contenu">Aller au contenu</a>
+<!-- le décor de couleur. aria-hidden : les lecteurs d'écran l'ignorent. -->
+<div id="fond" aria-hidden="true"></div>
+
+<!-- header : la barre du haut, sur tous les écrans -->
+<header>
+  <!-- le logo (un dessin svg) et le nom ; un clic ramène à l'accueil -->
+  <a class="marque" href="#accueil"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb48f"/><stop offset=".5" stop-color="#ea6c70"/><stop offset="1" stop-color="#77417e"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lg)"/><path d="M5 38 17 24l6 6 8-12 12 20z" fill="#fff" opacity=".92"/><path d="M31 19V9l9 3-9 3.5" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><b>MY DIRECTION</b></a>
+  <!-- trois boutons ronds. app.js y dessine les icônes. aria-label : le nom lu à voix haute. -->
+  <button class="verre rond" data-a="chercher" aria-label="Rechercher"></button>
+  <button class="verre rond" data-a="rappels" aria-label="Rappels"></button>
+  <button class="verre rond" data-a="profil" aria-label="Profil et réglages"></button>
+</header>
+
+<!-- main : vide ici. app.js y écrit l'écran choisi (accueil, objectifs, projets...). -->
+<main id="contenu" tabindex="-1"></main>
+
+<!-- nav : le menu, en bas sur téléphone, à gauche sur ordinateur. app.js y ajoute les cinq rubriques. -->
+<nav id="onglets" class="barre" aria-label="Rubriques"><i class="goutte" aria-hidden="true"></i></nav>
+
+<!-- la fenêtre qui s'ouvre par-dessus (nouveau projet, profil...) -->
+<dialog id="feuille"></dialog>
+<!-- le minuteur plein écran. hidden : caché au départ. -->
+<div id="minuteur" hidden></div>
+<!-- le petit message qui passe, comme « Priorité ajoutée » -->
+<div id="message" role="status" aria-live="polite"></div>
+
+<!-- le JavaScript, dans cet ordre : app.js a besoin des deux premiers -->
+<script src="donnees.js"></script>
+<script src="articles.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

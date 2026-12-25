@@ -1,1 +1,63 @@
-# my-direction
+# MY DIRECTION
+
+Une application pour organiser ses journées sans se surcharger, autour de quatre évolutions : physique, mentale, spirituelle et émotionnelle.
+
+C'est encore une **maquette** : on peut l'utiliser, mais les données restent dans le navigateur de chaque personne et l'assistant est simulé.
+
+## Travailler à trois
+
+GitHub garde la version officielle. VS Code et Claude travaillent chacun sur une copie.
+
+```
+VS Code  <-->  GitHub  <-->  Claude
+```
+
+La règle, à chaque fois :
+
+1. **Récupérer** la dernière version de GitHub (*pull*).
+2. **Modifier** le code.
+3. **Envoyer** le changement sur GitHub (*push*), avec une phrase qui dit ce qui a changé.
+
+Rien n'est automatique : un changement pas encore envoyé n'est visible que là où il a été fait. On évite de modifier le même fichier des deux côtés en même temps.
+
+## Où trouver quoi
+
+| Fichier | Rôle |
+| --- | --- |
+| `index.html` | Le squelette de la page. C'est le fichier à ouvrir. |
+| `style.css` | Les couleurs, les tailles, les espaces. |
+| `donnees.js` | Les exemples et les textes de départ. |
+| `articles.js` | Les 17 articles. |
+| `app.js` | Ce qui se passe quand on touche un bouton. |
+| `outils/` | Fabrique la version en un seul fichier et l'aperçu téléphone. Le site n'en a pas besoin. |
+
+## Feuille de route
+
+### Fait
+
+- [x] Accueil de départ en cinq questions
+- [x] Journée heure par heure, essentiel du jour et minuteur
+- [x] Objectifs, agenda de la semaine et du mois, routines
+- [x] Projets, avec ajout et suppression
+- [x] Apprendre : étapes, articles et livres, trois chaînes YouTube
+- [x] Code déposé sur GitHub
+
+### En cours
+
+- [ ] Mettre le prototype en ligne avec GitHub
+- [ ] Ouvrir le code dans VS Code
+- [ ] Essayer un changement dans les deux sens
+
+### À décider plus tard
+
+- [ ] Vérifier sur un vrai iPhone : le clavier, le choix de l'heure, le retour en glissant
+- [ ] Cours, synthèses et podcasts
+- [ ] Le rôle de l'intelligence artificielle
+- [ ] Les comptes et la synchronisation entre appareils
+
+## Règles du projet
+
+- Simple et facile à deviner : peu de boutons, rien à chercher.
+- Rien de payant.
+- Un commentaire en français simple pour chaque partie du code.
+- Espaces de la suite de Fibonacci : 3, 5, 8, 13, 21, 34, 55, 89.
