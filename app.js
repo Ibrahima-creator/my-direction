@@ -132,7 +132,8 @@ const essaisDuJour = () =>
 const conseilDuJour = () => ARTICLES[Math.floor(Date.parse(auj()) / 864e5) % ARTICLES.length];
 /* LES TÂCHES PLANIFIÉES : une tâche posée sur un jour précis (S.planifies). Elle apparaît dans la journée ce jour-là. */
 const planifiesDu = (d) => S.planifies.filter((x) => x.jour === d);
-const planifiesDuJour = () => planifiesDu(auj()).filter((x) => S.mode === 'normal' || x.min <= (S.mode === 'recup' ? 10 : 15));
+/* ess : l'essentiel choisi la veille reste visible, même une journée légère. */
+const planifiesDuJour = () => planifiesDu(auj()).filter((x) => x.ess || S.mode === 'normal' || x.min <= (S.mode === 'recup' ? 10 : 15));
 /* Une tâche planifiée et pas faite n'est jamais perdue : elle passe à aujourd'hui, sans heure. */
 const reporter = () =>
   S.planifies.forEach((x) => {
@@ -141,6 +142,34 @@ const reporter = () =>
     x.report = 1;
     delete S.heures[x.id];
   });
+/* Une priorité cochée un jour passé est finie : elle quitte la liste et ses rappels s'arrêtent.
+   On la garde dans S.terminees, avec le jour où elle a été faite. */
+const classerFinies = () => {
+  const jourFait = (id) => Object.keys(S.fait).find((d) => d < auj() && S.fait[d][id]);
+  S.priorites = S.priorites.filter((p) => {
+    const le = jourFait(p.id);
+    if (!le) return true;
+    S.terminees.push({ ...p, le });
+    delete S.heures[p.id];
+    return false;
+  });
+};
+/* L'ESSENTIEL : la tâche choisie hier soir dans le bilan (ess), sinon la première priorité, sinon une tâche planifiée. */
+const essentielDuJour = () => {
+  const reste = planifiesDuJour().filter((x) => !estFait(x.id));
+  return reste.find((x) => x.ess) || prioritesDuJour().find((p) => !estFait(p.id)) || reste[0];
+};
+/* L'HISTORIQUE : pour chaque jour, [tâches faites, tâches prévues]. Le graphique de la semaine ne lit que ça.
+   Un jour où l'application n'a pas été ouverte n'a pas de ligne : on n'invente rien. */
+const noterJour = () => {
+  if (!S.accueilli) return;
+  const T = toutDuJour(),
+    n = T.filter((x) => estFait(x.id)).length,
+    avant = S.historique[auj()];
+  if (avant && avant[0] === n && avant[1] === T.length) return;
+  S.historique[auj()] = [n, T.length];
+  garder();
+};
 /* Tout ce qu'il y a à faire aujourd'hui. Les ... mettent plusieurs listes bout à bout. */
 const toutDuJour = () => [...prioritesDuJour(), ...planifiesDuJour(), ...habitudesDuJour(), ...essaisDuJour()];
 /* La durée affichée selon le mode : 5 minutes en repos, 30 au plus si on a peu de temps. */
@@ -479,7 +508,7 @@ ${corps}
     const T = toutDuJour(),
       n = T.filter((x) => estFait(x.id)).length,
       P = prioritesDuJour(),
-      une = P.find((p) => !estFait(p.id)) || planifiesDuJour().find((p) => !estFait(p.id)),
+      une = essentielDuJour(),
       H = habitudesDuJour(),
       E = essaisDuJour(),
       C = conseilDuJour();
@@ -504,7 +533,7 @@ ${corps}
       S.mode,
       'mode',
     )}${MODES[S.mode][1] ? `<p class="p">${MODES[S.mode][1]}</p>` : ''}${cachees.length ? `<p class="p"><b>À savoir :</b> ${cachees.map((p) => `${net(p.t)} (${quand(p.date).toLowerCase()})`).join(', ')}.</p>` : ''}
-${une ? `<div class="essentiel"><div class="lig"><small>L’essentiel d’abord</small>${P.filter((p) => !estFait(p.id)).length > 1 ? '<button class="lien fin" data-a="autreEssentiel" aria-label="Choisir une autre tâche">Changer</button>' : ''}</div><h2>${net(une.t)}</h2><p class="p">${[heures(duree(une)), quand(une.date)].filter(Boolean).join(' · ')}${S.essentiel?.id === une.id ? `. Proposée car ${S.essentiel.raison}` : ''}</p></div><div class="rang"><button class="verre" data-a="lancer" data-id="${une.id}">${ic('jouer')}Commencer</button><button class="verre" data-a="lancer5" data-id="${une.id}">Juste 5 minutes</button></div>` : `<div class="essentiel"><h2>L’essentiel est fait. Bravo.</h2><p class="p">Le reste est du bonus.</p></div>`}</section>
+${une ? `<div class="essentiel"><div class="lig"><small>L’essentiel d’abord</small>${P.some((p) => !estFait(p.id) && p.id !== une.id) ? '<button class="lien fin" data-a="autreEssentiel" aria-label="Choisir une autre tâche">Changer</button>' : ''}</div><h2>${net(une.t)}</h2><p class="p">${[heures(duree(une)), quand(une.date)].filter(Boolean).join(' · ')}${S.essentiel?.id === une.id ? `. Proposée car ${S.essentiel.raison}` : ''}</p></div><div class="rang"><button class="verre" data-a="lancer" data-id="${une.id}">${ic('jouer')}Commencer</button><button class="verre" data-a="lancer5" data-id="${une.id}">Juste 5 minutes</button></div>` : !P.length && !planifiesDuJour().length ? `<div class="essentiel"><h2>Quel est ton essentiel aujourd’hui ?</h2><p class="p">Choisis une seule chose, celle qui compte le plus.</p></div><div class="rang"><button class="verre" data-a="ajouter">${ic('plus')}Choisir</button></div>` : `<div class="essentiel"><h2>L’essentiel est fait. Bravo.</h2><p class="p">Le reste est du bonus.</p></div>`}</section>
 <section class="carte demi"><div class="lig"><h2>Ma journée</h2><button class="verre rond fin" data-a="planifier" data-id="auj" aria-label="Ajouter une tâche">${ic('plus')}</button></div>${progres}
 ${goutte('vueJour', [['ligne', 'Heure par heure'], ['liste', 'Liste']], S.vueJour, 'vueJour')}
 ${S.vueJour === 'ligne' ? ligneDuTemps() : priorites + habitudes}
@@ -728,12 +757,15 @@ ${S.vueJour === 'ligne' ? ligneDuTemps() : priorites + habitudes}
 
   /* MA PROGRESSION : sept jours, ce que tu as appris, et ce qui attend dans « Plus tard ». */
   progression() {
-    const T = toutDuJour(),
-      V = [...S.semainePassee, pct(T.filter((x) => estFait(x.id)).length, T.length)];
+    /* V : le pourcentage de chaque jour, ou null si on ne sait rien de ce jour-là. */
+    const V = [-6, -5, -4, -3, -2, -1, 0].map((n) => {
+      const h = S.historique[dans(n)];
+      return h?.[1] ? pct(...h) : null;
+    });
     return (
       bRetour() +
       tete('Ma progression') +
-      `<section class="carte"><h2>Mes sept derniers jours</h2><div class="sept bat">${V.map((v, i) => `<div class="${i === 6 ? 'auj' : ''}"><span>${v} %</span><i style="height:${Math.max(3, v)}px"></i>${i === 6 ? 'Auj.' : JOURS[(jour() + 1 + i) % 7]}</div>`).join('')}</div><p class="p">On regarde la tendance. Un jour manqué n’efface pas les autres. Les six premiers jours sont un exemple.</p></section>
+      `<section class="carte"><h2>Mes sept derniers jours</h2><div class="sept bat">${V.map((v, i) => `<div class="${i === 6 ? 'auj' : ''}"><span>${v === null ? '<span aria-label="pas de donnée">·</span>' : v + ' %'}</span><i style="height:${Math.max(3, v)}px${v === null ? ';opacity:.25' : ''}"></i>${i === 6 ? 'Auj.' : JOURS[(jour() + 1 + i) % 7]}</div>`).join('')}</div><p class="p">On regarde la tendance. Un jour manqué n’efface pas les autres.${V.includes(null) ? ' Un point : pas de donnée ce jour-là. Le graphique se remplit au fil des jours.' : ''}</p></section>
 <section class="carte demi"><h2>Ce que j’ai appris</h2>${
         S.bilans.length
           ? S.bilans
@@ -881,7 +913,7 @@ const choixEvo = `<label for="evo">Évolution<select id="evo" name="evo">${Objec
 let min = null;
 /* Démarrer. id : la tâche, m : les minutes. 6e4 = 60 000 millisecondes, soit une minute. */
 function lancer(id, m) {
-  const p = S.priorites.find((x) => x.id === id);
+  const p = [...S.priorites, ...S.planifies].find((x) => x.id === id);
   min = { id, fin: Date.now() + m * 6e4, m };
   const z = $('#minuteur');
   z.hidden = false;
@@ -1135,7 +1167,8 @@ const ACTIONS = {
   },
   /* — L'essentiel : montrer les autres tâches, puis passer celle qui est choisie en premier. */
   autreEssentiel() {
-    const [, ...L] = prioritesDuJour().filter((p) => !estFait(p.id));
+    const une = essentielDuJour(),
+      L = prioritesDuJour().filter((p) => !estFait(p.id) && p.id !== une?.id);
     ouvrir(
       `<h2>Laquelle passe en premier ?</h2><p class="p">Choisis celle qui rendra le reste plus facile.</p>${L.map((p) => choix('essentiel', p.id, EVOLUTIONS[p.e].icone, net(p.t), heures(duree(p)), false)).join('')}${BFERMER}`,
     );
@@ -1144,6 +1177,7 @@ const ACTIONS = {
   essentiel(id) {
     S.priorites.sort((a, b) => (b.id === id) - (a.id === id));
     S.essentiel = null;
+    S.planifies.forEach((x) => delete x.ess);
     fermer();
     dire('C’est noté : elle passe en premier.');
   },
@@ -1239,7 +1273,7 @@ const ACTIONS = {
     formulaire(
       'bilan',
       'Mon bilan du soir',
-      `<p>Prévu : ${T.length}. Réalisé : ${n}. Reporté : ${T.length - n}.</p>` +
+      `<p>Prévu : ${T.length}. Réalisé : ${n}.</p>${T.length > n ? '<p class="p">Tes tâches non faites t’attendent demain. Pour les habitudes, rien à rattraper.</p>' : ''}` +
         champ('t', 'Qu’as-tu appris aujourd’hui ?', '', 'required maxlength="200"') +
         champ('d', 'L’essentiel de demain (facultatif)', '', 'maxlength="90"'),
       'Enregistrer',
@@ -1620,7 +1654,7 @@ const ACTIONS = {
     return false;
   },
   rappels() {
-    const p = prioritesDuJour().find((x) => !estFait(x.id)),
+    const p = essentielDuJour(),
       D = S.priorites.filter((x) => !estFait(x.id) && estProche(x)),
       T = S.plusTard.filter((t) => estProche({ date: S.datesPlusTard[t] })),
       /* les trois prochaines tâches qui ont une heure */
@@ -1864,7 +1898,8 @@ const tachesDansJours = (n) => {
   const d = dans(n),
     j = (jour() + n) % 7;
   return [
-    ...S.priorites.slice(0, 3).map((p) => ({ ...p, min: 0 })),
+    /* une priorité cochée aujourd'hui est finie : pas de rappel les jours suivants */
+    ...S.priorites.filter((p) => !estFait(p.id)).slice(0, 3).map((p) => ({ ...p, min: 0 })),
     ...planifiesDu(d),
     ...S.habitudes.filter((h) => h.j[j] === '1'),
   ].map((x) => ({ ...x, debut: S.heures[x.id] ? surLigne(S.heures[x.id]) : null }));
@@ -2078,8 +2113,21 @@ const ENVOIS = {
   },
   bilan(f) {
     S.bilans.push({ d: auj(), t: f.t });
-    if (f.d.trim()) S.plusTard.unshift(f.d.trim());
-    dire('Bilan enregistré. Bonne soirée.');
+    const t = f.d.trim();
+    if (t) {
+      /* l'essentiel de demain est une tâche posée sur demain ; un seul à la fois */
+      S.planifies.forEach((x) => delete x.ess);
+      S.planifies.push({
+        id: 'j' + Date.now().toString(36),
+        t,
+        e: deviner(t).e,
+        min: 30,
+        ess: 1,
+        /* après minuit, si on se couche tard, « demain » est déjà la date d'aujourd'hui */
+        jour: maintenant() >= 1440 ? auj() : dans(1),
+      });
+    }
+    dire(t ? 'Bilan enregistré. Ton essentiel est posé pour demain.' : 'Bilan enregistré. Bonne soirée.');
   },
   but(f) {
     const g = but(vue.but);
@@ -2342,10 +2390,15 @@ const appliquerTheme = () => {
     ? (document.documentElement.dataset.theme = S.theme)
     : delete document.documentElement.dataset.theme;
 };
+/* Le jour affiché à l'écran, pour voir quand on a changé de jour. */
+let jourAffiche = '';
 /* LA FONCTION CENTRALE : elle affiche l'écran actuel. On l'appelle après chaque changement. */
 function dessiner(touche) {
   const p = page();
   reporter();
+  classerFinies();
+  noterJour();
+  jourAffiche = auj();
   /* Un article ouvert est noté comme lu. */
   if (p === 'article') {
     const id = location.hash.slice(9);
@@ -2562,7 +2615,14 @@ if (S.rappels) preparerRappels();
 verifierRappels();
 setInterval(verifierRappels, 20000);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden) verifierRappels();
+  if (!document.hidden) {
+    verifierRappels();
+    /* l'application est restée ouverte depuis hier : on affiche la nouvelle journée */
+    if (jourAffiche !== auj()) {
+      vue.jour = auj();
+      dessiner();
+    }
+  }
   /* en quittant ou en revenant, le serveur reçoit les heures à jour */
   envoyerAgenda().catch(() => {});
 });
