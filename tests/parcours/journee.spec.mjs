@@ -1,0 +1,121 @@
+/* Ce que fait déjà l'application, écrit avant de ranger le code : ces parcours doivent toujours marcher. */
+import { test, expect, toucher, valider, donnees, passerAccueil, aller, rouvrir, LUNDI } from './outils.mjs';
+
+test('première visite : cinq questions, puis la journée est prête', async ({ page }) => {
+  await page.fill('#arr', 'Test');
+  await toucher(page, 'arrPlus');
+  await toucher(page, 'arrProfil', 'etudes');
+  await toucher(page, 'arrPlus');
+  await toucher(page, 'arrEvo', 'phy');
+  await toucher(page, 'arrPlus');
+  await toucher(page, 'arrPlus');
+  await page.fill('#arrT0', 'Rendre mon devoir');
+  await page.fill('#arrT1', '<img src=x onerror=alert(1)>');
+  await toucher(page, 'arrPlus');
+  await expect(page.locator('.essentiel')).toContainText('Rendre mon devoir');
+  /* un texte qui ressemble à du code reste un texte */
+  await expect(page.locator('#contenu img')).toHaveCount(0);
+  expect((await donnees(page)).nom).toBe('Test');
+});
+
+test('tous les écrans s’ouvrent, sans déborder en largeur', async ({ page }) => {
+  await passerAccueil(page);
+  for (const h of ['accueil', 'objectifs', 'projets', 'apprendre', 'assistant', 'semaine', 'progression', 'ecrire', 'conseils', 'videos']) {
+    await aller(page, h);
+    await expect(page.locator('#contenu h1').first(), h).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), h).toBeLessThanOrEqual(0);
+  }
+});
+
+test('une priorité cochée ne revient pas le lendemain et ne sonne plus', async ({ page }) => {
+  await passerAccueil(page);
+  await toucher(page, 'fait', 'p1');
+  expect(await page.evaluate(() => agendaRappels().some((x) => x.id === 'p1'))).toBe(false);
+  await rouvrir(page, '2026-12-29T09:00:00');
+  const s = await donnees(page);
+  expect(s.priorites.some((x) => x.id === 'p1')).toBe(false);
+  expect(s.terminees[0]).toMatchObject({ id: 'p1', le: '2026-12-28' });
+});
+
+test('une tâche planifiée et pas faite passe au jour suivant', async ({ page }) => {
+  await passerAccueil(page);
+  await toucher(page, 'planifier', 'auj');
+  await page.fill('#t', 'Tâche X');
+  await page.fill('#h', '11:00');
+  await valider(page);
+  await rouvrir(page, '2026-12-29T09:00:00');
+  expect((await donnees(page)).planifies[0]).toMatchObject({ t: 'Tâche X', jour: '2026-12-29' });
+});
+
+test('le bilan du soir pose l’essentiel de demain', async ({ page }) => {
+  await passerAccueil(page);
+  await toucher(page, 'bilan');
+  await page.fill('#t', 'Leçon du jour');
+  await page.fill('#d', 'Appeler Paul');
+  await valider(page);
+  await rouvrir(page, '2026-12-29T09:00:00');
+  await expect(page.locator('.essentiel')).toContainText('Appeler Paul');
+  expect((await donnees(page)).bilans).toEqual([{ d: '2026-12-28', t: 'Leçon du jour' }]);
+  /* et le minuteur marche sur cette tâche planifiée */
+  await toucher(page, 'lancer');
+  await expect(page.locator('#minuteur')).toContainText('Appeler Paul');
+  await toucher(page, 'finir');
+  expect(await page.evaluate(() => estFait(S.planifies[0].id))).toBe(true);
+});
+
+test('créer un projet, avancer d’une étape, puis le supprimer', async ({ page }) => {
+  await passerAccueil(page);
+  await aller(page, 'projets');
+  await toucher(page, 'nouveauProjet');
+  await page.fill('#t', 'Site');
+  await page.fill('#j', 'Étape 1\nÉtape 2');
+  await valider(page);
+  const { id } = (await donnees(page)).projets.at(-1);
+  await toucher(page, 'ouvrirProjet', id);
+  await toucher(page, 'jalon', id + '.0');
+  expect((await donnees(page)).projets.at(-1).jalons).toEqual([['Étape 1', 1], ['Étape 2', 0]]);
+  await toucher(page, 'fermer');
+  await toucher(page, 'supprimer', 'projet.' + id);
+  await toucher(page, 'supprimerOui');
+  expect((await donnees(page)).projets.some((x) => x.id === id)).toBe(false);
+});
+
+test('écrire mes tâches : chaque idée est rangée quelque part', async ({ page }) => {
+  await passerAccueil(page);
+  await aller(page, 'ecrire');
+  await page.fill('#tx', 'Lire chaque jour\nAvoir une maison\nFinir le rapport');
+  for (let i = 0; i < 5; i++) await toucher(page, 'pasPlus');
+  const s = await donnees(page);
+  expect(s.habitudes.some((x) => x.t === 'Lire chaque jour')).toBe(true);
+  expect(s.buts.filter((x) => /maison|rapport/.test(x.t)).map((x) => x.h)).toEqual(['long', 'mois']);
+  expect(s.brouillon).toBeNull();
+});
+
+test('le graphique de la semaine ne montre que de vraies données', async ({ page }) => {
+  await passerAccueil(page);
+  await toucher(page, 'fait', 'p1');
+  const s = await donnees(page);
+  expect(Object.keys(s.historique)).toEqual([LUNDI.slice(0, 10)]);
+  expect(s.historique['2026-12-28'][0]).toBe(1);
+  await aller(page, 'progression');
+  await expect(page.locator('.bat')).toBeVisible();
+});
+
+test('la recherche retrouve une tâche sans les accents', async ({ page }) => {
+  await passerAccueil(page);
+  await toucher(page, 'chercher');
+  await page.fill('#q', 'memoire');
+  await expect(page.locator('#res button').first()).toContainText(/mémoire/i);
+});
+
+test('les données d’une ancienne version sont encore lues', async ({ page }) => {
+  await page.evaluate(() => {
+    const s = DEPART();
+    for (const k of ['historique', 'terminees', 'planifies', 'chaines']) delete s[k];
+    localStorage.setItem('my-direction-maquette', JSON.stringify({ ...s, accueilli: 1, nom: 'Ancien', fait: { '2026-12-27': { p2: 1 } } }));
+  });
+  await page.goto('/?ancien');
+  const s = await donnees(page);
+  expect(s.nom).toBe('Ancien');
+  expect(s.priorites.some((x) => x.id === 'p2')).toBe(false);
+});

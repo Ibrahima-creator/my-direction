@@ -1,0 +1,25 @@
+# TESTS.YML : GitHub lance les essais automatiques à chaque proposition de changement, et après chaque changement sur main.
+# Une coche verte : tout marche. Une croix rouge : on regarde avant de mettre en ligne.
+name: Essais
+on:
+  push:
+    branches: [main]
+  pull_request:
+# les essais ont seulement le droit de lire le code
+permissions:
+  contents: read
+jobs:
+  essais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: tests
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm test

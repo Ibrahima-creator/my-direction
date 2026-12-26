@@ -1,0 +1,14 @@
+{
+  "name": "my-direction-tests",
+  "private": true,
+  "description": "Les essais automatiques de MY DIRECTION. Le site n'en a pas besoin.",
+  "type": "module",
+  "scripts": {
+    "regles": "node --test \"regles/*.test.mjs\"",
+    "parcours": "playwright test",
+    "test": "npm run regles && npm run parcours"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

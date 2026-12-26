@@ -1,4 +1,4 @@
-# ASSEMBLER.PY : réunit les 5 fichiers en un seul, my-direction.html (facile à envoyer sur un téléphone).
+# ASSEMBLER.PY : réunit les 6 fichiers en un seul, my-direction.html (facile à envoyer sur un téléphone).
 # Langage : Python. Il ne sert qu'à fabriquer le fichier, le site lui-même n'en a pas besoin.
 from pathlib import Path
 
@@ -21,7 +21,7 @@ page = lire('index.html')
 # le fichier unique voyage seul : on enlève les liens vers les icônes, qui sont dans un autre dossier
 page = '\n'.join(l for l in page.split('\n') if 'href="icones/' not in l and 'rel="manifest"' not in l)
 page = remplacer(page, '<link rel="stylesheet" href="style.css">', '<style>\n' + lire('style.css') + '</style>')
-for nom in ('donnees.js', 'articles.js', 'app.js'):
+for nom in ('donnees.js', 'articles.js', 'copie.js', 'app.js'):
     page = remplacer(page, f'<script src="{nom}"></script>', '<script>\n' + lire(nom) + '</script>')
 
 # écrire le résultat

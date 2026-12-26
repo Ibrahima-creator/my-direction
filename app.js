@@ -1,6 +1,6 @@
 /* =====================================================================
    APP.JS : ce qui réagit et ce qui change dans MY DIRECTION
-   Il utilise donnees.js et articles.js, chargés avant lui dans index.html.
+   Il utilise donnees.js, articles.js et copie.js, chargés avant lui dans index.html.
 
    Sommaire (cherche ces titres avec Ctrl + F) :
      1. OUTILS      petites fonctions qui servent partout
@@ -63,6 +63,8 @@ const TRAITS = {
   video: 'M3 6h18v12H3zM10 9l5 3-5 3z',
   note: 'M6 3h9l4 4v14H6zM9 12h7M9 16h5',
   envoi: 'M12 19V5M6 11l6-6 6 6',
+  exporter: 'M12 4v11M7 11l5 5 5-5M5 20h14',
+  importer: 'M12 16V5M7 9l5-5 5 5M5 20h14',
   barres: 'M5 20v-7M12 20V5M19 20v-11',
 };
 /* Fabriquer une icône : ic('plus') donne le dessin du +. */
@@ -85,20 +87,37 @@ const CLE = 'my-direction-maquette';
    vue : ce qui est affiché en ce moment, comme un filtre. Ce n'est pas gardé. */
 let S = DEPART(),
   vue = { conseils: '', buts: 'tout', evo: '', projets: 'Tous', carte: 0, reponse: false, pas: 1, mois: 0, jour: auj(), agenda: 'semaine', lecture: 'articles', recap: null };
+/* DEUX PANNES POSSIBLES
+   abime : le texte rangé, quand on n'arrive plus à le lire. Tant qu'il est là, on n'écrit rien par-dessus.
+   refus : vrai quand le navigateur refuse de ranger (mémoire pleine ou bloquée). On prévient en haut de l'écran. */
+let abime = '',
+  refus = false;
+/* Lire un tiroir du navigateur. Si le navigateur le refuse, on fait comme s'il était vide. */
+const tiroir = (cle) => {
+  try {
+    return localStorage.getItem(cle) || '';
+  } catch {
+    return '';
+  }
+};
 /* Au démarrage, on relit ce qui était rangé. try / catch : si ça échoue, on continue sans planter. */
 try {
-  const lu = JSON.parse(localStorage.getItem(CLE));
+  const lu = JSON.parse(tiroir(CLE) || 'null');
+  if (lu !== null && !estObjet(lu)) refuser();
   /* quelqu'un qui a déjà utilisé la maquette ne revoit pas l'accueil de départ */
   if (lu) S = { ...S, ...lu, accueilli: lu.accueilli ?? 1, heures: lu.heures ?? {} };
 } catch {
-  /* stockage bloqué : la maquette marche quand même */
+  /* texte illisible : l'écran « secours » s'affichera */
+  abime = tiroir(CLE);
 }
 /* Ranger S dans le navigateur. JSON.stringify transforme les données en texte. */
 const garder = () => {
+  if (abime) return;
   try {
     localStorage.setItem(CLE, JSON.stringify(S));
+    refus = false;
   } catch {
-    /* rien */
+    refus = true;
   }
   prevoirEnvoi();
 };
@@ -460,6 +479,10 @@ ${futur && A.length ? `<details><summary>${A.length} tâche${A.length > 1 ? 's' 
 };
 
 const ECRANS = {
+  /* SECOURS : les données rangées sont illisibles. On n'efface rien, la personne choisit. */
+  secours: () =>
+    tete('Tes données n’ont pas pu être lues') +
+    `<section class="carte donnees"><p>Rien n’est effacé. Choisis comment continuer.</p>${tiroir(CLE_AUTO) ? choixDonnees('revenirAuto', 'gauche', 'Revenir à la copie automatique', 'Faite avant le dernier grand changement') : ''}${choixDonnees('importer', 'importer', 'Importer une copie', 'Le fichier que tu as exporté')}${choixDonnees('exporterAbime', 'exporter', 'Enregistrer les données illisibles', 'Pour essayer de les réparer plus tard')}<button class="lien" data-a="effacer">Repartir des exemples</button></section>`,
   /* L'ACCUEIL DE DÉPART : cinq questions, une par écran, et « Passer » toujours visible. */
   bienvenue() {
     const n = arr.pas,
@@ -1038,6 +1061,8 @@ const ACTIONS = {
       scrollTo(0, 0);
       return;
     }
+    /* on refait l'accueil : les données actuelles vont d'abord dans la copie automatique */
+    if (S.accueilli && !copierAuto()) return false;
     preparer();
     remplacer('accueil');
     /* tard le soir, une tâche peut ne plus avoir de place avant le coucher : on le dit */
@@ -1717,8 +1742,12 @@ const ACTIONS = {
     );
     $('form', feuille).insertAdjacentHTML(
       'afterend',
-      '<div><button class="lien" data-a="arrRevoir">Refaire l’accueil de départ</button><br><button class="lien" data-a="effacer">Revenir aux exemples du départ</button></div>',
+      blocDonnees() + '<div><button class="lien" data-a="arrRevoir">Refaire l’accueil de départ</button><br><button class="lien" data-a="effacer">Revenir aux exemples du départ</button></div>',
     );
+    /* pas de curseur dans le prénom : sur téléphone, le clavier cacherait le reste du profil */
+    feuille.tabIndex = -1;
+    feuille.focus();
+    clavier();
     placerGouttes(feuille);
     return false;
   },
@@ -1734,17 +1763,147 @@ const ACTIONS = {
   /* Tout remettre au départ, après une confirmation. */
   effacer() {
     ouvrir(
-      `<h2 style="font-size:24px">Tout remettre au départ ?</h2><p>Tes changements dans cette maquette seront effacés.</p><div class="rang">${BFERMER}<button class="verre" data-a="effacerOui">Oui, effacer</button></div>`,
+      `<h2 style="font-size:24px">Tout remettre au départ ?</h2><p>Tes données seront remplacées par les exemples.${abime ? '' : ' Une copie automatique reste sur cet appareil : tu pourras y revenir depuis ton profil.'}</p><div class="rang">${BFERMER}<button class="verre" data-a="effacerOui">Oui, effacer</button></div>`,
     );
     return false;
   },
   effacerOui() {
-    S = { ...DEPART(), nom: S.nom, accueilli: 1, rappels: S.rappels, ferme: S.ferme };
-    appliquerTheme();
-    fermer();
-    location.hash = 'accueil';
+    if (!copierAuto()) return false;
+    installer({ nom: S.nom, accueilli: 1 });
     dire('La maquette est revenue au départ.');
   },
+  /* — Mes données : exporter, importer, revenir à la copie automatique. */
+  exporter() {
+    const texte = fabriquerCopie(S),
+      relue = lireCopie(texte);
+    donnerFichier(texte, `my-direction-${auj()}.json`).then((fait) => {
+      if (!fait) return;
+      S.exporteLe = auj();
+      garder();
+      const l = $('#exporteLe');
+      if (l) l.textContent = derniereCopie();
+      dire(relue.erreur ? 'Copie créée, mais une partie de tes données semble abîmée.' : 'Copie créée. Vérifie qu’elle est bien enregistrée.');
+    });
+    return false;
+  },
+  importer() {
+    choisirFichier();
+    return false;
+  },
+  importerOui() {
+    if (!recue || !copierAuto()) return false;
+    installer(recue.donnees);
+    recue = null;
+    dire('Tes données sont revenues.');
+  },
+  revenirAuto() {
+    proposerCopie(tiroir(CLE_AUTO));
+    return false;
+  },
+  /* Le texte illisible, tel quel : quelqu'un pourra peut-être le réparer. */
+  exporterAbime() {
+    donnerFichier(abime, 'my-direction-abime.txt');
+    return false;
+  },
+};
+
+/* ---------- MES DONNÉES ----------
+   Le fichier est fabriqué et vérifié par copie.js. Ici : le bouton, le choix du fichier et la confirmation. */
+/* Le tiroir de la copie automatique, faite juste avant un grand changement. Une seule est gardée. */
+const CLE_AUTO = CLE + '-copie';
+/* La copie choisie, en attente d'un « oui ». */
+let recue = null;
+/* Ranger la copie automatique. Si le navigateur refuse, on s'arrête : rien ne doit être perdu. */
+const copierAuto = () => {
+  if (abime) return true;
+  try {
+    localStorage.setItem(CLE_AUTO, fabriquerCopie(S));
+    return true;
+  } catch {
+    dire('Impossible de garder une copie automatique. Rien n’a changé.');
+    return false;
+  }
+};
+/* Remplacer toutes les données. Les réglages des notifications restent ceux de cet appareil. */
+const installer = (donnees) => {
+  if (abime) {
+    try {
+      localStorage.setItem(CLE + '-abimee', abime);
+    } catch {
+      /* plus de place : tant pis pour le texte illisible */
+    }
+    abime = '';
+  }
+  const { rappels, ferme, exporteLe } = S;
+  S = { ...DEPART(), ...donnees, rappels, ferme, ...(exporteLe ? { exporteLe } : {}) };
+  vue = { ...vue, conseils: '', buts: 'tout', evo: '', projets: 'Tous', carte: 0, reponse: false, pas: 1, mois: 0, jour: auj(), recap: null };
+  appliquerTheme();
+  fermer();
+  const h = S.accueilli ? 'accueil' : 'bienvenue';
+  if (location.hash !== '#' + h) remplacer(h);
+};
+const derniereCopie = () => 'Dernière copie : ' + (S.exporteLe ? jolieDate(S.exporteLe) : 'aucune');
+/* Le bloc « Mes données » du profil. */
+const blocDonnees = () =>
+  `<section class="donnees"><b>Mes données</b><p class="p">Elles restent sur cet appareil.${S.ferme ? ' Seules les heures de tes rappels sont envoyées.' : ''}</p>${choixDonnees('exporter', 'exporter', 'Exporter une copie', `<span id="exporteLe">${derniereCopie()}</span>`)}${choixDonnees('importer', 'importer', 'Importer une copie', 'Remplace ce qui est sur cet appareil')}${tiroir(CLE_AUTO) ? choixDonnees('revenirAuto', 'gauche', 'Revenir à la copie automatique', 'Faite avant le dernier grand changement') : ''}<p class="p">Le fichier contient tes objectifs et tes bilans en clair. Garde-le dans un endroit sûr.</p></section>`;
+const choixDonnees = (a, icone, titre, aide) =>
+  `<button type="button" class="verre choix" data-a="${a}"><span class="pic">${ic(icone)}</span><span>${titre}<small>${aide}</small></span></button>`;
+/* Donner un fichier à la personne. Sur téléphone, on ouvre le menu de partage (« Enregistrer dans Fichiers »),
+   car l'iPhone ne télécharge pas bien depuis l'écran d'accueil. Sinon, c'est un téléchargement.
+   Réponse : faux si la personne a fermé le menu de partage. */
+const donnerFichier = async (texte, nom) => {
+  const f = new File([texte], nom, { type: nom.endsWith('.json') ? 'application/json' : 'text/plain' });
+  if (matchMedia('(pointer: coarse)').matches && navigator.canShare?.({ files: [f] }))
+    try {
+      await navigator.share({ files: [f] });
+      return true;
+    } catch (e) {
+      if (e.name === 'AbortError') return false;
+      /* le partage n'a pas marché : on essaie le téléchargement */
+    }
+  const l = document.createElement('a');
+  l.href = URL.createObjectURL(f);
+  l.download = nom;
+  l.click();
+  setTimeout(() => URL.revokeObjectURL(l.href), 60000);
+  return true;
+};
+/* Demander un fichier, le lire, puis montrer ce qu'il contient. */
+let choixFichier;
+const choisirFichier = () => {
+  choixFichier = document.createElement('input');
+  choixFichier.type = 'file';
+  choixFichier.accept = '.json,application/json,text/plain';
+  choixFichier.onchange = async () => {
+    const f = choixFichier.files[0];
+    if (!f) return;
+    /* 5 millions de lettres au plus : c'est déjà la limite du navigateur */
+    proposerCopie(f.size > 5e6 ? '' : await f.text().catch(() => ''));
+  };
+  choixFichier.click();
+};
+/* Dire ce que contient la copie, et demander confirmation avant de remplacer quoi que ce soit. */
+const proposerCopie = (texte) => {
+  recue = lireCopie(texte);
+  if (recue.erreur) {
+    ouvrir(
+      `<h2 style="font-size:24px">Cette copie n’a pas pu être lue</h2><p>${recue.erreur} Tes données actuelles n’ont pas changé.</p><div class="rang"><button class="verre" data-a="importer">Choisir un autre fichier</button><button class="lien" data-a="fermer">Fermer</button></div>`,
+    );
+    recue = null;
+    return;
+  }
+  const d = recue.donnees,
+    combien = (L, un, plusieurs) => (L?.length ? [`${L.length} ${L.length > 1 ? plusieurs : un}`] : []),
+    contenu = [
+      ...combien([...d.priorites, ...(d.planifies || [])], 'tâche', 'tâches'),
+      ...combien(d.habitudes, 'routine', 'routines'),
+      ...combien(d.buts, 'objectif', 'objectifs'),
+      ...combien(d.projets, 'projet', 'projets'),
+      ...combien(d.bilans, 'bilan', 'bilans'),
+    ];
+  ouvrir(
+    `<h2 style="font-size:24px">Remplacer par cette copie ?</h2><p>Copie du ${recue.quand.toLocaleString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}.<br><b>${contenu.join(', ') || 'Aucune tâche'}.</b></p><p class="p">Elle remplace tout ce qui est sur cet appareil.${abime ? '' : ' Tes données actuelles vont dans la copie automatique : tu pourras y revenir.'}</p><div class="rang"><button class="verre" data-a="fermer">Annuler</button><button class="verre" style="flex:1" data-a="importerOui">Oui, remplacer</button></div>`,
+  );
 };
 /* PROPOSER L'ESSENTIEL : on donne des points à chaque tâche, la plus haute passe en premier.
    3 points si ses mots disent qu'elle est pressée, puis 3, 2 ou 1 points selon l'ordre des évolutions cochées.
@@ -2377,10 +2536,11 @@ const RUBRIQUES = [
 ];
 /* Quel écran afficher ? On lit l'adresse après le #. Adresse inconnue : l'Accueil. */
 const page = () => {
+  if (abime) return 'secours';
   const h = location.hash.slice(1);
   return ARTICLES.some((a) => 'conseil-' + a.id === h)
     ? 'article'
-    : ECRANS[h] && h !== 'article'
+    : ECRANS[h] && h !== 'article' && h !== 'secours'
       ? h
       : 'accueil';
 };
@@ -2407,8 +2567,11 @@ function dessiner(touche) {
   }
   /* On remplace tout le contenu de l'écran par le HTML de la fonction choisie. */
   /* pendant l'accueil de départ, le menu et les boutons du haut sont cachés (style.css) */
-  document.documentElement.classList.toggle('arrivee', p === 'bienvenue');
-  $('#contenu').innerHTML = ECRANS[p]();
+  document.documentElement.classList.toggle('arrivee', p === 'bienvenue' || p === 'secours');
+  $('#contenu').innerHTML =
+    (refus && p !== 'bienvenue' && p !== 'secours'
+      ? `<section class="carte donnees" role="alert"><h2>Ton dernier changement n’est pas gardé</h2><p>La mémoire de ce navigateur est pleine ou bloquée. Exporte une copie maintenant pour ne rien perdre.</p><button class="verre" data-a="exporter">${ic('exporter')}Exporter une copie</button></section>`
+      : '') + ECRANS[p]();
   placerGouttes($('#contenu'));
   tourner();
   /* Ces écrans n'ont pas d'onglet : on allume celui de leur rubrique. */
@@ -2476,7 +2639,7 @@ document.addEventListener('input', (e) => {
   }
   /* La recherche regarde partout et montre six résultats au plus. */
   if (e.target.id === 'q') {
-    const q = e.target.value.toLowerCase().trim(),
+    const q = sansAccent(e.target.value).trim(),
       L = [
         ...S.priorites.map((x) => [x.t, 'accueil']),
         ...S.habitudes.map((x) => [x.t, 'semaine']),
@@ -2487,7 +2650,7 @@ document.addEventListener('input', (e) => {
         ...S.apprendre.ressources.map((x) => [x[1], 'apprendre']),
         ...ARTICLES.map((a) => [a.t, 'conseil-' + a.id]),
       ]
-        .filter((x) => q && x[0].toLowerCase().includes(q))
+        .filter((x) => q && sansAccent(x[0]).includes(q))
         .slice(0, 6);
     $('#res').innerHTML =
       L.map(
@@ -2609,7 +2772,15 @@ $('#onglets').insertAdjacentHTML(
 /* première visite : on commence par l'accueil de départ */
 if (!S.accueilli && !location.hash) location.replace('#bienvenue');
 appliquerTheme();
-dessiner();
+/* si une donnée abîmée empêche d'afficher l'écran, on montre l'écran de secours au lieu d'une page vide */
+try {
+  dessiner();
+} catch (e) {
+  console.error(e);
+  abime = tiroir(CLE);
+  S = DEPART();
+  dessiner();
+}
 /* on vérifie les rappels au départ, toutes les 20 secondes, et quand on revient sur l'application */
 if (S.rappels) preparerRappels();
 verifierRappels();
