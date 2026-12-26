@@ -63,11 +63,12 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 - [x] Premier changement de Khalilou depuis VS Code : la phrase de l'Accueil
 - [x] Icône de l'application : la montagne et le drapeau
 - [x] Rappels à l'heure des tâches, quand l'application est ouverte
+- [x] Petit serveur de rappels en ligne chez Cloudflare et relié à l'application
 - [x] Aller-retour réussi entre VS Code, GitHub et Claude
 
 ### En cours
 
-- [ ] Brancher le petit serveur de rappels : le code est prêt, il reste le compte Cloudflare gratuit, puis l'adresse à mettre dans `donnees.js` (`SERVEUR`)
+- [ ] Essayer les rappels application fermée, sur un vrai iPhone et sur un PC
 - [ ] Essayer l'application en ligne sur un vrai iPhone
 
 ### À décider plus tard

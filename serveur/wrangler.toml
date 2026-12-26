@@ -2,6 +2,8 @@
 name = "my-direction-rappels"
 main = "serveur.js"
 compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
 
 # Il se réveille chaque minute pour voir s'il y a un rappel à envoyer.
 [triggers]

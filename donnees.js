@@ -34,7 +34,7 @@ const dans = (n) => {
 };
 
 /* L'adresse du petit serveur de rappels (dossier serveur). Vide : les rappels marchent seulement application ouverte. */
-const SERVEUR = '';
+const SERVEUR = 'https://my-direction-rappels.ibrahima-creator.workers.dev';
 
 /* Tout ce que contient l'appli la première fois. app.js en fait une copie, appelée S. */
 const DEPART = () => ({
