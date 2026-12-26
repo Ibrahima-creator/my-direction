@@ -41,12 +41,35 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 | `style.css` | Les couleurs, les tailles, les espaces. |
 | `donnees.js` | Les exemples et les textes de départ. |
 | `articles.js` | Les 17 articles. |
+| `copie.js` | Fabrique et vérifie le fichier de sauvegarde (exporter, importer). |
 | `app.js` | Ce qui se passe quand on touche un bouton. |
 | `sw.js` | Affiche les rappels et ouvre l'application quand on les touche. |
 | `serveur/` | Le petit serveur qui enverra les rappels quand l'application est fermée. Il ne reçoit que des heures, jamais le nom des tâches. |
 | `icones/` | L'icône de l'onglet et de l'écran d'accueil. |
 | `manifest.webmanifest` | La fiche de l'application installée : son nom et ses icônes. |
+| `tests/` | Les essais automatiques. Le site n'en a pas besoin. |
 | `outils/` | Fabrique la version en un seul fichier et l'aperçu téléphone. Le site n'en a pas besoin. |
+
+## Garder ses données en sécurité
+
+Dans l'application : **Mon profil**, puis **Mes données**.
+
+- **Exporter une copie** crée un fichier avec tout ce que tu as écrit. Il est lisible par quiconque l'ouvre : garde-le dans un endroit sûr.
+- **Importer une copie** vérifie le fichier, montre ce qu'il contient, puis remplace les données de l'appareil.
+- **Revenir à la copie automatique** : l'application en garde une juste avant un import, un retour aux exemples ou un nouvel accueil de départ.
+
+## Les essais automatiques
+
+GitHub les lance tout seul à chaque proposition de changement : une coche verte veut dire que tout marche. Pour les lancer sur son ordinateur, il faut [Node.js](https://nodejs.org) :
+
+```
+cd tests
+npm install
+npx playwright install chromium
+npm test
+```
+
+`tests/regles/` essaie les règles sans navigateur. `tests/parcours/` utilise l'application comme une vraie personne, en taille téléphone et ordinateur, en clair et en sombre. Cela ne remplace pas un essai sur un vrai iPhone.
 
 ## Feuille de route
 
@@ -70,12 +93,24 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 - [x] Le minuteur marche aussi sur une tâche planifiée
 - [x] Le graphique de la semaine ne montre que de vraies données
 - [x] L'essentiel choisi dans le bilan du soir arrive bien le lendemain
+- [x] Architecture et maquettes validées
 - [x] Aller-retour réussi entre VS Code, GitHub et Claude
 
 ### En cours
 
+- [ ] Lot 1 : exporter et importer ses données, essais automatiques
 - [ ] Essayer les rappels sur un PC
 - [ ] Essayer l'application en ligne sur un vrai iPhone
+
+### Ensuite, un lot à la fois
+
+- [ ] Lot 2 : ranger le code en petits fichiers
+- [ ] Lot 3 : une seule sorte de tâche
+- [ ] Lot 4 : objectifs et domaines
+- [ ] Lot 5 : projets
+- [ ] Lot 6 : habitudes et journée
+- [ ] Lot 7 : apprendre
+- [ ] Lot 8 : rappels et hors ligne
 
 ### À décider plus tard
 

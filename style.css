@@ -1289,7 +1289,8 @@ details .lig {
   flex: 1;
 }
 /* dans une fenêtre, l'écart entre deux réponses est déjà de 13 */
-#feuille .choix + .choix {
+#feuille .choix + .choix,
+.donnees .choix + .choix {
   margin-top: 0;
 }
 /* La case à cocher : vide, puis remplie avec le numéro de l'ordre choisi. */
@@ -1355,6 +1356,18 @@ dialog > div {
     transform: translateY(60px) scale(0.97);
     opacity: 0;
   }
+}
+/* « Mes données » : dans le profil, et l'écran de secours. */
+.donnees {
+  display: grid;
+  gap: var(--e13);
+}
+.donnees .lien {
+  justify-self: start;
+}
+/* Le profil reçoit le curseur sans être un bouton : pas de contour autour de la fenêtre. */
+#feuille:focus-visible {
+  outline: 0;
 }
 /* Le petit message qui apparaît quelques secondes (« Priorité ajoutée »). */
 #message {

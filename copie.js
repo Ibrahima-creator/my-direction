@@ -1,0 +1,138 @@
+/* =====================================================================
+   COPIE.JS : fabriquer et relire le fichier de sauvegarde de MY DIRECTION
+   Il ne touche ni à l'écran ni à la mémoire du navigateur : app.js s'en charge.
+   On peut donc l'essayer tout seul (voir tests/regles/copie.test.mjs).
+
+   fabriquerCopie(S)   transforme les données en texte, prêt à être rangé dans un fichier
+   lireCopie(texte)    vérifie ce texte. Réponse : { donnees, quand } ou { erreur: 'une phrase' }
+
+   Pourquoi tout vérifier ? Un fichier peut être abîmé, ou venir de quelqu'un d'autre. On garde
+   seulement les champs connus, écrits dans la bonne forme. Rien d'autre n'entre dans l'application.
+   ===================================================================== */
+
+/* Le numéro de la forme du fichier. On l'augmentera le jour où les données changeront de forme. */
+const FORMAT_COPIE = 1;
+
+/* ---------- LES FORMES : chaque petite fonction rend la valeur, ou s'arrête si elle est mauvaise ---------- */
+const refuser = () => {
+  throw new Error('forme inattendue');
+};
+/* Une valeur qui suit un modèle. ^ = début, $ = fin, \d = un chiffre, {4} = quatre fois. */
+const suit = (modele) => (v) => (typeof v === 'string' && modele.test(v) ? v : refuser());
+const unParmi = (...choix) => (v) => (choix.includes(v) ? v : refuser());
+const unTexte = (v) => (typeof v === 'string' && v.length <= 20000 ? v : refuser());
+const unNombre = (v) => (Number.isFinite(v) && Math.abs(v) < 1e6 ? v : refuser());
+const ouiNon = (v) => (v === 0 || v === 1 || typeof v === 'boolean' ? v : refuser());
+const unId = suit(/^[\w-]{1,60}$/);
+const uneDate = suit(/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/);
+const uneHeure = suit(/^([01]\d|2[0-3]):[0-5]\d$/);
+const septJours = suit(/^[01]{7}$/);
+const lienChaine = suit(/^https:\/\/((www|m)\.)?(youtube\.com|youtu\.be)\/[^\s"'<>]+$/);
+const evolution = (v) => (Object.hasOwn(EVOLUTIONS, v) ? v : refuser());
+/* Vide, ou bien de la bonne forme. */
+const ouVide = (forme) => (v) => (v === '' || v === null ? v : forme(v));
+/* Une liste dont chaque élément a la même forme. */
+const listeDe = (forme) => (v) => (Array.isArray(v) && v.length <= 5000 ? v.map(forme) : refuser());
+/* Une suite de longueur fixe, comme [texte, 1]. */
+const suiteDe = (...formes) => (v) =>
+  Array.isArray(v) && v.length === formes.length ? v.map((x, i) => formes[i](x)) : refuser();
+const estObjet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+/* Un carnet : des noms libres, tous vérifiés, suivis de valeurs de même forme. */
+const carnetDe = (nom, forme) => (v) =>
+  estObjet(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [nom(k), forme(x)])) : refuser();
+/* Une fiche : les champs obligatoires, puis les facultatifs. Un champ inconnu est laissé de côté. */
+const ficheDe = (obligatoires, facultatifs = {}) => (v) => {
+  if (!estObjet(v)) refuser();
+  const r = {};
+  for (const [k, forme] of Object.entries(obligatoires)) r[k] = forme(v[k]);
+  for (const [k, forme] of Object.entries(facultatifs)) if (v[k] !== undefined) r[k] = forme(v[k]);
+  return r;
+};
+
+/* ---------- LES DONNÉES DE L'APPLICATION ----------
+   Une ligne par tiroir de S. Un nouveau champ dans donnees.js ou app.js doit être ajouté ici :
+   sinon, il manquerait dans la copie (un test le vérifie). */
+const PRIORITE = [
+  { id: unId, t: unTexte, e: evolution, min: unNombre },
+  { date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, le: uneDate },
+];
+const TIROIRS = {
+  nom: unTexte,
+  accueilli: ouiNon,
+  vueJour: unParmi('ligne', 'liste'),
+  reveil: uneHeure,
+  coucher: uneHeure,
+  heures: carnetDe(unId, ouVide(uneHeure)),
+  decale: ouVide(ficheDe({ jour: uneDate, heures: carnetDe(unId, ouVide(uneHeure)) })),
+  essentiel: ouVide(ficheDe({ id: unId, raison: unTexte })),
+  arrive: ouVide(ficheDe({ jour: uneDate, min: unNombre })),
+  planifies: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, jour: uneDate }, { ess: ouiNon, report: ouiNon })),
+  chaines: listeDe(ficheDe({ t: unTexte, l: lienChaine }, { d: unTexte })),
+  datesPlusTard: carnetDe(unTexte, ouVide(uneDate)),
+  mode: unParmi('normal', 'leger', 'recup', 'court'),
+  theme: unParmi('', 'light', 'dark'),
+  fait: carnetDe(uneDate, carnetDe(unId, ouiNon)),
+  essais: carnetDe(uneDate, listeDe(unId)),
+  plusTard: listeDe(unTexte),
+  bilans: listeDe(ficheDe({ d: uneDate, t: unTexte })),
+  priorites: listeDe(ficheDe(...PRIORITE)),
+  terminees: listeDe(ficheDe(...PRIORITE)),
+  habitudes: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, j: septJours }, { but: ouVide(unId) })),
+  buts: listeDe(
+    ficheDe(
+      { id: unId, h: unParmi('long', 'mois', 'semaine'), e: evolution, t: unTexte },
+      { ech: suiteDe(unTexte, unTexte, unTexte, unTexte, unTexte), but: ouVide(unId), ok: ouiNon },
+    ),
+  ),
+  projets: listeDe(
+    ficheDe(
+      { id: unId, t: unTexte, d: unTexte, ic: unId, etat: unTexte, jalons: listeDe(suiteDe(unTexte, ouiNon)) },
+      { date: ouVide(uneDate), but: ouVide(unId) },
+    ),
+  ),
+  apprendre: ficheDe({
+    sujet: unTexte,
+    intention: unTexte,
+    synthese: unTexte,
+    pas: suiteDe(...Array(5).fill(suiteDe(unTexte, ouiNon))),
+    ressources: listeDe(suiteDe(unTexte, unTexte)),
+    cartes: listeDe(suiteDe(unTexte, unTexte)),
+  }),
+  historique: carnetDe(uneDate, suiteDe(unNombre, unNombre)),
+  chat: listeDe(ficheDe({ t: unTexte }, { moi: ouiNon, a: unId, b: unTexte })),
+  lus: listeDe(unId),
+  ordre: listeDe(evolution),
+  texte: unTexte,
+  brouillon: ouVide(listeDe(ficheDe({ t: unTexte, k: unParmi('r', 'c', 'l'), e: evolution, j: septJours, act: unTexte }))),
+};
+/* Ce qui appartient à l'appareil et non à la personne : les réglages des notifications et la date de l'export. */
+const PROPRES_A_L_APPAREIL = ['rappels', 'ferme', 'avertis', 'exporteLe'];
+/* Sans ces tiroirs, ce n'est pas une vraie copie : l'application ne pourrait rien afficher. */
+const INDISPENSABLES = ['heures', 'fait', 'priorites', 'habitudes', 'buts', 'projets', 'plusTard', 'apprendre'];
+
+/* ---------- FABRIQUER ET RELIRE ---------- */
+const fabriquerCopie = (donnees) => {
+  const d = { ...donnees };
+  for (const k of PROPRES_A_L_APPAREIL) delete d[k];
+  return JSON.stringify({ application: 'MY DIRECTION', format: FORMAT_COPIE, quand: new Date().toISOString(), donnees: d }, null, 1);
+};
+const lireCopie = (texte) => {
+  let c;
+  try {
+    c = JSON.parse(texte);
+  } catch {
+    return { erreur: 'Le fichier semble abîmé, ou ce n’est pas une copie.' };
+  }
+  if (c?.application !== 'MY DIRECTION' || !Number.isInteger(c.format) || !estObjet(c.donnees))
+    return { erreur: 'Ce fichier n’est pas une copie de MY DIRECTION.' };
+  if (c.format > FORMAT_COPIE)
+    return { erreur: 'Cette copie vient d’une version plus récente de l’application. Recharge la page, puis réessaie.' };
+  if (INDISPENSABLES.some((k) => c.donnees[k] === undefined)) return { erreur: 'Il manque des données dans cette copie.' };
+  try {
+    const quand = new Date(c.quand);
+    if (isNaN(quand)) refuser();
+    return { donnees: ficheDe({}, TIROIRS)(c.donnees), quand };
+  } catch {
+    return { erreur: 'Une partie de cette copie est abîmée.' };
+  }
+};

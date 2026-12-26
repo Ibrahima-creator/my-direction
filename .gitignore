@@ -2,3 +2,7 @@
 outils/my-direction.html
 outils/apercu/clair.html
 outils/apercu/sombre.html
+
+# Les outils des essais automatiques, installés par npm.
+tests/node_modules/
+tests/test-results/
