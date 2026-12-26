@@ -65,6 +65,11 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 - [x] Rappels à l'heure des tâches, quand l'application est ouverte
 - [x] Petit serveur de rappels en ligne chez Cloudflare et relié à l'application
 - [x] Premières notifications reçues par Khalilou
+- [x] Audit complet de l'application
+- [x] Une priorité cochée ne revient plus le lendemain, ses rappels s'arrêtent
+- [x] Le minuteur marche aussi sur une tâche planifiée
+- [x] Le graphique de la semaine ne montre que de vraies données
+- [x] L'essentiel choisi dans le bilan du soir arrive bien le lendemain
 - [x] Aller-retour réussi entre VS Code, GitHub et Claude
 
 ### En cours

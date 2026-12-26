@@ -221,8 +221,10 @@ const DEPART = () => ({
       ],
     ],
   },
-  /* Les pourcentages des six jours passés, pour le graphique. Exemple inventé. */
-  semainePassee: [40, 55, 70, 50, 80, 65],
+  /* historique : pour chaque jour, [tâches faites, tâches prévues]. Il se remplit tout seul. */
+  historique: {},
+  /* terminees : les priorités finies, avec le jour où elles l'ont été. */
+  terminees: [],
   /* Le premier message de l'assistant. */
   chat: [
     {
