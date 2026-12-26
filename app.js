@@ -1874,10 +1874,12 @@ const agendaRappels = () =>
   [0, 1, 2, 3, 4, 5, 6]
     .flatMap((n) => {
       const [a, m, j] = dans(n).split('-').map(Number);
+      /* il est minuit passé et on se couche tard : 00:50 veut dire tout à l'heure, pas la nuit prochaine */
+      const nuit = !n && maintenant() >= 1440 ? 1440 : 0;
       return tachesDansJours(n)
         .filter((x) => x.debut !== null)
         .map((x) => ({
-          quand: new Date(a, m - 1, j, 0, x.debut).getTime(),
+          quand: new Date(a, m - 1, j, 0, x.debut >= 1440 ? x.debut - nuit : x.debut).getTime(),
           t: x.t,
           texte: x.min ? `C’est l’heure. ${heures(x.min)} suffisent.` : 'C’est l’heure.',
           id: x.id,
