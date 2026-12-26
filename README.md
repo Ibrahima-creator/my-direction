@@ -64,11 +64,12 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 - [x] Icône de l'application : la montagne et le drapeau
 - [x] Rappels à l'heure des tâches, quand l'application est ouverte
 - [x] Petit serveur de rappels en ligne chez Cloudflare et relié à l'application
+- [x] Premières notifications reçues par Khalilou
 - [x] Aller-retour réussi entre VS Code, GitHub et Claude
 
 ### En cours
 
-- [ ] Essayer les rappels application fermée, sur un vrai iPhone et sur un PC
+- [ ] Essayer les rappels sur un PC
 - [ ] Essayer l'application en ligne sur un vrai iPhone
 
 ### À décider plus tard
