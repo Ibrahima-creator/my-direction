@@ -125,7 +125,7 @@ Object.assign(ACTIONS, {
       ['Mes routines', recap.routine],
       ['Plus tard (cinq routines au plus)', recap.tard],
     ].filter((x) => x[1].length);
-    vue.buts = 'tout';
+    vue.buts = 'long';
     vue.evo = '';
     remplacer('objectifs');
   },

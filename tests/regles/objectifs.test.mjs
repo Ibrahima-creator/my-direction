@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { moderniser } from '../../js/noyau/anciennes.js';
-import { decouper, lireQuantite, rythme } from '../../js/modules/direction/regles.js';
+import { decouper, lireQuantite, rythme, titrePart } from '../../js/modules/direction/regles.js';
 
 test('1000 versets sur l’année : chaque durée a sa part', () => {
   assert.deepEqual(decouper(1000, 'long').map((x) => [x.h, x.nb]), [['semaine', 20], ['mois', 84], ['trois', 250], ['six', 500]]);
@@ -34,4 +34,11 @@ test('les marches d’une ancienne version deviennent des étapes, une seule foi
   assert.deepEqual(une.buts[0].ech, ['Rêve', 'Un an', '', '', '']);
   assert.equal(une.buts[1].ok, 1);
   assert.deepEqual(moderniser(une), une);
+});
+
+test('le titre des parts suit celui de l’objectif', () => {
+  assert.equal(titrePart({ t: 'Lire 12 livres', nb: 12, u: 'livres' }, 1), 'Lire 1 livre');
+  assert.equal(titrePart({ t: 'Apprendre le Coran', nb: 1000, u: 'versets' }, 84), '84 versets');
+  /* « 12 livres » n'est pas dans « 112 livres » */
+  assert.equal(titrePart({ t: 'Lire 112 livres', nb: 12, u: 'livres' }, 1), '1 livre');
 });

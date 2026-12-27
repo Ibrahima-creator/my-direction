@@ -1,9 +1,9 @@
 /* =====================================================================
    ECRAN.JS : les écrans Objectifs et Projets
    ===================================================================== */
-import { EVOLUTIONS, JOURS } from '../../contenu/depart.js';
+import { EVOLUTIONS } from '../../contenu/depart.js';
 import { net, pct } from '../../noyau/outils.js';
-import { heures, jolieDate } from '../../noyau/dates.js';
+import { auj, heures, jolieDate } from '../../noyau/dates.js';
 import { S, vue } from '../../noyau/etat.js';
 import { ECRANS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
@@ -11,56 +11,76 @@ import { goutte, ligneDouble, quatre, tete } from '../../composants/boutons.js';
 import { jauge } from '../../composants/jauges.js';
 import { duree, estFait, quand } from '../taches/regles.js';
 import { heureDe, toutDuJour } from '../journee/regles.js';
-import { avancee, avanceeCourte, but, DUREES, enPause, etapesDe, parents } from './regles.js';
-import { agenda } from './calendrier.js';
+import { avancee, avanceeCourte, but, dureeDe, DUREES, enPause, etapesDe, parents, pourcent, routinesSemaine } from './regles.js';
+import { bandeSemaine, calendrier, datesSemaine } from './calendrier.js';
 
-/* Le petit texte d'un objectif : où il en est, à quoi il mène, combien d'étapes sont faites, et sa date. */
+/* LES DURÉES DE LA BARRE, de la plus lointaine à la plus proche : Année, 6 mois, 3 mois, Mois, Semaine, Jour. */
+const CHOIX = [...[...DUREES].reverse().map((d) => [d.h, d.court]), ['jour', 'Jour']];
+/* Le petit texte sous un objectif : à quoi il mène, sinon où il en est. Sa date seulement si elle est passée. */
 const sousBut = (g) => {
-  const E = etapesDe(g.id).filter((x) => !x.pause);
+  const E = etapesDe(g.id).filter((x) => !x.pause),
+    n = E.filter((x) => x.ok).length;
   return [
-    avanceeCourte(g),
-    but(g.but) ? 'Pour : ' + but(g.but).t : '',
-    E.length ? `${E.filter((x) => x.ok).length} étape${E.filter((x) => x.ok).length > 1 ? 's' : ''} sur ${E.length}` : '',
-    g.date && !g.ok ? quand(g.date) : '',
+    but(g.but) ? 'Pour : ' + but(g.but).t : avanceeCourte(g) || (E.length ? `${n} étape${n > 1 ? 's' : ''} sur ${E.length}` : ''),
+    g.date && g.date < auj() && !g.ok ? quand(g.date) : '',
   ]
     .filter(Boolean)
     .join(' · ');
 };
+/* La barre et le pourcentage, sous le texte. Rien à compter : rien à montrer. */
+const mesure = (n) => (n === null ? '' : `<span class="mesure">${jauge(n)}<small>${n} %</small></span>`);
+const ajouter = (a, id, texte) => `<button class="lien" data-a="${a}" data-id="${id}">${ic('plus')}${texte}</button>`;
+const RIEN = '<p class="p">Rien ici pour le moment.</p>';
 
 Object.assign(ECRANS, {
-  /* LES OBJECTIFS : l'agenda, les quatre évolutions, puis les objectifs du plus proche au plus lointain. */
+  /* LES OBJECTIFS : les quatre évolutions, la barre des durées, puis une seule liste, celle de la durée touchée. */
   objectifs() {
     /* V : la durée choisie. garde : ce qui appartient à l'évolution choisie, ou tout. */
     const V = vue.buts,
-      montre = (h) => V === 'tout' || V === h,
       garde = (x) => !vue.evo || x.e === vue.evo;
-    /* Un bloc par durée : son titre, combien sont faits, les lignes, puis « Ajouter ». */
-    const bloc = (titre, L, ok, lignes, ajout, pied = '') => {
-      const n = L.filter(ok).length;
-      return `<section class="carte demi"><div class="lig"><h2>${titre}</h2>${L.length ? `<span class="fin">${n}/${L.length}</span>` : ''}</div>${L.length ? jauge(pct(n, L.length)) + `<div>${lignes}</div>` : '<p class="p">Rien ici pour le moment.</p>'}<div class="rang">${ajout}${pied}</div></section>`;
-    };
-    /* Aujourd'hui : ce sont les tâches de la journée. */
-    const J = toutDuJour().filter(garde),
-      auJour = bloc(
+    /* Le bloc de la durée : son titre, ses dates et ses jours (pour la semaine), les lignes, puis « Ajouter ». */
+    const bloc = (titre, lignes, pied, dates = '', jours = '') =>
+      `<section class="carte" id="duree"><div class="lig"><h2>${titre}</h2>${dates ? `<span class="fin">${dates}</span>` : ''}</div>${jours}${lignes ? `<div>${lignes}</div>` : RIEN}<div class="rang">${pied}</div></section>`;
+    /* Jour : les tâches et les routines d'aujourd'hui, avec l'objectif auquel elles mènent. */
+    const auJour = () =>
+      bloc(
         'Aujourd’hui',
-        J,
-        (x) => estFait(x.id),
-        J.map((x) => ligneDouble('ouvrirTache', 'fait', { ...x, ok: estFait(x.id), sous: [heureDe(x.id), heures(duree(x))].filter(Boolean).join(' · ') })).join(''),
-        `<button class="lien" data-a="planifier" data-id="auj">${ic('plus')}Ajouter une tâche</button>`,
+        toutDuJour()
+          .filter(garde)
+          .map((x) =>
+            ligneDouble('ouvrirTache', 'fait', { ...x, ok: estFait(x.id), sous: [heureDe(x.id), heures(duree(x)), but(x.but) ? 'Pour : ' + but(x.but).t : ''].filter(Boolean).join(' · ') }),
+          )
+          .join(''),
+        ajouter('planifier', 'auj', 'Ajouter une tâche') + `<button class="lien" data-a="aller" data-id="semaine">Mes routines${ic('droite')}</button>`,
       );
-    const blocDuree = ({ h, titre }) => {
-      const L = S.buts.filter((g) => g.h === h && garde(g) && !enPause(g));
-      return bloc(
-        titre,
-        L,
-        (g) => g.ok,
-        L.map((g) => ligneDouble('ouvrirBut', 'butFait', { ...g, sous: sousBut(g) })).join(''),
-        `<button class="lien" data-a="nouveauBut" data-id="${h}">${ic('plus')}Ajouter un objectif</button>`,
-        h === 'semaine' ? `<button class="lien" data-a="aller" data-id="progression">Ma progression${ic('droite')}</button>` : '',
+    /* Semaine : une routine reliée à un objectif compte ses jours toute seule. On la coche dans sa journée. */
+    const lesRoutines = () =>
+      routinesSemaine()
+        .filter(garde)
+        .map(
+          (h) =>
+            `<div class="double" style="--c:var(--${h.e})"><span class="signe">${ic(EVOLUTIONS[h.e].icone)}</span><button data-a="ouvrirTache" data-id="${h.id}"><b>${net(h.t)}, ${h.prevu} fois</b><small>${h.faites} sur ${h.prevu} · Pour : ${net(but(h.but).t)}</small>${mesure(Math.min(100, pct(h.faites, h.prevu)))}</button></div>`,
+        )
+        .join('');
+    const parDuree = ({ h, titre }) => {
+      const semaine = h === 'semaine',
+        lignes = S.buts
+          .filter((g) => g.h === h && garde(g) && !enPause(g))
+          .map((g) => ligneDouble('ouvrirBut', 'butFait', { ...g, sous: sousBut(g), plus: mesure(pourcent(g)) }))
+          .join('');
+      return (
+        (h === 'mois' ? `<section class="carte">${calendrier()}</section>` : '') +
+        bloc(
+          titre,
+          lignes + (semaine ? lesRoutines() : ''),
+          ajouter('nouveauBut', h, 'Ajouter un objectif') + (semaine ? `<button class="lien" data-a="aller" data-id="progression">Ma progression${ic('droite')}</button>` : ''),
+          semaine ? datesSemaine() : '',
+          semaine ? bandeSemaine() : '',
+        )
       );
     };
     /* En pause : une ligne par objectif mis de côté. Ses étapes attendent dans sa fiche. */
-    const P = S.buts.filter((g) => g.pause && montre(g.h) && garde(g) && !parents(g).some((p) => p.pause)),
+    const P = S.buts.filter((g) => g.pause && g.h === V && garde(g) && !parents(g).some((p) => p.pause)),
       pauses = P.length
         ? `<section class="carte"><h2>En pause</h2><p class="p">Rien n’est perdu. Touche un objectif pour le reprendre.</p><div>${P.map((g) => `<button class="coche" data-a="ouvrirBut" data-id="${g.id}"><span class="pic">${ic(EVOLUTIONS[g.e].icone)}</span><span><b>${net(g.t)}</b>${avancee(g) ? `<small>${net(avancee(g))}</small>` : ''}</span>${ic('droite')}</button>`).join('')}</div></section>`
         : '';
@@ -77,24 +97,10 @@ Object.assign(ECRANS, {
       (vue.recap
         ? `<section class="carte un"><h2>Tout est rangé</h2>${vue.recap.map(([ou, L]) => `<p><small>${ou}</small><br><b>${L.map(net).join(', ')}</b></p>`).join('')}<button class="verre" data-a="recapVu">J’ai compris</button></section>`
         : '') +
-      agenda() +
       `<section class="evolutions"><h2>Mes quatre évolutions</h2><p class="p">${vue.evo ? 'Touche encore pour tout revoir.' : 'Objectifs atteints. Touche une évolution pour ne voir qu’elle.'}</p>${quatre('filtreEvo', vue.evo, parEvo)}</section>` +
-      `<h2>Mes objectifs, du plus proche au plus lointain</h2>` +
-      goutte('buts', [['tout', 'Tout'], ['jour', 'Jour'], ...DUREES.map((d) => [d.h, d.court])], V, 'vueButs') +
-      (montre('jour') ? auJour : '') +
-      DUREES.filter((d) => montre(d.h)).map(blocDuree).join('') +
-      pauses +
-      (V === 'tout' || V === 'jour'
-        ? `<section class="carte"><h2>Mes routines</h2><div>${
-            S.habitudes
-              .filter(garde)
-              .map(
-                (x) =>
-                  `<button class="coche" data-a="aller" data-id="semaine"><span class="pic">${ic(EVOLUTIONS[x.e].icone)}</span><span><b>${net(x.t)}</b><small>${x.j === '1111111' ? 'Tous les jours' : JOURS.filter((_, i) => x.j[i] === '1').join(', ')} · ${heures(x.min)}</small></span>${ic('droite')}</button>`,
-              )
-              .join('') || '<p class="p">Rien ici pour le moment.</p>'
-          }</div></section>`
-        : '')
+      `<section class="durees"><h2>Mes objectifs</h2>${goutte('buts', CHOIX, V, 'vueButs')}</section>` +
+      (V === 'jour' ? auJour() : parDuree(dureeDe(V))) +
+      pauses
     );
   },
   /* LES PROJETS : un bloc par projet, avec sa jauge et sa prochaine action. */

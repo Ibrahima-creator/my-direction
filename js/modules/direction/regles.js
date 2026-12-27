@@ -2,7 +2,7 @@
    REGLES.JS : les objectifs et ce qui a une date
    Il ne connaît ni l’écran ni la mémoire du navigateur : on peut l’essayer tout seul (tests/regles).
    ===================================================================== */
-import { auj, dans } from '../../noyau/dates.js';
+import { auj, dans, plusJours } from '../../noyau/dates.js';
 import { S } from '../../noyau/etat.js';
 import { estAFaire, joursAvant } from '../taches/regles.js';
 
@@ -50,8 +50,10 @@ export const accorder = (n, u) => `${n} ${n > 1 || /^(fois|mois|cours|pas)\b/.te
 /* OÙ J'EN SUIS. nb : le nombre à atteindre, u : le mot (versets), fait : le nombre déjà atteint. */
 export const reste = (g) => Math.max(0, g.nb - (g.fait || 0));
 export const avancee = (g) => (g.nb ? `${g.fait || 0} sur ${accorder(g.nb, g.u)}` : '');
-/* Dans une liste, sous « 20 versets », « 12 sur 20 » suffit. */
-export const avanceeCourte = (g) => (g.nb && g.t === accorder(g.nb, g.u) ? `${g.fait || 0} sur ${g.nb}` : avancee(g));
+/* Le titre contient-il déjà le nombre, comme « Lire 12 livres » ? */
+const titreCompte = (t, q) => !!q?.nb && (' ' + t).includes(' ' + accorder(q.nb, q.u));
+/* Dans une liste, sous « Lire 12 livres », « 3 sur 12 » suffit. */
+export const avanceeCourte = (g) => (titreCompte(g.t, g) ? `${g.fait || 0} sur ${g.nb}` : avancee(g));
 /* Les jours qui restent : jusqu'à sa date, sinon toute sa durée. */
 const joursRestants = (g) => (g.date ? joursAvant(g.date) : dureeDe(g.h).jours);
 /* Ce qu'il faut faire en « jours » jours pour finir à temps. 0 : moins d'une unité, donc pas de rythme à cette échelle.
@@ -71,6 +73,41 @@ export const rythme = (g) => {
       [30, 'par mois'],
     ].find(([j]) => j <= joursRestants(g) && partRestante(g, j)) || [];
   return jours ? `Environ ${accorder(partRestante(g, jours), g.u)} ${mot}` : '';
+};
+/* Le titre d'une part : « Lire 12 livres » donne « Lire 1 livre ». Si le titre ne dit pas le nombre : « 84 versets ». */
+export const titrePart = (g, nb) => (titreCompte(g.t, g) ? g.t.replace(accorder(g.nb, g.u), () => accorder(nb, g.u)) : accorder(nb, g.u));
+/* COMBIEN DE FOIS PAR SEMAINE. Les jours proposés, bien répartis, du lundi au dimanche. On les change dans Mes routines. */
+const JOURS_POUR = { 1: '0010000', 2: '1001000', 3: '1010100', 4: '1101100', 5: '1111100', 6: '1111110', 7: '1111111' };
+/* Le nom de la routine : « Lire 12 livres » donne « Lire des livres ». */
+const nomRoutine = (t, q) => (q?.nb > 1 && titreCompte(t, q) ? t.replace(accorder(q.nb, q.u), () => (q.u === 'fois' ? '' : 'des ' + q.u)).trim() : t);
+/* Créer la routine d'un objectif. Une routine du même nom, encore reliée à rien, est reprise : jamais deux fois la même. */
+export const creerRoutine = (g, fois) => {
+  const t = nomRoutine(g.t, g),
+    deja = S.habitudes.find((h) => !h.but && h.t.toLowerCase() === t.toLowerCase());
+  if (deja) return Object.assign(deja, { but: g.id, j: JOURS_POUR[fois] });
+  const h = { id: 'r' + g.id, t, e: g.e, min: 30, j: JOURS_POUR[fois], but: g.id };
+  S.habitudes.push(h);
+  return h;
+};
+/* Les sept jours de cette semaine, du lundi au dimanche. */
+export const joursSemaine = () => {
+  const lundi = plusJours(auj(), -((new Date(auj() + 'T12:00').getDay() + 6) % 7));
+  return Array.from({ length: 7 }, (_, i) => plusJours(lundi, i));
+};
+/* Les routines à montrer dans Semaine : celles d'un objectif plus long qui n'a pas d'étape pour la semaine.
+   S'il en a une, elle est déjà dans la liste : on ne dit pas deux fois la même chose. */
+export const routinesSemaine = () =>
+  S.habitudes
+    .filter((h) => {
+      const g = but(h.but);
+      return g && !g.ok && g.h !== 'semaine' && !enPause(g) && !descendants(g.id).some((x) => x.h === 'semaine');
+    })
+    .map((h) => ({ ...h, prevu: [...h.j].filter((x) => x === '1').length, faites: joursSemaine().filter((d) => S.fait[d]?.[h.id]).length }));
+/* Où il en est, en pourcentage : son nombre, sinon ses étapes. Rien à compter : null. */
+export const pourcent = (g) => {
+  const E = etapesDe(g.id).filter((x) => !x.pause),
+    [n, total] = g.nb ? [g.fait || 0, g.nb] : [E.filter((x) => x.ok).length, E.length];
+  return g.ok ? 100 : total ? Math.min(100, Math.round((n / total) * 100)) : null;
 };
 /* La part proposée pour une nouvelle étape : 1000 versets sur l'année donnent 20 versets pour la semaine. */
 export const partPour = (g, h) => (g?.nb ? Math.min(reste(g), Math.ceil(partDe(g.nb, g.h, dureeDe(h).jours))) : 0);
@@ -102,7 +139,7 @@ export const aPlacer = (g) => {
 /* Le titre de la tâche : « 3 versets » pour un nombre, sinon le titre de l'étape. */
 export const enTache = (g) => {
   const n = g.nb && joursRestants(g) >= 0 ? partRestante(g, 1) : 0;
-  return n ? accorder(n, g.u) : g.t;
+  return n ? titrePart(g, n) : g.t;
 };
 /* SUPPRIMER sans laisser de restes : l'objectif part avec toutes ses étapes. Les tâches, routines et projets restent.
    S'il menait à un objectif plus grand, ils se rattachent à celui-ci. */

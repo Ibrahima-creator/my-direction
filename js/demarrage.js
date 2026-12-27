@@ -185,7 +185,7 @@ document.addEventListener('visibilitychange', () => {
     verifierRappels();
     /* l'application est restée ouverte depuis hier : on affiche la nouvelle journée */
     if (jourAffiche !== auj()) {
-      vue.jour = auj();
+      vue.mois = 0;
       dessiner();
     }
   }
