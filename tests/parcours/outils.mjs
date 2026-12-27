@@ -26,7 +26,7 @@ export const valider = (page) => page.locator('#feuille form button:not([type=bu
    Ils sont rangés dans des fichiers séparés : on les emprunte à l'application ouverte, sans en faire une copie. */
 const FICHIERS = [
   'contenu/depart', 'contenu/articles', 'noyau/deviner', 'noyau/etat', 'noyau/dates', 'noyau/donnees', 'noyau/registres', 'noyau/affichage',
-  'modules/taches/regles', 'modules/apprendre/regles', 'modules/assistant/actions', 'modules/rappels/regles',
+  'modules/taches/regles', 'modules/direction/regles', 'modules/apprendre/regles', 'modules/assistant/actions', 'modules/rappels/regles',
 ];
 export const interroger = async (page, f, valeur) => {
   await page.evaluate(async (fichiers) => {

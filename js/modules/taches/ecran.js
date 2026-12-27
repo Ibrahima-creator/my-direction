@@ -13,7 +13,7 @@ export const ligneReport = (x) => (x.reports?.length ? `<small>Prévue au dépar
 export const listeCourte = (L) =>
   `<div>${L.slice(0, 5).join('')}</div>${L.length > 5 ? `<details><summary>Voir ${L.length > 6 ? `les ${L.length - 5} autres` : 'la dernière'}</summary><div>${L.slice(5).join('')}</div></details>` : ''}`;
 /* QUAND ? Aujourd'hui, demain, un autre jour, ou plus tard. Le calendrier n'apparaît que pour « Un autre jour ». */
-const choixQuand = (jour) => {
+export const choixQuand = (jour) => {
   const choisi = { '': 'tard', [auj()]: 'auj', [dans(1)]: 'demain' }[jour] || 'date',
     min = jour && jour < auj() ? jour : auj();
   return `<label for="quand">Quand ?<select id="quand" name="quand">${[

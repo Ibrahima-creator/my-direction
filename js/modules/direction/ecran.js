@@ -11,13 +11,14 @@ import { goutte, ligneDouble, quatre, tete } from '../../composants/boutons.js';
 import { jauge } from '../../composants/jauges.js';
 import { duree, estFait, quand } from '../taches/regles.js';
 import { heureDe, toutDuJour } from '../journee/regles.js';
-import { but, DUREES, etapesDe } from './regles.js';
+import { avancee, avanceeCourte, but, DUREES, enPause, etapesDe, parents } from './regles.js';
 import { agenda } from './calendrier.js';
 
-/* Le petit texte d'un objectif : à quoi il mène, combien d'étapes sont faites, et sa date. */
+/* Le petit texte d'un objectif : où il en est, à quoi il mène, combien d'étapes sont faites, et sa date. */
 const sousBut = (g) => {
-  const E = etapesDe(g.id);
+  const E = etapesDe(g.id).filter((x) => !x.pause);
   return [
+    avanceeCourte(g),
     but(g.but) ? 'Pour : ' + but(g.but).t : '',
     E.length ? `${E.filter((x) => x.ok).length} étape${E.filter((x) => x.ok).length > 1 ? 's' : ''} sur ${E.length}` : '',
     g.date && !g.ok ? quand(g.date) : '',
@@ -48,7 +49,7 @@ Object.assign(ECRANS, {
         `<button class="lien" data-a="planifier" data-id="auj">${ic('plus')}Ajouter une tâche</button>`,
       );
     const blocDuree = ({ h, titre }) => {
-      const L = S.buts.filter((g) => g.h === h && garde(g));
+      const L = S.buts.filter((g) => g.h === h && garde(g) && !enPause(g));
       return bloc(
         titre,
         L,
@@ -58,8 +59,13 @@ Object.assign(ECRANS, {
         h === 'semaine' ? `<button class="lien" data-a="aller" data-id="progression">Ma progression${ic('droite')}</button>` : '',
       );
     };
+    /* En pause : une ligne par objectif mis de côté. Ses étapes attendent dans sa fiche. */
+    const P = S.buts.filter((g) => g.pause && montre(g.h) && garde(g) && !parents(g).some((p) => p.pause)),
+      pauses = P.length
+        ? `<section class="carte"><h2>En pause</h2><p class="p">Rien n’est perdu. Touche un objectif pour le reprendre.</p><div>${P.map((g) => `<button class="coche" data-a="ouvrirBut" data-id="${g.id}"><span class="pic">${ic(EVOLUTIONS[g.e].icone)}</span><span><b>${net(g.t)}</b>${avancee(g) ? `<small>${net(avancee(g))}</small>` : ''}</span>${ic('droite')}</button>`).join('')}</div></section>`
+        : '';
     const parEvo = (k) => {
-      const L = S.buts.filter((g) => g.e === k);
+      const L = S.buts.filter((g) => g.e === k && !enPause(g));
       return L.length ? L.filter((g) => g.ok).length + '/' + L.length : '0';
     };
     return (
@@ -77,6 +83,7 @@ Object.assign(ECRANS, {
       goutte('buts', [['tout', 'Tout'], ['jour', 'Jour'], ...DUREES.map((d) => [d.h, d.court])], V, 'vueButs') +
       (montre('jour') ? auJour : '') +
       DUREES.filter((d) => montre(d.h)).map(blocDuree).join('') +
+      pauses +
       (V === 'tout' || V === 'jour'
         ? `<section class="carte"><h2>Mes routines</h2><div>${
             S.habitudes

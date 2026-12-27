@@ -106,7 +106,7 @@ export const classees = () => S.taches.filter((x) => !estAFaire(x)).reverse().so
 /* La durée affichée selon le mode : 5 minutes en repos, 30 au plus si on a peu de temps. */
 export const duree = (p) => (S.mode === 'recup' ? 5 : S.mode === 'court' ? Math.min(30, p.min) : p.min);
 /* LES DATES LIMITES. joursAvant : combien de jours restent (0 = aujourd'hui, négatif = date passée). */
-const joursAvant = (d) => Math.round((new Date(d + 'T12:00') - new Date(auj() + 'T12:00')) / 864e5);
+export const joursAvant = (d) => Math.round((new Date(d + 'T12:00') - new Date(auj() + 'T12:00')) / 864e5);
 /* La date écrite simplement : « Pour demain », « Dans 3 jours », « Pour le 12 janvier ». */
 export const quand = (d) => {
   if (!d) return '';

@@ -86,7 +86,7 @@ const TIROIRS = {
   buts: listeDe(
     ficheDe(
       { id: unId, h: unParmi('long', 'six', 'trois', 'mois', 'semaine'), e: evolution, t: unTexte },
-      { ech: suiteDe(unTexte, unTexte, unTexte, unTexte, unTexte), but: ouVide(unId), ok: ouiNon, date: ouVide(uneDate), nb: unNombre, u: unTexte },
+      { ech: suiteDe(unTexte, unTexte, unTexte, unTexte, unTexte), but: ouVide(unId), ok: ouiNon, date: ouVide(uneDate), nb: unNombre, u: unTexte, fait: unNombre, pause: ouiNon },
     ),
   ),
   projets: listeDe(

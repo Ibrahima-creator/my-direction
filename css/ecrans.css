@@ -553,6 +553,14 @@ details .lig {
 .meta .ic {
   width: 17px;
 }
+/* Où j'en suis dans un objectif : le nombre, la jauge, le rythme et le bouton. */
+.avancee {
+  display: grid;
+  gap: var(--e8);
+}
+.avancee .verre {
+  justify-self: start;
+}
 /* échelle d'un objectif */
 /* Chaque marche, d'aujourd'hui jusqu'à l'objectif. */
 .ech li {
