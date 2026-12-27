@@ -1,6 +1,7 @@
 /* =====================================================================
    ACTIONS.JS : les boutons des objectifs, des projets et de l’agenda
    ===================================================================== */
+import { EVOLUTIONS } from '../../contenu/depart.js';
 import { net } from '../../noyau/outils.js';
 import { auj, dans, plusJours } from '../../noyau/dates.js';
 import { S, sansId, vue } from '../../noyau/etat.js';
@@ -8,13 +9,13 @@ import { garder } from '../../noyau/donnees.js';
 import { ACTIONS, ENVOIS, SUPPRIMABLES } from '../../noyau/registres.js';
 import { dessiner } from '../../noyau/affichage.js';
 import { ic } from '../../composants/icones.js';
-import { coche } from '../../composants/boutons.js';
-import { BFERMER, champ, dire, formulaire, ouvrir } from '../../composants/fenetres.js';
+import { coche, ligneDouble } from '../../composants/boutons.js';
+import { BFERMER, champ, choixEvo, dire, formulaire, ouvrir } from '../../composants/fenetres.js';
 import { deviner, quand } from '../taches/regles.js';
-import { but, changerDate } from './regles.js';
+import { accorder, but, changerDate, dateDe, decouper, dureeDe, DUREES, etapesDe, lireQuantite, rythme } from './regles.js';
 
 Object.assign(ACTIONS, {
-  /* — Les objectifs : filtrer, cocher, ouvrir, modifier. */
+  /* — Les objectifs : filtrer par durée ou par évolution, cocher. */
   vueButs(id) {
     vue.buts = id;
   },
@@ -25,11 +26,51 @@ Object.assign(ACTIONS, {
     const g = but(id);
     g.ok = g.ok ? 0 : 1;
   },
+  /* — La fiche d'un objectif : on descend de lui jusqu'à aujourd'hui, du plus proche au plus lointain. */
   ouvrirBut(id) {
     const g = but(id),
-      R = S.habitudes.filter((h) => h.but === id);
+      E = etapesDe(id),
+      R = S.habitudes.filter((h) => h.but === id),
+      T = [...S.priorites, ...S.planifies.filter((x) => x.jour === auj())].filter((x) => x.but === id),
+      ligne = (L) => L.map((x) => `<b>${net(x.t)}</b>`).join('');
+    /* une marche par durée plus courte que la sienne */
+    const marches = DUREES.filter((d) => d.jours < dureeDe(g.h).jours).map((d) => {
+      const L = E.filter((x) => x.h === d.h);
+      return `<li><small>${d.titre}</small>${L.map((x) => ligneDouble('ouvrirBut', 'etapeFaite', { ...x, sous: x.date && !x.ok ? quand(x.date) : '' })).join('') || `<button class="lien" data-a="nouveauBut" data-id="${d.h}.${id}">${ic('plus')}Ajouter une étape</button>`}</li>`;
+    });
     ouvrir(
-      `<h2 style="font-size:24px">${net(g.t)}</h2><ol class="ech">${['À terme', 'Dans 1 an', 'Dans 6 mois', 'Ce mois-ci', 'Cette semaine'].map((n, i) => `<li><small>${n}</small><b>${net(g.ech[i] || 'À définir')}</b></li>`).join('')}</ol><div><h2>Les habitudes qui m’y mènent</h2>${R.map((h) => `<p style="padding-top:var(--e8)">${net(h.t)}, ${[...h.j].filter((x) => x === '1').length} fois par semaine</p>`).join('') || '<p class="p" style="padding-top:var(--e8)">Aucune pour l’instant.</p>'}</div><div class="rang">${BFERMER}<button class="verre" data-a="modifierBut" data-id="${id}">Modifier</button></div><button class="lien" data-a="supprimer" data-id="but.${id}">${ic('poubelle')}Supprimer cet objectif</button>`,
+      `<div class="lig" style="--c:var(--${g.e})"><span class="signe">${ic(EVOLUTIONS[g.e].icone)}</span><h2 style="font-size:24px">${net(g.t)}</h2></div>
+<p class="p">${[dureeDe(g.h).titre, g.date ? quand(g.date).toLowerCase() : '', but(g.but) ? 'pour : ' + net(but(g.but).t) : ''].filter(Boolean).join(' · ')}</p>
+${g.ech?.[0] ? `<p><small>Pourquoi c’est important</small><br><b>${net(g.ech[0])}</b></p>` : ''}${g.ech?.[1] ? `<p><small>Dans 1 an</small><br><b>${net(g.ech[1])}</b></p>` : ''}
+${rythme(g) ? `<p><small>Le bon rythme</small><br><b>${net(rythme(g))}</b></p>` : ''}
+<ol class="ech"><li><small>Aujourd’hui</small>${ligne(T)}<button class="lien" data-a="planifier" data-id="but.${id}">${ic('plus')}Ajouter une tâche</button></li>${marches.join('')}<li><small>${dureeDe(g.h).titre}</small><b>${net(g.t)}</b></li></ol>
+${R.length ? `<div><h2>Les routines qui m’y mènent</h2>${R.map((h) => `<p style="padding-top:var(--e8)">${net(h.t)}, ${[...h.j].filter((x) => x === '1').length} fois par semaine</p>`).join('')}</div>` : ''}
+<div class="rang">${BFERMER}<button class="verre" style="flex:1" data-a="modifierBut" data-id="${id}">${ic('plume')}Modifier</button></div><button class="lien" data-a="supprimer" data-id="but.${id}">${ic('poubelle')}Supprimer cet objectif</button>`,
+    );
+    return false;
+  },
+  /* Cocher une étape depuis la fiche : on redessine l'écran derrière, puis la fiche. */
+  etapeFaite(id) {
+    ACTIONS.butFait(id);
+    garder();
+    dessiner();
+    return ACTIONS.ouvrirBut(but(id).but);
+  },
+  /* — Créer un objectif. id vaut « mois », ou « mois.g1 » pour une étape de l'objectif g1. */
+  nouveauBut(id) {
+    const [h, parent] = id.split('.');
+    vue.but = '';
+    vue.duree = h;
+    vue.parent = parent || '';
+    formulaire(
+      'but',
+      parent ? 'Nouvelle étape' : 'Nouvel objectif',
+      champ('t', 'Quel objectif ?', '', 'required maxlength="90" autocomplete="off"') +
+        champ('date', 'Pour quand ?', dateDe(h), 'type="date"') +
+        (parent ? '' : choixEvo('men')) +
+        (h === 'semaine' ? '' : champ('combien', 'Combien en tout ? (facultatif)', '', 'placeholder="Exemple : 1000 versets, 12 livres" maxlength="50" autocomplete="off"') +
+        '<p class="p">Avec un nombre, l’objectif est découpé pour toi, jusqu’à la semaine.</p>'),
+      'Ajouter',
     );
     return false;
   },
@@ -39,24 +80,12 @@ Object.assign(ACTIONS, {
     formulaire(
       'but',
       'Modifier mon objectif',
-      champ('t', 'Objectif', g.t, 'required') +
-        ['À terme', 'Dans 1 an', 'Dans 6 mois', 'Ce mois-ci', 'Cette semaine']
-          .map((n, i) => champ('e' + i, n, g.ech[i]))
-          .join(''),
+      champ('t', 'Objectif', g.t, 'required maxlength="90"') +
+        champ('date', 'Pour quand ?', g.date || '', 'type="date"') +
+        choixEvo(g.e) +
+        (g.h === 'long' ? champ('pourquoi', 'Pourquoi c’est important ? (facultatif)', g.ech?.[0] || '') : '') +
+        (g.ech?.[1] ? champ('an', 'Dans 1 an', g.ech[1]) : ''),
       'Enregistrer',
-    );
-    return false;
-  },
-  /* La liste des objectifs du mois ou de la semaine, pour en supprimer un. */
-  gererButs(h) {
-    ouvrir(
-      `<h2>Supprimer un objectif</h2>${S.buts
-        .filter((g) => g.h === h)
-        .map(
-          (g) =>
-            `<div class="lig"><span style="flex:1">${net(g.t)}</span><button class="verre rond petit" data-a="supprimer" data-id="but.${g.id}" aria-label="Supprimer ${net(g.t)}">${ic('poubelle')}</button></div>`,
-        )
-        .join('')}${BFERMER}`,
     );
     return false;
   },
@@ -139,16 +168,44 @@ Object.assign(SUPPRIMABLES, {
   },
   but: {
     trouver: (id) => but(id).t,
-    effet: 'L’objectif sera effacé. Tes tâches et tes routines restent.',
-    enlever: (id) => sansId('buts', id),
+    effet: 'L’objectif et ses étapes seront effacés. Tes tâches et tes routines restent.',
+    enlever: (id) => (S.buts = S.buts.filter((g) => g.id !== id && g.but !== id)),
   },
 });
 
 Object.assign(ENVOIS, {
   but(f) {
-    const g = but(vue.but);
-    g.t = f.t;
-    g.ech = [f.e0, f.e1, f.e2, f.e3, f.e4];
+    const t = f.t.trim();
+    if (!t) return false;
+    if (vue.but) {
+      const g = but(vue.but);
+      Object.assign(g, { t, date: f.date, e: f.evo });
+      if ('pourquoi' in f) g.ech = [f.pourquoi.trim(), f.an?.trim() || '', '', '', ''];
+      dire('C’est enregistré.');
+      return;
+    }
+    const id = 'b' + Date.now().toString(36),
+      e = but(vue.parent)?.e || f.evo || 'men',
+      q = lireQuantite(f.combien);
+    S.buts.push({ id, h: vue.duree, e, t, but: vue.parent, date: f.date, ...q });
+    if (!q) {
+      dire('Objectif ajouté.');
+      return;
+    }
+    /* un nombre a été donné : une étape par durée plus courte, jamais après la fin de l'objectif */
+    const E = decouper(q.nb, vue.duree);
+    for (const x of E)
+      S.buts.push({
+        id: `${id}-${x.h}`,
+        h: x.h,
+        e,
+        t: accorder(x.nb, q.u),
+        but: id,
+        date: f.date && f.date < dateDe(x.h) ? f.date : dateDe(x.h),
+        nb: x.nb,
+        u: q.u,
+      });
+    dire(E.length ? 'Ton objectif est découpé. Touche-le pour voir ses étapes.' : 'Objectif ajouté.');
   },
   projet(f) {
     S.projets.push({

@@ -61,6 +61,11 @@
   padding: var(--e8) var(--e13);
   font-size: 15px;
 }
+/* Le bouton principal d'un écran : une couleur pleine, pour le voir tout de suite. Un seul par écran. */
+.verre.principal {
+  background: var(--plein);
+  color: var(--surplein);
+}
 /* la lumière qui suit le doigt */
 /* ::after ajoute une couche au-dessus du bouton. --x et --y sont la position du doigt, donnée par le JavaScript. */
 .verre::after,

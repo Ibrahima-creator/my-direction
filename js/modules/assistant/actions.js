@@ -6,6 +6,7 @@ import { garder } from '../../noyau/donnees.js';
 import { ACTIONS, ENVOIS } from '../../noyau/registres.js';
 import { dessiner } from '../../noyau/affichage.js';
 import { dire } from '../../composants/fenetres.js';
+import { alleger } from '../taches/regles.js';
 import { ordonner, REPONSES } from './regles.js';
 
 /* Ajouter ta question et la réponse. On garde les 12 derniers messages. */
@@ -42,8 +43,8 @@ Object.assign(ACTIONS, {
       dire('Ordre gardé dans ton accueil.');
     }
     if (a === 'leger') {
-      S.mode = 'leger';
-      dire('Mode léger activé.');
+      alleger('leger');
+      dire('Journée allégée. Demain, tout redevient normal.');
     }
     if (a === 'cinq') {
       const p = ordonner()[0];

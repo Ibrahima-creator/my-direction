@@ -71,7 +71,8 @@ test('changer une tâche supprimée ailleurs : l’application prévient au lieu
   await planifier(page, 'Bientôt supprimée');
   const [{ id }] = (await donnees(page)).planifies;
   await aller(page, 'objectifs');
-  await toucher(page, 'planifie', id);
+  await toucher(page, 'ouvrirTache', id);
+  await toucher(page, 'modifierTache', id);
   await changerEnSilence(page, 's.planifies = []');
   await valider(page);
   await expect(page.locator('#message')).toContainText('dans un autre onglet');
@@ -90,7 +91,8 @@ test('écrire mes tâches dans un onglet ne ramène pas les anciennes données',
 test('le minuteur continue quand l’autre onglet change quelque chose', async ({ page }) => {
   await passerAccueil(page);
   const autre = await deuxieme(page);
-  await toucher(page, 'lancer', 'p1');
+  await toucher(page, 'ouvrirTache', 'p1');
+  await toucher(page, 'lancerLigne', 'p1');
   await planifier(autre, 'Pendant ce temps');
   await toucher(page, 'finir');
   const s = await donnees(page);

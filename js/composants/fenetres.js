@@ -35,9 +35,12 @@ export const formulaire = (nom, titre, champs, bouton) =>
 /* Un champ avec son nom au-dessus. plus : des réglages, comme required (obligatoire). */
 export const champ = (id, nom, valeur = '', plus = '') =>
   `<label for="${id}">${nom}<input id="${id}" name="${id}" value="${net(valeur)}" ${plus}></label>`;
-/* La liste déroulante des quatre évolutions. */
-export const choixEvo = `<label for="evo">Évolution<select id="evo" name="evo">${Object.entries(EVOLUTIONS)
-  .map(([k, e]) => `<option value="${k}">${e.nom}</option>`)
+/* Un champ de plusieurs lignes, pour une petite description. */
+export const champLong = (id, nom, valeur = '', exemple = '') =>
+  `<label for="${id}">${nom}<textarea id="${id}" name="${id}" class="court" maxlength="300" placeholder="${exemple}">${net(valeur)}</textarea></label>`;
+/* La liste déroulante des quatre évolutions. e : celle qui est déjà choisie. */
+export const choixEvo = (e) => `<label for="evo">Évolution<select id="evo" name="evo">${Object.entries(EVOLUTIONS)
+  .map(([k, x]) => `<option value="${k}" ${k === e ? 'selected' : ''}>${x.nom}</option>`)
   .join('')}</select></label>`;
 
 Object.assign(ACTIONS, {

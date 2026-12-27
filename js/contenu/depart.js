@@ -13,6 +13,7 @@
      id    nom unique, pour retrouver la fiche     t     titre
      e     évolution : phy, men, spi ou emo         min   durée en minutes
      but   id de l'objectif relié ('' = aucun)      ok    1 = fait
+     note  la petite description d'une tâche, montrée quand on la touche
    ===================================================================== */
 import { dans } from '../noyau/dates.js';
 
@@ -60,6 +61,7 @@ export const DEPART = () => ({
   chaines: [],
   datesPlusTard: {}, /* la date limite des idées en attente, retrouvée par leur titre */
   mode: 'normal',
+  modeJour: '', /* le jour où la journée a été allégée : le lendemain, tout redevient normal */
   theme: '',
   /* fait : tâches cochées, jour par jour. plusTard : idées en attente. bilans : tes bilans du soir. */
   fait: {},
@@ -68,19 +70,20 @@ export const DEPART = () => ({
   /* LES PRIORITÉS. i : importance, u : urgence, f : facilité, de 1 à 5. L'assistant s'en sert pour classer.
      date : la date limite, facultative. dans(2) veut dire « dans deux jours ». */
   priorites: [
-    { id: 'p1', t: 'Rédiger la partie 2 du mémoire', date: dans(2), e: 'men', min: 60, but: 'g1', i: 5, u: 5, f: 3 },
+    { id: 'p1', t: 'Rédiger la partie 2 du mémoire', note: 'Écrire deux pages, sans relire. Les corrections viendront après.', date: dans(2), e: 'men', min: 60, but: 'g1', i: 5, u: 5, f: 3 },
     { id: 'p2', t: 'Préparer mon exposé', date: dans(6), e: 'men', min: 45, but: 'g1', i: 4, u: 4, f: 3 },
     { id: 'p3', t: 'Comparer trois voitures', e: 'emo', min: 15, but: 'g2', i: 2, u: 1, f: 5 },
   ],
   /* LES HABITUDES. j : les sept jours, du lundi au dimanche. 1 = prévu, 0 = repos */
   habitudes: [
-    { id: 'h1', t: 'Musculation', e: 'phy', min: 60, j: '1111000', but: 'g3' },
-    { id: 'h2', t: 'Lecture', e: 'men', min: 20, j: '1111100', but: 'g1' },
+    { id: 'h1', t: 'Musculation', note: 'Haut du corps : pompes, tractions, épaules.', e: 'phy', min: 60, j: '1111000', but: 'g3' },
+    { id: 'h2', t: 'Lecture', note: 'The One Thing, passer à l’essentiel. Chapitre 4.', e: 'men', min: 45, j: '1111100', but: 'g1' },
     { id: 'h3', t: 'Méditation', e: 'spi', min: 10, j: '1111111', but: '' },
     { id: 'h4', t: 'Ranger ma chambre', e: 'emo', min: 15, j: '0000110', but: '' },
   ],
-  /* LES OBJECTIFS. h : la durée (long, mois ou semaine).
-     ech : les cinq marches d'un objectif long : à terme, dans 1 an, dans 6 mois, ce mois-ci, cette semaine. */
+  /* LES OBJECTIFS. h : la durée. semaine, mois, trois (3 mois), six (6 mois) ou long (l'année).
+     but : le grand objectif dont celui-ci est une étape.
+     ech : les anciennes marches. À l'ouverture, noyau/anciennes.js en fait de vraies étapes. */
   buts: [
     {
       id: 'g1',
@@ -121,6 +124,7 @@ export const DEPART = () => ({
         'Faire 4 séances',
       ],
     },
+    { id: 't1', h: 'trois', e: 'men', t: 'Première version complète du mémoire', but: 'g1' },
     { id: 'm1', h: 'mois', e: 'men', t: 'Finir la partie 2 du mémoire', but: 'g1' },
     { id: 'm2', h: 'mois', e: 'phy', t: 'Faire 16 séances de musculation', but: 'g3', ok: 1 },
     { id: 'm3', h: 'mois', e: 'spi', t: 'Méditer 20 jours', ok: 1 },

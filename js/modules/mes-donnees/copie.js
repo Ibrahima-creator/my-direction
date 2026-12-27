@@ -52,7 +52,7 @@ const ficheDe = (obligatoires, facultatifs = {}) => (v) => {
    sinon, il manquerait dans la copie (un test le vérifie). */
 const PRIORITE = [
   { id: unId, t: unTexte, e: evolution, min: unNombre },
-  { date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, le: uneDate },
+  { date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, le: uneDate, note: unTexte },
 ];
 const TIROIRS = {
   nom: unTexte,
@@ -64,10 +64,11 @@ const TIROIRS = {
   decale: ouVide(ficheDe({ jour: uneDate, heures: carnetDe(unId, ouVide(uneHeure)) })),
   essentiel: ouVide(ficheDe({ id: unId, raison: unTexte })),
   arrive: ouVide(ficheDe({ jour: uneDate, min: unNombre })),
-  planifies: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, jour: uneDate }, { ess: ouiNon, report: ouiNon })),
+  planifies: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, jour: uneDate }, { ess: ouiNon, report: ouiNon, note: unTexte, but: ouVide(unId) })),
   chaines: listeDe(ficheDe({ t: unTexte, l: lienChaine }, { d: unTexte })),
   datesPlusTard: carnetDe(unTexte, ouVide(uneDate)),
   mode: unParmi('normal', 'leger', 'recup', 'court'),
+  modeJour: ouVide(uneDate),
   theme: unParmi('', 'light', 'dark'),
   fait: carnetDe(uneDate, carnetDe(unId, ouiNon)),
   essais: carnetDe(uneDate, listeDe(unId)),
@@ -75,11 +76,11 @@ const TIROIRS = {
   bilans: listeDe(ficheDe({ d: uneDate, t: unTexte })),
   priorites: listeDe(ficheDe(...PRIORITE)),
   terminees: listeDe(ficheDe(...PRIORITE)),
-  habitudes: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, j: septJours }, { but: ouVide(unId) })),
+  habitudes: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, j: septJours }, { but: ouVide(unId), note: unTexte })),
   buts: listeDe(
     ficheDe(
-      { id: unId, h: unParmi('long', 'mois', 'semaine'), e: evolution, t: unTexte },
-      { ech: suiteDe(unTexte, unTexte, unTexte, unTexte, unTexte), but: ouVide(unId), ok: ouiNon },
+      { id: unId, h: unParmi('long', 'six', 'trois', 'mois', 'semaine'), e: evolution, t: unTexte },
+      { ech: suiteDe(unTexte, unTexte, unTexte, unTexte, unTexte), but: ouVide(unId), ok: ouiNon, date: ouVide(uneDate), nb: unNombre, u: unTexte },
     ),
   ),
   projets: listeDe(

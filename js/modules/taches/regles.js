@@ -10,12 +10,17 @@ import { S } from '../../noyau/etat.js';
 export const faits = () => S.fait[auj()] || (S.fait[auj()] = {});
 /* Cette tâche est-elle cochée ? !! transforme la réponse en vrai ou faux. */
 export const estFait = (id) => !!faits()[id];
-/* le mode du jour allège la liste : le reste attend, sans pression */
-export const MODES = {
-  normal: ['Normal', ''],
-  leger: ['Léger', 'Une seule priorité et les habitudes courtes. Le reste attend.'],
-  recup: ['Repos', 'Cinq minutes sur l’essentiel suffisent. Repose-toi.'],
-  court: ['Peu de temps', 'Seulement ce qui compte le plus, en 30 minutes.'],
+/* Retrouver une tâche grâce à son id, quelle que soit sa liste : priorité, tâche planifiée ou routine. */
+export const trouverTache = (id) => [...S.priorites, ...S.planifies, ...S.habitudes].find((x) => x.id === id);
+/* LE MODE DU JOUR. Normalement, on voit toutes ses tâches. Après « J'ai pris du retard », la liste s'allège :
+   leger : une priorité et les routines courtes. recup : cinq minutes. court : 30 minutes au plus. */
+export const alleger = (mode) => {
+  S.mode = mode;
+  S.modeJour = auj();
+};
+/* Le lendemain, on revoit tout. */
+export const finirAllegee = () => {
+  if (S.mode !== 'normal' && S.modeJour !== auj()) S.mode = 'normal';
 };
 /* Mode normal : trois priorités. Autres modes : une seule. */
 export const prioritesDuJour = () => (S.mode === 'normal' ? S.priorites.slice(0, 3) : S.priorites.slice(0, 1));
@@ -58,7 +63,7 @@ export const quand = (d) => {
   const n = joursAvant(d);
   return n < 0
     ? 'Date passée, à reprogrammer'
-    : ['Pour aujourd’hui', 'Pour demain'][n] || (n < 7 ? `Dans ${n} jours` : 'Pour le ' + jolieDate(d));
+    : ['Pour aujourd’hui', 'Pour demain'][n] || (n < 7 ? `Dans ${n} jours` : 'Pour le ' + jolieDate(d) + (d.slice(0, 4) === auj().slice(0, 4) || n < 300 ? '' : ' ' + d.slice(0, 4)));
 };
 /* Proche : aujourd'hui, demain ou déjà passée. On l'écrit alors en couleur. */
 export const estProche = (p) => !!p.date && joursAvant(p.date) <= 1;

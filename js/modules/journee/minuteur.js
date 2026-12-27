@@ -7,13 +7,13 @@ import { garder } from '../../noyau/donnees.js';
 import { ACTIONS, ENVOIS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { dire, fermer } from '../../composants/fenetres.js';
-import { duree, faits } from '../taches/regles.js';
+import { duree, faits, trouverTache } from '../taches/regles.js';
 
 /* min : le minuteur en cours, ou null s'il n'y en a pas. */
 let min = null;
 /* Démarrer. id : la tâche, m : les minutes. 6e4 = 60 000 millisecondes, soit une minute. */
 function lancer(id, m) {
-  const p = [...S.priorites, ...S.planifies].find((x) => x.id === id);
+  const p = trouverTache(id);
   min = { id, fin: Date.now() + m * 6e4, m };
   const z = $('#minuteur');
   z.hidden = false;
@@ -43,7 +43,7 @@ const stopMin = () => {
 Object.assign(ACTIONS, {
   /* — Le minuteur : démarrer, démarrer 5 minutes, arrêter, terminer. */
   lancer: (id) => {
-    lancer(id, duree([...S.priorites, ...S.planifies].find((p) => p.id === id)));
+    lancer(id, duree(trouverTache(id)));
     return false;
   },
   lancer5: (id) => {
@@ -62,6 +62,10 @@ Object.assign(ACTIONS, {
   lancerLigne(id) {
     fermer();
     return ACTIONS.lancer(id);
+  },
+  lancer5Ligne(id) {
+    fermer();
+    return ACTIONS.lancer5(id);
   },
 });
 

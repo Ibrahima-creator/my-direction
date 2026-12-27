@@ -64,7 +64,7 @@ Chaque dossier de `js/modules/` contient jusqu'à trois sortes de fichiers : `re
 | --- | --- |
 | `bienvenue/` | L'accueil de départ, en cinq questions. |
 | `journee/` | L'Accueil, la ligne du temps, le minuteur, le bilan du soir. |
-| `taches/` | Les priorités, les tâches planifiées, les dates limites. |
+| `taches/` | Les priorités, les tâches planifiées, et la fiche de chaque tâche (`fiche.js`). |
 | `ecrire/` | « Écrire mes tâches », en cinq étapes. |
 | `direction/` | Les objectifs, les projets, l'agenda. |
 | `habitudes/` | Les routines. |
@@ -123,10 +123,13 @@ npm test
 - [x] Architecture et maquettes validées
 - [x] Lot 1 : exporter et importer ses données, essais automatiques
 - [x] Aller-retour réussi entre VS Code, GitHub et Claude
+- [x] Lot 2 : code rangé en petits fichiers, deux onglets ouverts sans perte
+- [x] Accueil simplifié : les tâches d'abord, puis le conseil du jour, puis « Besoin d'ajuster »
+- [x] Une petite description pour chaque tâche
+- [x] Objectifs du jour à l'année, avec découpage automatique d'un grand nombre
 
 ### En cours
 
-- [ ] Lot 2 : ranger le code en petits fichiers, deux onglets ouverts sans perte
 - [ ] Essayer les rappels sur un PC
 - [ ] Essayer l'application en ligne sur un vrai iPhone
 
