@@ -124,12 +124,12 @@ test('une durée touchée, une seule liste : de l’année au jour', async ({ pa
   expect(await bloc.locator('.double').count()).toBeGreaterThan(1);
 });
 
-test('le calendrier est au-dessus du mois, et un jour touché reçoit une tâche', async ({ page }) => {
+test('le calendrier est sous les objectifs du mois, et un jour touché reçoit une tâche', async ({ page }) => {
   await passerAccueil(page);
   await aller(page, 'objectifs');
   await toucher(page, 'vueButs', 'mois');
   const haut = async (l) => (await l.boundingBox()).y;
-  expect(await haut(page.locator('.cal'))).toBeLessThan(await haut(page.locator('#duree')));
+  expect(await haut(page.locator('#duree'))).toBeLessThan(await haut(page.locator('.cal')));
   await toucher(page, 'calMois', '1');
   await toucher(page, 'calJour', '2027-01-06');
   await expect(page.locator('#dujour')).toContainText('6 janvier');
