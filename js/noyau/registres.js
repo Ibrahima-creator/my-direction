@@ -15,5 +15,5 @@ export const SUPPRIMABLES = {};
 /* Les parcours en plusieurs étapes : reculer d'une étape quand on glisse le doigt.
    Réponse : vrai si le geste est traité, faux s'il faut quitter l'écran. */
 export const RECULS = {};
-/* Ce qu'il faut faire juste avant chaque affichage, comme passer les tâches d'hier à aujourd'hui. */
+/* Ce qu'il faut faire juste avant chaque affichage, comme noter le jour dans l'historique. */
 export const avantDessin = [];

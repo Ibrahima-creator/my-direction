@@ -2,12 +2,11 @@
    MINUTEUR.JS : le minuteur plein écran
    ===================================================================== */
 import { $, net } from '../../noyau/outils.js';
-import { S } from '../../noyau/etat.js';
 import { garder } from '../../noyau/donnees.js';
 import { ACTIONS, ENVOIS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { dire, fermer } from '../../composants/fenetres.js';
-import { duree, faits, trouverTache } from '../taches/regles.js';
+import { ajouterTache, cocher, duree, trouverTache } from '../taches/regles.js';
 
 /* min : le minuteur en cours, ou null s'il n'y en a pas. */
 let min = null;
@@ -55,7 +54,7 @@ Object.assign(ACTIONS, {
     dire('Chaque minute compte. Tu peux reprendre plus tard.');
   },
   finir() {
-    faits()[min.id] = 1;
+    cocher(min.id, true);
     stopMin();
     dire('Bien joué. Un pas de plus.');
   },
@@ -72,7 +71,7 @@ Object.assign(ACTIONS, {
 Object.assign(ENVOIS, {
   idee(f, el) {
     if (f.t.trim()) {
-      S.plusTard.push(f.t.trim());
+      ajouterTache({ t: f.t.trim(), min: 20 });
       dire('Notée pour plus tard. Reviens à ta tâche.');
       el.reset();
       garder();

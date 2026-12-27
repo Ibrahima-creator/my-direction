@@ -3,7 +3,7 @@
    ===================================================================== */
 import { jolieDate } from '../../noyau/dates.js';
 import { S } from '../../noyau/etat.js';
-import { CLE, tiroir } from '../../noyau/donnees.js';
+import { CLE_AUTO, tiroir } from '../../noyau/donnees.js';
 import { ECRANS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { tete } from '../../composants/boutons.js';
@@ -17,8 +17,6 @@ Object.assign(ECRANS, {
 
 /* ---------- MES DONNÉES ----------
    Le fichier est fabriqué et vérifié par copie.js. Ici : le bouton, le choix du fichier et la confirmation. */
-/* Le tiroir de la copie automatique, faite juste avant un grand changement. Une seule est gardée. */
-export const CLE_AUTO = CLE + '-copie';
 export const derniereCopie = () => 'Dernière copie : ' + (S.exporteLe ? jolieDate(S.exporteLe) : 'aucune');
 /* Le bloc « Mes données » du profil. */
 export const blocDonnees = () =>

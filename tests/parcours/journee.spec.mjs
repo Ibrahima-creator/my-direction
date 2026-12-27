@@ -27,24 +27,14 @@ test('tous les écrans s’ouvrent, sans déborder en largeur', async ({ page })
   }
 });
 
-test('une priorité cochée ne revient pas le lendemain et ne sonne plus', async ({ page }) => {
+test('une tâche cochée ne revient pas le lendemain et ne sonne plus', async ({ page }) => {
   await passerAccueil(page);
   await toucher(page, 'fait', 'p1');
   expect(await interroger(page, () => agendaRappels().some((x) => x.id === 'p1'))).toBe(false);
   await rouvrir(page, '2026-12-29T09:00:00');
   const s = await donnees(page);
-  expect(s.priorites.some((x) => x.id === 'p1')).toBe(false);
-  expect(s.terminees[0]).toMatchObject({ id: 'p1', le: '2026-12-28' });
-});
-
-test('une tâche planifiée et pas faite passe au jour suivant', async ({ page }) => {
-  await passerAccueil(page);
-  await toucher(page, 'planifier', 'auj');
-  await page.fill('#t', 'Tâche X');
-  await page.fill('#h', '11:00');
-  await valider(page);
-  await rouvrir(page, '2026-12-29T09:00:00');
-  expect((await donnees(page)).planifies[0]).toMatchObject({ t: 'Tâche X', jour: '2026-12-29' });
+  expect(s.taches.find((x) => x.id === 'p1')).toMatchObject({ statut: 'faite', le: '2026-12-28' });
+  await expect(page.locator('#contenu')).not.toContainText('Rédiger la partie 2');
 });
 
 test('le bilan du soir pose l’essentiel de demain', async ({ page }) => {
@@ -58,11 +48,11 @@ test('le bilan du soir pose l’essentiel de demain', async ({ page }) => {
   await expect(page.locator('button', { has: page.locator('.premiere') })).toContainText('Appeler Paul');
   expect((await donnees(page)).bilans).toEqual([{ d: '2026-12-28', t: 'Leçon du jour' }]);
   /* et le minuteur marche sur cette tâche planifiée */
-  await toucher(page, 'ouvrirTache', (await donnees(page)).planifies[0].id);
+  await toucher(page, 'ouvrirTache', (await donnees(page)).taches.at(-1).id);
   await toucher(page, 'lancerLigne');
   await expect(page.locator('#minuteur')).toContainText('Appeler Paul');
   await toucher(page, 'finir');
-  expect(await interroger(page, () => estFait(S.planifies[0].id))).toBe(true);
+  expect(await interroger(page, () => estFait(S.taches.at(-1).id))).toBe(true);
 });
 
 test('créer un projet, avancer d’une étape, puis le supprimer', async ({ page }) => {
@@ -113,13 +103,15 @@ test('la recherche retrouve une tâche sans les accents', async ({ page }) => {
 test('les données d’une ancienne version sont encore lues', async ({ page }) => {
   await interroger(page, () => {
     const s = DEPART();
-    for (const k of ['historique', 'terminees', 'planifies', 'chaines']) delete s[k];
+    for (const k of ['historique', 'chaines', 'taches', 'version']) delete s[k];
+    s.plusTard = [];
+    s.priorites = [{ id: 'p2', t: 'Préparer mon exposé', e: 'men', min: 45, i: 4, u: 4, f: 3 }];
     localStorage.setItem('my-direction-maquette', JSON.stringify({ ...s, accueilli: 1, nom: 'Ancien', fait: { '2026-12-27': { p2: 1 } } }));
   });
   await page.goto('/?ancien');
   const s = await donnees(page);
   expect(s.nom).toBe('Ancien');
-  expect(s.priorites.some((x) => x.id === 'p2')).toBe(false);
+  expect(s.taches.find((x) => x.id === 'p2')).toMatchObject({ statut: 'faite', le: '2026-12-27' });
 });
 
 test('glisser vers la droite recule d’une étape, puis quitte l’écran', async ({ page, isMobile }) => {

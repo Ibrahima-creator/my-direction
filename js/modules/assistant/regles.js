@@ -3,15 +3,13 @@
    Il ne connaît ni l’écran ni la mémoire du navigateur : on peut l’essayer tout seul (tests/regles).
    ===================================================================== */
 import { pct } from '../../noyau/outils.js';
-import { S } from '../../noyau/etat.js';
-import { estFait, quand, urgence } from '../taches/regles.js';
+import { aFaireAujourdhui, estFait, quand, urgence } from '../taches/regles.js';
 import { toutDuJour } from '../journee/regles.js';
 
 /* assistant simulé : des règles simples, expliquées */
-/* Classer les priorités par points : 30 % importance, 25 % urgence, 25 % lien avec un objectif, 20 % facilité. */
+/* Classer les tâches du jour par points : 30 % importance, 25 % urgence, 25 % lien avec un objectif, 20 % facilité. */
 export const ordonner = () =>
-  [...S.priorites]
-    .filter((p) => !estFait(p.id))
+  aFaireAujourdhui()
     .map((p) => ({ p, s: 0.3 * p.i + 0.25 * urgence(p) + 0.25 * (p.but ? 5 : 1) + 0.2 * p.f }))
     .sort((a, b) => b.s - a.s)
     .map((x) => x.p);
@@ -33,7 +31,7 @@ export const REPONSES = {
           a: 'ordre',
           b: 'Garder cet ordre',
         }
-      : { t: 'Tes priorités sont terminées. Le reste est du bonus.' };
+      : { t: 'Tes tâches du jour sont terminées. Le reste est du bonus.' };
   },
   bloque() {
     const p = ordonner()[0];
@@ -46,7 +44,7 @@ export const REPONSES = {
       : { t: 'Rien n’est en attente. Fais une vraie pause.' };
   },
   fatigue: () => ({
-    t: 'Une journée difficile n’est pas un échec. On garde une seule priorité et les habitudes courtes. Le reste attend.',
+    t: 'Une journée difficile n’est pas un échec. On garde la tâche la plus importante et ce qui est court. Le reste attend.',
     a: 'leger',
     b: 'Passer en mode léger',
   }),
@@ -60,6 +58,6 @@ export const REPONSES = {
     };
   },
   autre: () => ({
-    t: 'Dans cette maquette, je sais seulement choisir une priorité, te débloquer, alléger ta journée et faire le point. Essaie un des boutons.',
+    t: 'Dans cette maquette, je sais seulement choisir par quoi commencer, te débloquer, alléger ta journée et faire le point. Essaie un des boutons.',
   }),
 };

@@ -3,7 +3,7 @@
    ===================================================================== */
 import { EVOLUTIONS } from '../../contenu/depart.js';
 import { net } from '../../noyau/outils.js';
-import { auj, dans, plusJours } from '../../noyau/dates.js';
+import { auj, dans, jolieDate, plusJours } from '../../noyau/dates.js';
 import { S, sansId, vue } from '../../noyau/etat.js';
 import { garder } from '../../noyau/donnees.js';
 import { ACTIONS, ENVOIS, SUPPRIMABLES } from '../../noyau/registres.js';
@@ -11,8 +11,8 @@ import { dessiner } from '../../noyau/affichage.js';
 import { ic } from '../../composants/icones.js';
 import { coche, ligneDouble } from '../../composants/boutons.js';
 import { BFERMER, champ, choixEvo, dire, formulaire, ouvrir } from '../../composants/fenetres.js';
-import { deviner, quand } from '../taches/regles.js';
-import { accorder, but, changerDate, dateDe, decouper, dureeDe, DUREES, etapesDe, lireQuantite, rythme } from './regles.js';
+import { aFaireAujourdhui, deplacer, quand, trouverTache } from '../taches/regles.js';
+import { accorder, but, dateDe, decouper, dureeDe, DUREES, etapesDe, lireQuantite, rythme } from './regles.js';
 
 Object.assign(ACTIONS, {
   /* — Les objectifs : filtrer par durée ou par évolution, cocher. */
@@ -31,7 +31,7 @@ Object.assign(ACTIONS, {
     const g = but(id),
       E = etapesDe(id),
       R = S.habitudes.filter((h) => h.but === id),
-      T = [...S.priorites, ...S.planifies.filter((x) => x.jour === auj())].filter((x) => x.but === id),
+      T = aFaireAujourdhui().filter((x) => x.but === id),
       ligne = (L) => L.map((x) => `<b>${net(x.t)}</b>`).join('');
     /* une marche par durée plus courte que la sienne */
     const marches = DUREES.filter((d) => d.jours < dureeDe(g.h).jours).map((d) => {
@@ -144,19 +144,13 @@ ${R.length ? `<div><h2>Les routines qui m’y mènent</h2>${R.map((h) => `<p sty
     vue.jour = auj();
   },
   calPlacer(id) {
-    /* une idée de « Plus tard » devient une tâche de ce jour ; une priorité reçoit une date limite */
-    if (id[0] === 't') {
-      const [t] = S.plusTard.splice(id.slice(2), 1);
-      S.planifies.push({ id: 'j' + Date.now().toString(36), t, e: deviner(t).e, min: 30, jour: vue.jour });
-      dire('Tâche planifiée.');
-      return;
-    }
-    changerDate(id, vue.jour);
-    dire('Date limite : ' + quand(vue.jour).toLowerCase() + '.');
+    /* une tâche de « Plus tard » reçoit un jour */
+    deplacer(trouverTache(id), vue.jour);
+    dire('Prévue le ' + jolieDate(vue.jour) + '.');
   },
   calRetirer(id) {
-    changerDate(id, '');
-    dire('Date enlevée. La tâche reste dans ta liste.');
+    trouverTache(id).date = '';
+    dire('Date limite enlevée. La tâche reste dans ta liste.');
   },
 });
 

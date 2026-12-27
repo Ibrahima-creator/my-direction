@@ -2,7 +2,6 @@
    REGLES.JS : proposer un essentiel et placer les habitudes
    Il ne connaît ni l’écran ni la mémoire du navigateur : on peut l’essayer tout seul (tests/regles).
    ===================================================================== */
-import { EVOLUTIONS } from '../../contenu/depart.js';
 import { sansAccent } from '../../noyau/outils.js';
 import { enHeure, enMin } from '../../noyau/dates.js';
 import { S } from '../../noyau/etat.js';
@@ -18,13 +17,7 @@ export const proposerEssentiel = (L, ordre) => {
     return (PRESSE.test(sansAccent(x.t)) ? 3 : 0) + (rang < 0 ? 0 : Math.max(0, 3 - rang));
   };
   const x = [...L].sort((a, b) => points(b) - points(a))[0];
-  /* la raison affichée sous la tâche, dans « L'essentiel d'abord » */
-  const raison = PRESSE.test(sansAccent(x.t))
-    ? 'elle semble pressée.'
-    : x.e === ordre[0]
-      ? `elle nourrit ton évolution ${EVOLUTIONS[x.e].nom.toLowerCase()}, que tu as mise en premier.`
-      : 'c’est la mieux placée dans ton ordre.';
-  return { id: x.id, raison };
+  return x.id;
 };
 /* Les habitudes d'exemple suivent le réveil et le coucher choisis, sans se chevaucher. */
 export const placerHabitudes = (H, heures) => {

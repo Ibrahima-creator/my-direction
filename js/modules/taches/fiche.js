@@ -9,12 +9,11 @@ import { ACTIONS, ENVOIS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { BFERMER, dire, feuille, formulaire, ouvrir } from '../../composants/fenetres.js';
 import { heureDe, tachesDuJour } from '../journee/regles.js';
-import { duree, essentielDuJour, estFait, quand, trouverTache } from './regles.js';
-import { champsTache } from './ecran.js';
+import { deplacer, duree, essentielDuJour, estFait, quand, trouverTache } from './regles.js';
+import { champsTache, jourChoisi, ligneReport } from './ecran.js';
 
-/* De quelle liste vient cette tâche ? C'est aussi le mot attendu par « supprimer ». */
-const genreDe = (id) =>
-  S.priorites.some((x) => x.id === id) ? 'priorite' : S.planifies.some((x) => x.id === id) ? 'plan' : 'habitude';
+/* Une tâche ou une routine ? C'est aussi le mot attendu par « supprimer ». */
+const genreDe = (id) => (S.taches.some((x) => x.id === id) ? 'tache' : 'habitude');
 
 Object.assign(ACTIONS, {
   /* — La fiche : la description, les informations utiles, puis ce qu'on peut faire. */
@@ -22,26 +21,27 @@ Object.assign(ACTIONS, {
     /* une petite action venue d'un conseil n'est pas dans les listes : on montre d'où elle vient */
     const x = trouverTache(id) || { ...tachesDuJour().find((y) => y.id === id), conseil: 1 },
       /* une tâche posée sur un autre jour ne se commence pas aujourd'hui */
-      autreJour = x.jour && x.jour !== auj(),
-      afaire = !autreJour && !estFait(id),
+      estTache = genreDe(id) === 'tache' && !x.conseil,
+      ouverte = estTache && x.statut === 'afaire',
+      afaire = estTache ? ouverte && x.jour === auj() : !estFait(id),
       but = S.buts.find((g) => g.id === x.but),
       infos = [
-        autreJour ? jolieDate(x.jour) : '',
-        heureDe(id) ? 'à ' + heureDe(id) : 'sans heure',
+        !estTache || afaire ? '' : ouverte ? (x.jour ? jolieDate(x.jour) : 'plus tard') : `${x.statut === 'faite' ? 'terminée' : 'annulée'} le ${jolieDate(x.le)}`,
+        heureDe(id) ? 'à ' + heureDe(id) : ouverte && !x.jour ? '' : 'sans heure',
         heures(duree(x)),
-        x.date ? quand(x.date).toLowerCase() : '',
+        x.date && ouverte ? quand(x.date).toLowerCase() : '',
       ].filter(Boolean);
     ouvrir(
       `<div class="lig" style="--c:var(--${x.e})"><span class="signe">${ic(EVOLUTIONS[x.e].icone)}</span><h2 style="font-size:24px">${net(x.t)}</h2></div>
 <p>${x.conseil ? 'Une petite action tirée d’un conseil que tu as lu.' : x.note ? net(x.note) : '<span class="p">Pas encore de description. Écris ici le livre, le chapitre ou la première chose à faire.</span>'}</p>
-<p class="p">${infos.join(' · ')}<br>Évolution ${EVOLUTIONS[x.e].nom.toLowerCase()}${but ? '<br>Pour : ' + net(but.t) : ''}</p>
+<p class="p">${infos.join(' · ')}<br>Évolution ${EVOLUTIONS[x.e].nom.toLowerCase()}${but ? '<br>Pour : ' + net(but.t) : ''}${ligneReport(x) ? '<br>' + ligneReport(x) : ''}</p>
 ${afaire && !x.conseil ? `<div class="rang"><button class="verre principal" style="flex:1" data-a="lancerLigne" data-id="${id}">${ic('jouer')}Commencer</button><button class="verre" data-a="lancer5Ligne" data-id="${id}">Juste 5 minutes</button></div>` : ''}
 <div class="rang">${BFERMER}${x.conseil ? `<button class="verre" data-a="aller" data-id="conseil-${id.slice(2)}">Lire le conseil</button>` : `<button class="verre" style="flex:1" data-a="modifierTache" data-id="${id}">${ic('plume')}${x.note ? 'Modifier' : 'Modifier ou décrire'}</button>`}</div>
-${afaire && genreDe(id) !== 'habitude' && essentielDuJour()?.id !== id ? `<button class="lien" data-a="essentiel" data-id="${id}">En faire la plus importante</button>` : ''}`,
+${estTache ? `<div class="rang">${ouverte ? `<button class="lien" data-a="reporter" data-id="${id}">${x.jour ? 'Reporter' : 'Choisir un jour'}</button><button class="lien" data-a="annulerTache" data-id="${id}">Annuler cette tâche</button>${afaire && essentielDuJour()?.id !== id ? `<button class="lien" data-a="essentiel" data-id="${id}">En faire la plus importante</button>` : ''}` : `<button class="lien" data-a="reprendre" data-id="${id}">La remettre à aujourd’hui</button>`}</div>` : ''}`,
     );
     return false;
   },
-  /* — Le même formulaire pour une priorité, une tâche planifiée et une routine. */
+  /* — Le même formulaire pour une tâche et pour une routine. */
   modifierTache(id) {
     const x = trouverTache(id),
       genre = genreDe(id);
@@ -49,7 +49,7 @@ ${afaire && genreDe(id) !== 'habitude' && essentielDuJour()?.id !== id ? `<butto
     formulaire(
       'tache',
       genre === 'habitude' ? 'Modifier ma routine' : 'Modifier ma tâche',
-      champsTache({ ...x, h: heureDe(id), date: genre === 'priorite' ? x.date || '' : undefined }),
+      champsTache({ ...x, h: heureDe(id) }),
       'Enregistrer',
     );
     $('form', feuille).insertAdjacentHTML(
@@ -77,13 +77,12 @@ Object.assign(ENVOIS, {
     if (!t) return false;
     Object.assign(x, { t, note: f.note.trim(), min: +f.m, e: f.evo });
     if ('date' in f) x.date = f.date;
-    /* un autre jour : ce n'est plus un report */
-    if (f.jour && f.jour !== x.jour) {
-      x.jour = f.jour;
-      delete x.report;
-    }
+    /* l'heure écrite dans le formulaire compte plus que celle d'avant : on change donc le jour d'abord */
+    const avant = heureDe(x.id);
+    if (f.quand) deplacer(x, jourChoisi(f));
     /* l'heure : on n'y touche que si elle a changé, pour garder un décalage prévu aujourd'hui seulement */
-    if (f.h !== heureDe(x.id)) {
+    if (f.quand === 'tard') delete S.heures[x.id];
+    else if (f.h !== avant) {
       if (f.h) S.heures[x.id] = f.h;
       else delete S.heures[x.id];
       if (S.decale) delete S.decale.heures[x.id];

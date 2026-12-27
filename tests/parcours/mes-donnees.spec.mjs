@@ -25,9 +25,11 @@ const remplir = async (page) => {
   await rouvrir(page, '2026-12-29T09:00:00');
   await interroger(page, () => {
     ACTIONS.essayer(ARTICLES[0].id);
-    nouvellePriorite('Avec une date', 'emo', 25, '2027-01-02');
-    S.priorites[0].note = 'Une petite description';
-    S.planifies.push({ id: 'jx', t: 'Reliée', note: 'Page 12', e: 'spi', min: 15, jour: auj(), but: 'g1' });
+    ajouterTache({ t: 'Avec une date', e: 'emo', min: 25, jour: auj(), date: '2027-01-02', note: 'Une petite description' });
+    ajouterTache({ id: 'jx', t: 'Reliée', note: 'Page 12', e: 'spi', min: 15, jour: auj(), but: 'g1' });
+    deplacer(trouverTache('p2'), auj());
+    annuler(trouverTache('p3'));
+    ajouterTache({ t: 'Un jour' });
     S.buts.push({ id: 'bx', h: 'six', e: 'spi', t: '500 versets', but: 'g1', date: '2027-06-01', nb: 500, u: 'versets' });
     alleger('leger');
     S.chaines.push({ t: 'Ma chaîne', l: lienYoutube('youtube.com/@nom'), d: '' });
@@ -75,17 +77,17 @@ test('après un import, on peut revenir à la copie automatique', async ({ page 
   const { texte } = await exporter(page);
   await toucher(page, 'fermer');
   await interroger(page, () => {
-    S.plusTard.push('Ajouté après la copie');
+    ajouterTache({ t: 'Ajouté après la copie' });
     garder();
   });
   await toucher(page, 'profil');
   await choisir(page, texte);
   await toucher(page, 'importerOui');
-  expect((await donnees(page)).plusTard).not.toContain('Ajouté après la copie');
+  expect((await donnees(page)).taches.map((x) => x.t)).not.toContain('Ajouté après la copie');
   await toucher(page, 'profil');
   await toucher(page, 'revenirAuto');
   await toucher(page, 'importerOui');
-  expect((await donnees(page)).plusTard).toContain('Ajouté après la copie');
+  expect((await donnees(page)).taches.map((x) => x.t)).toContain('Ajouté après la copie');
 });
 
 test('revenir aux exemples garde d’abord une copie automatique', async ({ page }) => {
@@ -140,7 +142,7 @@ test('mémoire pleine : l’application le dit et propose d’exporter', async (
   await toucher(page, 'fait', 'p1');
   await expect(page.getByRole('alert')).toContainText('n’est pas gardé');
   const [fichier] = await Promise.all([page.waitForEvent('download'), toucher(page, 'exporter')]);
-  expect(JSON.parse(await readFile(await fichier.path(), 'utf8')).donnees.fait['2026-12-28'].p1).toBe(1);
+  expect(JSON.parse(await readFile(await fichier.path(), 'utf8')).donnees.taches.find((x) => x.id === 'p1').statut).toBe('faite');
   /* sans copie automatique possible, on n'efface rien */
   await toucher(page, 'profil');
   await toucher(page, 'effacer');

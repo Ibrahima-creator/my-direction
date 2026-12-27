@@ -5,7 +5,7 @@
 import { dans, heures, jour } from '../../noyau/dates.js';
 import { S } from '../../noyau/etat.js';
 import { maintenant, surLigne } from '../journee/horloge.js';
-import { estFait, planifiesDu } from '../taches/regles.js';
+import { estFait, tachesDu } from '../taches/regles.js';
 import { tachesDuJour } from '../journee/regles.js';
 
 /* L'application donne au serveur les heures des 7 prochains jours, jamais le nom des tâches.
@@ -16,9 +16,7 @@ const tachesDansJours = (n) => {
   const d = dans(n),
     j = (jour() + n) % 7;
   return [
-    /* une priorité cochée aujourd'hui est finie : pas de rappel les jours suivants */
-    ...S.priorites.filter((p) => !estFait(p.id)).slice(0, 3).map((p) => ({ ...p, min: 0 })),
-    ...planifiesDu(d),
+    ...tachesDu(d),
     ...S.habitudes.filter((h) => h.j[j] === '1'),
   ].map((x) => ({ ...x, debut: S.heures[x.id] ? surLigne(S.heures[x.id]) : null }));
 };

@@ -37,7 +37,7 @@ import { appliquerTheme, dessiner, jourAffiche, page } from './noyau/affichage.j
 import { ic } from './composants/icones.js';
 import { ancien, placerGouttes, poser } from './composants/verre.js';
 import { dire, fermer, feuille } from './composants/fenetres.js';
-import { classerFinies, finirAllegee, reporter } from './modules/taches/regles.js';
+import { finirAllegee } from './modules/taches/regles.js';
 import { ligneDuTemps } from './modules/journee/ecran.js';
 import { noterJour } from './modules/progression/actions.js';
 import { preparerRappels, verifierRappels } from './modules/rappels/notifications.js';
@@ -158,8 +158,8 @@ $('#onglets').insertAdjacentHTML(
   'beforeend',
   RUBRIQUES.map(([h, t, i]) => `<a href="#${h}">${ic(i)}${t}</a>`).join(''),
 );
-/* Avant chaque affichage : une journée allégée hier redevient normale, les tâches d'hier passent à aujourd'hui, les finies sont classées, le jour est noté. */
-avantDessin.push(finirAllegee, reporter, classerFinies, noterJour);
+/* Avant chaque affichage : une journée allégée hier redevient normale, et le jour est noté dans l'historique. */
+avantDessin.push(finirAllegee, noterJour);
 /* première visite : on commence par l'accueil de départ */
 if (!S.accueilli && !location.hash) location.replace('#bienvenue');
 appliquerTheme();

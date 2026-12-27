@@ -37,11 +37,11 @@ test('toucher une tâche montre sa description, puis on la modifie', async ({ pa
   expect(await interroger(page, () => estFait('h2'))).toBe(true);
 });
 
-test('changer l’heure et la date limite d’une priorité, puis la plus importante', async ({ page }) => {
+test('changer l’heure et la date limite d’une tâche, puis la plus importante', async ({ page }) => {
   await passerAccueil(page);
   await toucher(page, 'ouvrirTache', 'p2');
   await toucher(page, 'essentiel', 'p2');
-  expect((await donnees(page)).priorites[0].id).toBe('p2');
+  await expect(page.locator('button', { has: page.locator('.premiere') })).toContainText('Préparer mon exposé');
   await toucher(page, 'ouvrirTache', 'p2');
   await toucher(page, 'modifierTache', 'p2');
   await page.fill('#h', '');
@@ -49,7 +49,7 @@ test('changer l’heure et la date limite d’une priorité, puis la plus import
   await valider(page);
   const s = await donnees(page);
   expect(s.heures.p2).toBeUndefined();
-  expect(s.priorites[0].date).toBe('2026-12-30');
+  expect(s.taches.find((x) => x.id === 'p2').date).toBe('2026-12-30');
 });
 
 test('une journée allégée redevient normale, tout de suite ou le lendemain', async ({ page }) => {
@@ -89,7 +89,7 @@ test('un objectif de 1000 versets est découpé jusqu’à aujourd’hui', async
   await toucher(page, 'planifier', 'but.' + id);
   await page.fill('#t', 'Trois versets');
   await valider(page);
-  expect((await donnees(page)).planifies[0]).toMatchObject({ t: 'Trois versets', but: id, e: 'spi', jour: '2026-12-28' });
+  expect((await donnees(page)).taches.at(-1)).toMatchObject({ t: 'Trois versets', but: id, e: 'spi', jour: '2026-12-28' });
   /* modifier garde le reste, supprimer enlève aussi les étapes */
   await toucher(page, 'ouvrirBut', id);
   await toucher(page, 'modifierBut', id);

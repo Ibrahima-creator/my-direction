@@ -5,7 +5,7 @@ import { DEPART } from '../../contenu/depart.js';
 import { $ } from '../../noyau/outils.js';
 import { auj } from '../../noyau/dates.js';
 import { remplacerDonnees, S, vue } from '../../noyau/etat.js';
-import { abime, CLE, garder, oublierAbime, tiroir } from '../../noyau/donnees.js';
+import { abime, CLE, CLE_AUTO, garder, oublierAbime, tiroir } from '../../noyau/donnees.js';
 import { ACTIONS, ENVOIS } from '../../noyau/registres.js';
 import { remplacer } from '../../noyau/navigation.js';
 import { appliquerTheme } from '../../noyau/affichage.js';
@@ -14,7 +14,7 @@ import { placerGouttes } from '../../composants/verre.js';
 import { BFERMER, champ, dire, fermer, feuille, formulaire, ouvrir } from '../../composants/fenetres.js';
 import { clavier } from '../../composants/clavier.js';
 import { fabriquerCopie, lireCopie } from './copie.js';
-import { blocDonnees, CLE_AUTO, derniereCopie } from './ecran.js';
+import { blocDonnees, derniereCopie } from './ecran.js';
 
 Object.assign(ACTIONS, {
   profil() {
@@ -182,7 +182,7 @@ const proposerCopie = (texte) => {
   const d = recue.donnees,
     combien = (L, un, plusieurs) => (L?.length ? [`${L.length} ${L.length > 1 ? plusieurs : un}`] : []),
     contenu = [
-      ...combien([...d.priorites, ...(d.planifies || [])], 'tâche', 'tâches'),
+      ...combien(d.taches, 'tâche', 'tâches'),
       ...combien(d.habitudes, 'routine', 'routines'),
       ...combien(d.buts, 'objectif', 'objectifs'),
       ...combien(d.projets, 'projet', 'projets'),

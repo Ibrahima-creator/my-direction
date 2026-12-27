@@ -6,15 +6,17 @@ import { $, net, sansAccent } from '../../noyau/outils.js';
 import { S } from '../../noyau/etat.js';
 import { ACTIONS } from '../../noyau/registres.js';
 import { fermer, formulaire } from '../../composants/fenetres.js';
+import { classees, estAFaire } from '../taches/regles.js';
 
 /* La recherche regarde partout et montre six résultats au plus. */
 document.addEventListener('input', (e) => {
   if (e.target.id !== 'q') return;
   const q = sansAccent(e.target.value).trim(),
     L = [
-      ...S.priorites.map((x) => [x.t, 'accueil']),
+      /* une tâche s'ouvre directement, où qu'elle soit ; celles qui restent à faire passent en premier */
+      ...S.taches.filter(estAFaire).map((x) => [x.t, x.id, 'ouvrirTache', x.jour ? '' : 'Plus tard']),
+      ...classees().map((x) => [x.t, x.id, 'ouvrirTache', x.statut === 'faite' ? 'Terminée' : 'Annulée']),
       ...S.habitudes.map((x) => [x.t, 'semaine']),
-      ...S.planifies.map((x) => [x.t, 'objectifs']),
       ...S.chaines.map((x) => [x.t, 'videos']),
       ...S.buts.map((x) => [x.t, 'objectifs']),
       ...S.projets.map((x) => [x.t, 'projets']),
@@ -25,7 +27,8 @@ document.addEventListener('input', (e) => {
       .slice(0, 6);
   $('#res').innerHTML =
     L.map(
-      ([t, p]) => `<button type="button" class="coche" data-a="trouver" data-id="${p}"><span>${net(t)}</span></button>`,
+      ([t, p, a = 'trouver', sous]) =>
+        `<button type="button" class="coche" data-a="${a}" data-id="${p}"><span>${net(t)}${sous ? `<small>${sous}</small>` : ''}</span></button>`,
     ).join('') || (q ? '<p class="p">Aucun résultat.</p>' : '');
 });
 /* Toucher un résultat : on va à son écran. */

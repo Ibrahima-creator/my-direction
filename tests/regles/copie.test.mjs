@@ -1,6 +1,7 @@
 /* Les règles du fichier de sauvegarde (copie.js), essayées sans navigateur. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { moderniser } from '../../js/noyau/anciennes.js';
 import { DEPART, PROFILS } from '../../js/contenu/depart.js';
 import { fabriquerCopie, lireCopie } from '../../js/modules/mes-donnees/copie.js';
 
@@ -13,7 +14,7 @@ const copie = (changer = () => {}) => {
 };
 
 test('exporter puis relire rend exactement les mêmes données', () => {
-  const { rappels, ferme, avertis, ...attendu } = simple(DEPART());
+  const { rappels, ferme, avertis, ...attendu } = simple(moderniser(DEPART()));
   assert.deepEqual(simple(copie().donnees), attendu);
 });
 
@@ -33,14 +34,16 @@ test('un fichier abîmé, vide ou étranger est refusé avec une phrase', () => 
   const bon = fabriquerCopie(DEPART());
   for (const t of ['', 'bonjour', 'null', '[]', '{}', '{"donnees":{}}', bon.slice(0, 500)]) assert.match(lireCopie(t).erreur, /\.$/, t);
   assert.ok(copie((d, c) => (c.format = 99)).erreur.includes('plus récente'));
-  assert.ok(copie((d) => delete d.priorites).erreur.includes('manque'));
+  assert.ok(copie((d) => delete d.taches).erreur.includes('manque'));
 });
 
 test('une valeur dangereuse ou mal formée est refusée', () => {
   const pieges = {
-    'identifiant qui cache du code': (d) => (d.priorites[0].id = 'x"><img src=x onerror=alert(1)>'),
+    'identifiant qui cache du code': (d) => (d.taches[0].id = 'x"><img src=x onerror=alert(1)>'),
     'heure qui cache du code': (d) => (d.heures.p1 = '<b>08:00</b>'),
-    'durée en texte': (d) => (d.priorites[0].min = '<img>'),
+    'durée en texte': (d) => (d.taches[0].min = '<img>'),
+    'tâche terminée sans date': (d) => (d.taches[0].statut = 'faite'),
+    'statut inconnu': (d) => (d.taches[0].statut = 'autre'),
     'évolution inconnue': (d) => (d.habitudes[0].e = 'constructor'),
     'lien qui n’est pas YouTube': (d) => (d.chaines = [{ t: 'a', l: 'javascript:alert(1)' }]),
     'faux YouTube': (d) => (d.chaines = [{ t: 'a', l: 'https://youtube.com.pirate.fr/x' }]),
@@ -55,10 +58,23 @@ test('une valeur dangereuse ou mal formée est refusée', () => {
 
 test('un texte écrit par la personne est gardé tel quel, et un champ inconnu est laissé de côté', () => {
   const r = copie((d) => {
-    d.priorites[0].t = '<b>Payer</b> & "ranger"';
+    d.taches[0].t = '<b>Payer</b> & "ranger"';
     d.inconnu = 1;
-    d.priorites[0].inconnu = 1;
+    d.taches[0].inconnu = 1;
   });
-  assert.equal(r.donnees.priorites[0].t, '<b>Payer</b> & "ranger"');
-  assert.ok(!('inconnu' in r.donnees) && !('inconnu' in r.donnees.priorites[0]));
+  assert.equal(r.donnees.taches[0].t, '<b>Payer</b> & "ranger"');
+  assert.ok(!('inconnu' in r.donnees) && !('inconnu' in r.donnees.taches[0]));
+});
+
+test('un fichier exporté avant le lot 3 est encore accepté, et converti', () => {
+  const { version, taches, ...reste } = simple(DEPART());
+  const donnees = { ...reste, essentiel: null, datesPlusTard: { Guitare: '2027-02-01' }, plusTard: ['Guitare'], terminees: [], planifies: [], priorites: [{ id: 'p1', t: 'Mémoire', e: 'men', min: 60, date: '', note: 'Deux pages' }] };
+  const ancien = (d) => lireCopie(JSON.stringify({ application: 'MY DIRECTION', format: 1, quand: '2026-12-27T10:00:00Z', donnees: d }));
+  const r = ancien(donnees).donnees;
+  assert.equal(r.version, 2);
+  assert.deepEqual(r.taches.map((x) => [x.t, x.note, x.date, x.min]), [['Mémoire', 'Deux pages', '', 60], ['Guitare', '', '2027-02-01', 20]]);
+  /* et la nouvelle copie de ces données se relit aussi */
+  assert.deepEqual(simple(lireCopie(fabriquerCopie(r)).donnees), simple(r));
+  assert.ok(ancien({ ...donnees, priorites: undefined }).erreur);
+  assert.ok(ancien({ ...donnees, priorites: [{ ...donnees.priorites[0], id: '<img>' }] }).erreur);
 });

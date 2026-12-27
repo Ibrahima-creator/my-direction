@@ -8,7 +8,8 @@ import { ACTIONS, RECULS } from '../../noyau/registres.js';
 import { remplacer } from '../../noyau/navigation.js';
 import { dessiner } from '../../noyau/affichage.js';
 import { dire, fermer } from '../../composants/fenetres.js';
-import { deviner } from '../taches/regles.js';
+import { deviner } from '../../noyau/deviner.js';
+import { ajouterTache } from '../taches/regles.js';
 import { basculer } from '../habitudes/actions.js';
 
 /* PENDANT QU'ON ÉCRIT : on range le brouillon à chaque lettre. */
@@ -97,7 +98,7 @@ Object.assign(ACTIONS, {
         }
         const libre = place-- > 0;
         if (libre) S.habitudes.push({ id, t: x.t, e: x.e, min: 30, j: x.j, but: '' });
-        else S.plusTard.push(x.t);
+        else ajouterTache({ t: x.t, e: x.e });
         recap[libre ? 'routine' : 'tard'].push(x.t);
       } else {
         S.buts.push(

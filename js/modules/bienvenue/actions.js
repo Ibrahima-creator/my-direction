@@ -10,7 +10,8 @@ import { remplacer } from '../../noyau/navigation.js';
 import { dessiner } from '../../noyau/affichage.js';
 import { dire, fermer } from '../../composants/fenetres.js';
 import { maintenant, placerTaches, surLigne } from '../journee/horloge.js';
-import { deviner } from '../taches/regles.js';
+import { deviner } from '../../noyau/deviner.js';
+import { aFaireAujourdhui, choisirEssentiel, creerTache, trouverTache } from '../taches/regles.js';
 import { habitudesDuJour } from '../habitudes/regles.js';
 import { copierAuto } from '../mes-donnees/actions.js';
 import { placerHabitudes, proposerEssentiel } from './regles.js';
@@ -68,7 +69,7 @@ Object.assign(ACTIONS, {
     preparer();
     remplacer('accueil');
     /* tard le soir, une tâche peut ne plus avoir de place avant le coucher : on le dit */
-    const reste = S.priorites.filter((p) => !S.heures[p.id]).length;
+    const reste = aFaireAujourdhui().filter((p) => !S.heures[p.id]).length;
     dire(
       reste
         ? `Il reste peu de temps ce soir : ${reste} tâche${reste > 1 ? 's sont' : ' est'} sous « Sans heure ».`
@@ -93,19 +94,19 @@ const preparer = () => {
   const { priorites, habitudes, buts, projets, plusTard, heures } = structuredClone(PROFILS[arr.profil]),
     ordre = [...arr.ordre, ...Object.keys(EVOLUTIONS).filter((k) => !arr.ordre.includes(k))],
     ranger = (L) => [...L].sort((a, b) => ordre.indexOf(a.e) - ordre.indexOf(b.e)),
-    /* une priorité par évolution cochée, prise dans les exemples ou dans PREMIERS */
+    /* une tâche par évolution cochée, prise dans les exemples ou dans PREMIERS */
     P = arr.ordre.map(
       (e) =>
         priorites.find((x) => x.e === e) || { id: 'p-' + e, ...PREMIERS[e], e, but: '', i: 5, u: 4, f: 5 },
     );
   /* s'il reste de la place, on complète avec les autres exemples */
   P.push(...priorites.filter((x) => !P.includes(x)));
-  /* les tâches écrites par la personne remplacent toutes les priorités d'exemple */
+  /* les tâches écrites par la personne remplacent toutes les tâches d'exemple */
   const siennes = arr.taches
       .filter((x) => x.t.trim())
-      .map((x, i) => ({ id: 'a' + (i + 1), t: x.t.trim(), e: deviner(x.t).e, min: x.min, date: '', but: '', i: 3, u: 3, f: 3 })),
+      .map((x, i) => ({ id: 'a' + (i + 1), t: x.t.trim(), e: deviner(x.t).e, min: x.min })),
     essentiel = siennes.length ? proposerEssentiel(siennes, arr.ordre) : null;
-  if (essentiel) siennes.sort((a, b) => (b.id === essentiel.id) - (a.id === essentiel.id));
+  if (essentiel) siennes.sort((a, b) => (b.id === essentiel) - (a.id === essentiel));
   remplacerDonnees({
     ...DEPART(),
     nom: arr.nom.trim(),
@@ -119,22 +120,24 @@ const preparer = () => {
     reveil: arr.reveil,
     coucher: arr.coucher,
     vueJour: S.vueJour,
-    priorites: siennes.length ? siennes : P.slice(0, 3),
-    essentiel,
+    taches: [
+      ...(siennes.length ? siennes : P.slice(0, 3)).map((x) => creerTache({ ...x, jour: auj() })),
+      ...plusTard.map((t, i) => creerTache({ id: 'tard-' + (i + 1), t, min: 20 })),
+    ],
     habitudes: ranger(habitudes),
     ordre,
     buts,
     projets,
-    plusTard,
   });
+  if (essentiel) choisirEssentiel(trouverTache(essentiel));
   Object.assign(vue, { buts: 'tout', evo: '', projets: 'Tous' });
   S.heures = placerHabitudes(habitudes, heures);
   S.arrive = { jour: auj(), min: maintenant() };
-  /* les priorités se placent entre les habitudes : une heure après le réveil, ou à partir de maintenant */
+  /* les tâches se placent entre les habitudes : une heure après le réveil, ou à partir de maintenant */
   const occupees = habitudesDuJour()
     .filter((h) => S.heures[h.id])
     .map((h) => ({ debut: surLigne(S.heures[h.id]), fin: surLigne(S.heures[h.id]) + h.min }));
-  Object.assign(S.heures, placerTaches(S.priorites, Math.max(enMin(S.reveil) + 60, maintenant()), occupees).heures);
+  Object.assign(S.heures, placerTaches(aFaireAujourdhui(), Math.max(enMin(S.reveil) + 60, maintenant()), occupees).heures);
 };
 
 Object.assign(ENVOIS, {
