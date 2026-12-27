@@ -36,3 +36,23 @@ export const placerTaches = (L, depuis, occupees) => {
   });
   return { heures, reste };
 };
+/* DÉPLACER une tâche : elle commence quand celle du dessus finit (apres), ou se termine quand celle du dessous
+   commence (avant). Les suivantes ne sont décalées que si elles se touchent ; celles déjà faites ne bougent pas.
+   L : les tâches qui ont une heure. Renvoie les nouvelles heures, ou null si cela dépasse le coucher. */
+export const intercaler = (x, apres, avant, L) => {
+  const autres = L.filter((y) => y.id !== x.id).sort((a, b) => a.debut - b.debut),
+    haut = autres.find((y) => y.id === apres),
+    bas = autres.find((y) => y.id === avant);
+  if (!haut && !bas) return null;
+  const debut = haut ? haut.fin : Math.max(enMin(S.reveil), bas.debut - x.min),
+    heures = { [x.id]: enHeure(debut) };
+  let fin = debut + x.min;
+  const suite = haut ? autres.slice(autres.indexOf(haut) + 1) : autres.slice(autres.indexOf(bas));
+  for (const y of suite) {
+    if (y.ok) continue;
+    if (y.debut >= fin) break;
+    heures[y.id] = enHeure(fin);
+    fin += y.min;
+  }
+  return fin <= finJour() ? heures : null;
+};

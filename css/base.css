@@ -15,6 +15,14 @@
    Sans risque pour t'entraîner : les couleurs et les espacements du bloc :root.
    ===================================================================== */
 
+/* LA POLICE Caveat, gratuite elle aussi : une écriture à la main, seulement pour la phrase de la bannière. */
+@font-face {
+  font-family: Caveat;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url(../police/caveat-latin-wght-normal.woff2) format('woff2');
+}
 /* LA POLICE Figtree, gratuite, rangée dans le dossier police : plus besoin d'internet pour l'afficher.
    unicode-range : le navigateur ne charge le premier fichier que pour des lettres rares. */
 @font-face {

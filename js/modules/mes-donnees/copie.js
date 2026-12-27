@@ -78,6 +78,7 @@ const TIROIRS = {
   chaines: listeDe(ficheDe({ t: unTexte, l: lienChaine }, { d: unTexte })),
   mode: unParmi('normal', 'leger', 'recup', 'court'),
   modeJour: ouVide(uneDate),
+  glisse: ouiNon,
   theme: unParmi('', 'light', 'dark'),
   fait: carnetDe(uneDate, carnetDe(unId, ouiNon)),
   essais: carnetDe(uneDate, listeDe(unId)),
