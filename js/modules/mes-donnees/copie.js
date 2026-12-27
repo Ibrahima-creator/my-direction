@@ -9,10 +9,11 @@
    seulement les champs connus, écrits dans la bonne forme. Rien d'autre n'entre dans l'application.
    ===================================================================== */
 import { EVOLUTIONS } from '../../contenu/depart.js';
+import { moderniser, VERSION } from '../../noyau/anciennes.js';
 import { estObjet } from '../../noyau/etat.js';
 
-/* Le numéro de la forme du fichier. On l'augmentera le jour où les données changeront de forme. */
-const FORMAT_COPIE = 1;
+/* Le numéro de la forme du fichier est celui des données (VERSION, dans noyau/anciennes.js).
+   Un fichier de la version 1 est toujours accepté : on le convertit après l'avoir vérifié. */
 /* ---------- LES FORMES : chaque petite fonction rend la valeur, ou s'arrête si elle est mauvaise ---------- */
 const refuser = () => {
   throw new Error('forme inattendue');
@@ -50,11 +51,22 @@ const ficheDe = (obligatoires, facultatifs = {}) => (v) => {
 /* ---------- LES DONNÉES DE L'APPLICATION ----------
    Une ligne par tiroir de S. Un nouveau champ de S doit être ajouté ici :
    sinon, il manquerait dans la copie (un test le vérifie). */
+const TACHE = [
+  { id: unId, t: unTexte, e: evolution, min: unNombre, jour: ouVide(uneDate), statut: unParmi('afaire', 'faite', 'annulee'), reports: listeDe(uneDate) },
+  { note: unTexte, date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, ess: ouiNon, le: uneDate },
+];
+/* une tâche terminée ou annulée doit dire quel jour */
+const uneTache = (v) => {
+  const x = ficheDe(...TACHE)(v);
+  return x.statut === 'afaire' || x.le ? x : refuser();
+};
 const PRIORITE = [
   { id: unId, t: unTexte, e: evolution, min: unNombre },
   { date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, le: uneDate, note: unTexte },
 ];
 const TIROIRS = {
+  version: unParmi(VERSION),
+  taches: listeDe(uneTache),
   nom: unTexte,
   accueilli: ouiNon,
   vueJour: unParmi('ligne', 'liste'),
@@ -62,20 +74,14 @@ const TIROIRS = {
   coucher: uneHeure,
   heures: carnetDe(unId, ouVide(uneHeure)),
   decale: ouVide(ficheDe({ jour: uneDate, heures: carnetDe(unId, ouVide(uneHeure)) })),
-  essentiel: ouVide(ficheDe({ id: unId, raison: unTexte })),
   arrive: ouVide(ficheDe({ jour: uneDate, min: unNombre })),
-  planifies: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, jour: uneDate }, { ess: ouiNon, report: ouiNon, note: unTexte, but: ouVide(unId) })),
   chaines: listeDe(ficheDe({ t: unTexte, l: lienChaine }, { d: unTexte })),
-  datesPlusTard: carnetDe(unTexte, ouVide(uneDate)),
   mode: unParmi('normal', 'leger', 'recup', 'court'),
   modeJour: ouVide(uneDate),
   theme: unParmi('', 'light', 'dark'),
   fait: carnetDe(uneDate, carnetDe(unId, ouiNon)),
   essais: carnetDe(uneDate, listeDe(unId)),
-  plusTard: listeDe(unTexte),
   bilans: listeDe(ficheDe({ d: uneDate, t: unTexte })),
-  priorites: listeDe(ficheDe(...PRIORITE)),
-  terminees: listeDe(ficheDe(...PRIORITE)),
   habitudes: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, j: septJours }, { but: ouVide(unId), note: unTexte })),
   buts: listeDe(
     ficheDe(
@@ -104,15 +110,27 @@ const TIROIRS = {
   texte: unTexte,
   brouillon: ouVide(listeDe(ficheDe({ t: unTexte, k: unParmi('r', 'c', 'l'), e: evolution, j: septJours, act: unTexte }))),
 };
+/* Les tiroirs de la version 1, encore lus dans un ancien fichier. */
+const TIROIRS_V1 = {
+  ...TIROIRS,
+  version: () => 1,
+  taches: () => [],
+  essentiel: ouVide(ficheDe({ id: unId, raison: unTexte })),
+  planifies: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, jour: uneDate }, { ess: ouiNon, report: ouiNon, note: unTexte, but: ouVide(unId) })),
+  datesPlusTard: carnetDe(unTexte, ouVide(uneDate)),
+  plusTard: listeDe(unTexte),
+  priorites: listeDe(ficheDe(...PRIORITE)),
+  terminees: listeDe(ficheDe(...PRIORITE)),
+};
 /* Ce qui appartient à l'appareil et non à la personne : les réglages des notifications et la date de l'export. */
 const PROPRES_A_L_APPAREIL = ['rappels', 'ferme', 'avertis', 'exporteLe'];
 /* Sans ces tiroirs, ce n'est pas une vraie copie : l'application ne pourrait rien afficher. */
-const INDISPENSABLES = ['heures', 'fait', 'priorites', 'habitudes', 'buts', 'projets', 'plusTard', 'apprendre'];
+const INDISPENSABLES = ['heures', 'fait', 'habitudes', 'buts', 'projets', 'apprendre'];
 /* ---------- FABRIQUER ET RELIRE ---------- */
 export const fabriquerCopie = (donnees) => {
   const d = { ...donnees };
   for (const k of PROPRES_A_L_APPAREIL) delete d[k];
-  return JSON.stringify({ application: 'MY DIRECTION', format: FORMAT_COPIE, quand: new Date().toISOString(), donnees: d }, null, 1);
+  return JSON.stringify({ application: 'MY DIRECTION', format: donnees.version || 1, quand: new Date().toISOString(), donnees: d }, null, 1);
 };
 export const lireCopie = (texte) => {
   let c;
@@ -123,13 +141,14 @@ export const lireCopie = (texte) => {
   }
   if (c?.application !== 'MY DIRECTION' || !Number.isInteger(c.format) || !estObjet(c.donnees))
     return { erreur: 'Ce fichier n’est pas une copie de MY DIRECTION.' };
-  if (c.format > FORMAT_COPIE)
+  if (c.format > VERSION)
     return { erreur: 'Cette copie vient d’une version plus récente de l’application. Recharge la page, puis réessaie.' };
-  if (INDISPENSABLES.some((k) => c.donnees[k] === undefined)) return { erreur: 'Il manque des données dans cette copie.' };
+  const v1 = c.format < VERSION;
+  if ([...INDISPENSABLES, ...(v1 ? ['priorites', 'plusTard'] : ['version', 'taches'])].some((k) => c.donnees[k] === undefined)) return { erreur: 'Il manque des données dans cette copie.' };
   try {
     const quand = new Date(c.quand);
     if (isNaN(quand)) refuser();
-    return { donnees: ficheDe({}, TIROIRS)(c.donnees), quand };
+    return { donnees: moderniser(ficheDe({}, v1 ? TIROIRS_V1 : TIROIRS)(c.donnees)), quand };
   } catch {
     return { erreur: 'Une partie de cette copie est abîmée.' };
   }

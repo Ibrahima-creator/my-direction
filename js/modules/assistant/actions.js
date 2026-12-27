@@ -6,7 +6,7 @@ import { garder } from '../../noyau/donnees.js';
 import { ACTIONS, ENVOIS } from '../../noyau/registres.js';
 import { dessiner } from '../../noyau/affichage.js';
 import { dire } from '../../composants/fenetres.js';
-import { alleger } from '../taches/regles.js';
+import { alleger, choisirEssentiel } from '../taches/regles.js';
 import { ordonner, REPONSES } from './regles.js';
 
 /* Ajouter ta question et la réponse. On garde les 12 derniers messages. */
@@ -39,7 +39,8 @@ Object.assign(ACTIONS, {
     delete m.a;
     if (a === 'ordre') {
       const L = ordonner();
-      S.priorites = [...L, ...S.priorites.filter((p) => !L.includes(p))];
+      S.taches = [...L, ...S.taches.filter((x) => !L.includes(x))];
+      if (L[0]) choisirEssentiel(L[0]);
       dire('Ordre gardé dans ton accueil.');
     }
     if (a === 'leger') {

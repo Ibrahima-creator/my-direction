@@ -7,7 +7,7 @@ import { S, vue } from '../../noyau/etat.js';
 import { ACTIONS, ENVOIS } from '../../noyau/registres.js';
 import { BFERMER, champ, dire, fermer, formulaire, ouvrir } from '../../composants/fenetres.js';
 import { finJour, maintenant, placeLibre, placerTaches } from './horloge.js';
-import { alleger, deviner, estFait } from '../taches/regles.js';
+import { aFaireAujourdhui, ajouterTache, alleger, choisirEssentiel, estFait } from '../taches/regles.js';
 import { enRetard, heureDe, tachesDuJour, toutDuJour } from './regles.js';
 
 Object.assign(ACTIONS, {
@@ -29,7 +29,7 @@ Object.assign(ACTIONS, {
       net(x.t),
       /* on propose l'heure déjà choisie, sinon la prochaine place libre */
       champ('h', 'À quelle heure ?', heureDe(id) || (libre === null ? '' : enHeure(libre)), 'type="time" required') +
-        `<p class="p">Durée : ${heures(x.min)}.${x.prio || x.jour || x.id.startsWith('c-') ? '' : ' Cette habitude gardera la même heure les autres jours.'}</p>`,
+        `<p class="p">Durée : ${heures(x.min)}.${x.statut || x.id.startsWith('c-') ? '' : ' Cette habitude gardera la même heure les autres jours.'}</p>`,
       'Enregistrer',
     );
     return false;
@@ -75,9 +75,9 @@ Object.assign(ACTIONS, {
   },
   /* — « J'ai pris du retard » : on allège la journée, sans reproche. */
   retard() {
-    const L = S.priorites.filter((p) => !estFait(p.id));
+    const L = aFaireAujourdhui();
     ouvrir(
-      `<h2 style="font-size:24px">Pas grave. On réajuste.</h2><p>${L.length ? `Il te reste ${L.length} priorité${L.length > 1 ? 's' : ''}. Que veux-tu faire ?` : 'Tes priorités sont faites. Tu n’es pas en retard.'}</p>${enRetard().length ? '<button class="verre large" data-a="replacer">Replacer la suite de ma journée</button>' : ''}${L.length ? '<button class="verre large" data-a="retardMode" data-id="leger">Garder seulement l’essentiel</button><button class="verre large" data-a="retardMode" data-id="court">J’ai 30 minutes</button><button class="verre large" data-a="retardMode" data-id="recup">Je suis épuisé, je récupère</button>' : ''}${BFERMER}`,
+      `<h2 style="font-size:24px">Pas grave. On réajuste.</h2><p>${L.length ? `Il te reste ${L.length} tâche${L.length > 1 ? 's' : ''}. Que veux-tu faire ?` : 'Tes tâches du jour sont faites. Tu n’es pas en retard.'}</p>${enRetard().length ? '<button class="verre large" data-a="replacer">Replacer la suite de ma journée</button>' : ''}${L.length ? '<button class="verre large" data-a="retardMode" data-id="leger">Garder seulement l’essentiel</button><button class="verre large" data-a="retardMode" data-id="court">J’ai 30 minutes</button><button class="verre large" data-a="retardMode" data-id="recup">Je suis épuisé, je récupère</button>' : ''}${BFERMER}`,
     );
     return false;
   },
@@ -93,7 +93,7 @@ Object.assign(ACTIONS, {
     formulaire(
       'bilan',
       'Mon bilan du soir',
-      `<p>Prévu : ${T.length}. Réalisé : ${n}.</p>${T.length > n ? '<p class="p">Tes tâches non faites t’attendent demain. Pour les habitudes, rien à rattraper.</p>' : ''}` +
+      `<p>Prévu : ${T.length}. Réalisé : ${n}.</p>${T.length > n ? '<p class="p">Demain matin, tu choisiras quoi faire de tes tâches non faites. Pour les routines, rien à rattraper.</p>' : ''}` +
         champ('t', 'Qu’as-tu appris aujourd’hui ?', '', 'required maxlength="200"') +
         champ('d', 'L’essentiel de demain (facultatif)', '', 'maxlength="90"'),
       'Enregistrer',
@@ -122,17 +122,9 @@ Object.assign(ENVOIS, {
     S.bilans.push({ d: auj(), t: f.t });
     const t = f.d.trim();
     if (t) {
-      /* l'essentiel de demain est une tâche posée sur demain ; un seul à la fois */
-      S.planifies.forEach((x) => delete x.ess);
-      S.planifies.push({
-        id: 'j' + Date.now().toString(36),
-        t,
-        e: deviner(t).e,
-        min: 30,
-        ess: 1,
-        /* après minuit, si on se couche tard, « demain » est déjà la date d'aujourd'hui */
-        jour: maintenant() >= 1440 ? auj() : dans(1),
-      });
+      /* l'essentiel de demain est une tâche posée sur demain ; une seule par jour.
+         Après minuit, si on se couche tard, « demain » est déjà la date d'aujourd'hui. */
+      choisirEssentiel(ajouterTache({ t, jour: maintenant() >= 1440 ? auj() : dans(1) }));
     }
     dire(t ? 'Bilan enregistré. Ton essentiel est posé pour demain.' : 'Bilan enregistré. Bonne soirée.');
   },

@@ -16,7 +16,7 @@ const planifier = async (page, titre) => {
   await page.fill('#t', titre);
   await valider(page);
 };
-const titres = async (page) => (await donnees(page)).planifies.map((x) => x.t);
+const titres = async (page) => (await donnees(page)).taches.filter((x) => x.id[0] === 'j').map((x) => x.t);
 /* Changer les données rangées sans prévenir l'onglet, comme s'il dormait à ce moment-là. */
 const changerEnSilence = (page, changer) =>
   page.evaluate(([cle, code]) => {
@@ -37,7 +37,7 @@ test('ce que range un onglet apparaît dans l’autre, et rien n’est perdu', a
   expect(await titres(page)).toEqual(attendu);
   await autre.reload();
   expect(await titres(autre)).toEqual(attendu);
-  expect((await donnees(autre)).fait['2026-12-28'].p1).toBe(1);
+  expect((await donnees(autre)).taches.find((x) => x.id === 'p1')).toMatchObject({ statut: 'faite', le: '2026-12-28' });
   expect(autre.erreurs).toEqual([]);
 });
 
@@ -69,11 +69,11 @@ test('un onglet qui dormait ne touche pas la mauvaise ligne', async ({ page }) =
 test('changer une tâche supprimée ailleurs : l’application prévient au lieu de planter', async ({ page }) => {
   await passerAccueil(page);
   await planifier(page, 'Bientôt supprimée');
-  const [{ id }] = (await donnees(page)).planifies;
+  const { id } = (await donnees(page)).taches.at(-1);
   await aller(page, 'objectifs');
   await toucher(page, 'ouvrirTache', id);
   await toucher(page, 'modifierTache', id);
-  await changerEnSilence(page, 's.planifies = []');
+  await changerEnSilence(page, 's.taches = []');
   await valider(page);
   await expect(page.locator('#message')).toContainText('dans un autre onglet');
   expect(await titres(page)).toEqual([]);
@@ -96,6 +96,6 @@ test('le minuteur continue quand l’autre onglet change quelque chose', async (
   await planifier(autre, 'Pendant ce temps');
   await toucher(page, 'finir');
   const s = await donnees(page);
-  expect(s.fait['2026-12-28'].p1).toBe(1);
-  expect(s.planifies.map((x) => x.t)).toEqual(['Pendant ce temps']);
+  expect(s.taches.find((x) => x.id === 'p1').statut).toBe('faite');
+  expect(s.taches.at(-1).t).toBe('Pendant ce temps');
 });

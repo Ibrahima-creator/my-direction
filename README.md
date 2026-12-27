@@ -64,7 +64,7 @@ Chaque dossier de `js/modules/` contient jusqu'à trois sortes de fichiers : `re
 | --- | --- |
 | `bienvenue/` | L'accueil de départ, en cinq questions. |
 | `journee/` | L'Accueil, la ligne du temps, le minuteur, le bilan du soir. |
-| `taches/` | Les priorités, les tâches planifiées, et la fiche de chaque tâche (`fiche.js`). |
+| `taches/` | La liste unique des tâches : ajouter, reporter, annuler, et la fiche de chaque tâche (`fiche.js`). |
 | `ecrire/` | « Écrire mes tâches », en cinq étapes. |
 | `direction/` | Les objectifs, les projets, l'agenda. |
 | `habitudes/` | Les routines. |
@@ -81,7 +81,9 @@ Dans l'application : **Mon profil**, puis **Mes données**.
 
 - **Exporter une copie** crée un fichier avec tout ce que tu as écrit. Il est lisible par quiconque l'ouvre : garde-le dans un endroit sûr.
 - **Importer une copie** vérifie le fichier, montre ce qu'il contient, puis remplace les données de l'appareil.
-- **Revenir à la copie automatique** : l'application en garde une juste avant un import, un retour aux exemples ou un nouvel accueil de départ.
+- **Revenir à la copie automatique** : l'application en garde une juste avant un import, un retour aux exemples, un nouvel accueil de départ ou un changement de forme des données.
+
+Les données portent un numéro de version (`version`). Quand leur forme change, `js/noyau/anciennes.js` les convertit à l'ouverture, après une copie automatique, et compte les tâches avant et après. S'il en manque une, rien n'est remplacé. Un fichier exporté par une version plus ancienne reste importable.
 
 L'application peut être ouverte dans deux onglets : chacun reprend ce que l'autre vient de ranger.
 
@@ -128,6 +130,7 @@ npm test
 - [x] Une petite description pour chaque tâche
 - [x] Objectifs du jour à l'année, avec découpage automatique d'un grand nombre
 - [x] **Refonte visuelle Aurora Luxe** : nouvelle palette premium indigo-violet-cyan, verre Liquid Glass amélioré, design SaaS moderne
+- [x] Lot 3 : une seule sorte de tâche, « À reprendre », reporter et annuler sans rien perdre
 
 ### En cours
 
@@ -136,12 +139,13 @@ npm test
 
 ### Ensuite, un lot à la fois
 
-- [ ] Lot 3 : une seule sorte de tâche
-- [ ] Lot 4 : objectifs et domaines
-- [ ] Lot 5 : projets
-- [ ] Lot 6 : habitudes et journée
-- [ ] Lot 7 : apprendre
-- [ ] Lot 8 : rappels et hors ligne
+- [ ] Lot 4 : objectifs (valeur atteinte, pause, « Ajouter à ma journée »)
+- [ ] Lot 5 : projets (phases, étapes qui sont de vraies tâches), puis essai avec cinq personnes
+- [ ] Lot 6 : calendrier et quatre espaces
+- [ ] Lot 7 : routines
+- [ ] Lot 8 : bilans, progression et domaines
+- [ ] Lot 9 : apprendre
+- [ ] Lot 10 : rappels et hors ligne
 
 ### À décider plus tard
 

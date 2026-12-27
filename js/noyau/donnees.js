@@ -3,10 +3,14 @@
    C’est le seul fichier qui touche au tiroir principal.
    ===================================================================== */
 import { DEPART } from '../contenu/depart.js';
+import { estAncienne } from './anciennes.js';
 import { lireTexte, remplacerDonnees, S } from './etat.js';
+import { fabriquerCopie } from '../modules/mes-donnees/copie.js';
 
 /* Le nom du tiroir où le navigateur range tes données. Si tu le changes, l'appli repart de zéro. */
 export const CLE = 'my-direction-maquette';
+/* Le tiroir de la copie automatique, faite juste avant un grand changement. Une seule est gardée. */
+export const CLE_AUTO = CLE + '-copie';
 /* DEUX PANNES POSSIBLES
    abime : le texte rangé, quand on n'arrive plus à le lire. Tant qu'il est là, on n'écrit rien par-dessus.
    refus : vrai quand le navigateur refuse de ranger (mémoire pleine ou bloquée). On prévient en haut de l'écran. */
@@ -30,6 +34,15 @@ const lire = () => {
   dernier = tiroir(CLE);
   try {
     const lu = lireTexte(dernier);
+    /* des données d'une ancienne version : on les copie telles quelles, puis on range leur nouvelle forme.
+       Si l'un des deux échoue, rien n'est remplacé et l'écran « secours » s'affiche. */
+    const ancien = lu && JSON.parse(dernier);
+    if (ancien && estAncienne(ancien)) {
+      localStorage.setItem(CLE_AUTO, fabriquerCopie(ancien));
+      const texte = JSON.stringify(lu);
+      localStorage.setItem(CLE, texte);
+      dernier = texte;
+    }
     if (lu) remplacerDonnees(lu);
     abime = '';
   } catch {

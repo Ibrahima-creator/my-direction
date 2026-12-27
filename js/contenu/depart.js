@@ -48,31 +48,30 @@ export const DEPART = () => ({
     h2: '21:00',
   },
   decale: null,
-  /* essentiel : la tâche proposée et sa raison. arrive : le jour et l'heure de l'accueil de départ. */
-  essentiel: null,
+  /* arrive : le jour et l'heure de l'accueil de départ. */
   arrive: null,
-  /* planifies : les tâches posées sur un jour précis. chaines : trois chaînes YouTube qui inspirent. */
-  planifies: [],
   /* rappels : 1 si les notifications sont activées. avertis : les tâches qui ont déjà prévenu aujourd'hui. */
   rappels: 0,
   /* ferme : 1 si le serveur envoie les rappels quand l'application est fermée. */
   ferme: 0,
   avertis: null,
+  /* chaines : trois chaînes YouTube qui inspirent. */
   chaines: [],
-  datesPlusTard: {}, /* la date limite des idées en attente, retrouvée par leur titre */
   mode: 'normal',
   modeJour: '', /* le jour où la journée a été allégée : le lendemain, tout redevient normal */
   theme: '',
-  /* fait : tâches cochées, jour par jour. plusTard : idées en attente. bilans : tes bilans du soir. */
+  /* fait : routines cochées, jour par jour. bilans : tes bilans du soir. */
   fait: {},
-  plusTard: ['Apprendre la guitare'],
   bilans: [],
-  /* LES PRIORITÉS. i : importance, u : urgence, f : facilité, de 1 à 5. L'assistant s'en sert pour classer.
-     date : la date limite, facultative. dans(2) veut dire « dans deux jours ». */
-  priorites: [
-    { id: 'p1', t: 'Rédiger la partie 2 du mémoire', note: 'Écrire deux pages, sans relire. Les corrections viendront après.', date: dans(2), e: 'men', min: 60, but: 'g1', i: 5, u: 5, f: 3 },
-    { id: 'p2', t: 'Préparer mon exposé', date: dans(6), e: 'men', min: 45, but: 'g1', i: 4, u: 4, f: 3 },
-    { id: 'p3', t: 'Comparer trois voitures', e: 'emo', min: 15, but: 'g2', i: 2, u: 1, f: 5 },
+  /* LES TÂCHES, toutes dans la même liste. Leurs champs sont expliqués dans modules/taches/regles.js.
+     jour : le jour prévu, ou '' pour « Plus tard ». date : la date limite, facultative. dans(2) = dans deux jours.
+     i : importance, u : urgence, f : facilité, de 1 à 5. L'assistant s'en sert pour classer. */
+  version: 2, /* la forme de ces données : voir noyau/anciennes.js */
+  taches: [
+    { id: 'p1', t: 'Rédiger la partie 2 du mémoire', note: 'Écrire deux pages, sans relire. Les corrections viendront après.', jour: dans(0), date: dans(2), e: 'men', min: 60, but: 'g1', i: 5, u: 5, f: 3, statut: 'afaire', reports: [] },
+    { id: 'p2', t: 'Préparer mon exposé', note: '', jour: dans(0), date: dans(6), e: 'men', min: 45, but: 'g1', i: 4, u: 4, f: 3, statut: 'afaire', reports: [] },
+    { id: 'p3', t: 'Comparer trois voitures', note: '', jour: dans(0), date: '', e: 'emo', min: 15, but: 'g2', i: 2, u: 1, f: 5, statut: 'afaire', reports: [] },
+    { id: 'tard-1', t: 'Apprendre la guitare', note: '', jour: '', date: '', e: 'men', min: 20, but: '', i: 3, u: 3, f: 3, statut: 'afaire', reports: [] },
   ],
   /* LES HABITUDES. j : les sept jours, du lundi au dimanche. 1 = prévu, 0 = repos */
   habitudes: [
@@ -217,8 +216,6 @@ export const DEPART = () => ({
   },
   /* historique : pour chaque jour, [tâches faites, tâches prévues]. Il se remplit tout seul. */
   historique: {},
-  /* terminees : les priorités finies, avec le jour où elles l'ont été. */
-  terminees: [],
   /* Le premier message de l'assistant. */
   chat: [
     {

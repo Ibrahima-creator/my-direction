@@ -3,17 +3,17 @@
    ===================================================================== */
 import { EVOLUTIONS } from '../../contenu/depart.js';
 import { net, pct } from '../../noyau/outils.js';
-import { enHeure, enMin, heures } from '../../noyau/dates.js';
+import { dans, enHeure, enMin, heures, jolieDate } from '../../noyau/dates.js';
 import { S } from '../../noyau/etat.js';
 import { ECRANS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { goutte, ligneDouble } from '../../composants/boutons.js';
 import { anneau } from '../../composants/jauges.js';
 import { finJour, maintenant } from './horloge.js';
-import { essentielDuJour, estFait } from '../taches/regles.js';
+import { aReprendre, essentielDuJour, estFait } from '../taches/regles.js';
 import { conseilDuJour } from '../apprendre/regles.js';
 import { enRetard, tachesDuJour, toutDuJour } from './regles.js';
-import { ligneDate } from '../taches/ecran.js';
+import { ligneDate, ligneReport, listeCourte } from '../taches/ecran.js';
 import { PAYSAGE } from './paysage.js';
 
 /* Un petit mot sous la tâche la plus importante du jour, tant qu'elle n'est pas faite. */
@@ -55,7 +55,7 @@ export const ligneDuTemps = () => {
       passe = x.fin <= M && !ok;
     const li =
       vide(bout, x.debut) +
-      `<li class="${ok ? 'fait' : encours ? 'encours' : ''}" style="--c:var(--${x.e});--h:${Math.min(144, Math.max(46, Math.round(34 + x.min * 0.7)))}px"><time>${enHeure(x.debut)}</time><span class="pilule">${ic(EVOLUTIONS[x.e].icone)}</span><button data-a="ouvrirTache" data-id="${x.id}"><small>${heures(x.min)}, jusqu’à ${enHeure(x.fin)}</small><b>${net(x.t)}</b>${marque(x)}${x.report && !ok ? '<small>Reportée d’un autre jour</small>' : ''}${encours ? '<small class="date proche">En ce moment</small>' : passe ? '<small>Heure passée</small>' : ''}</button><button class="rond-ok" data-a="fait" data-id="${x.id}" aria-pressed="${ok}" aria-label="${net(x.t)}, ${ok ? 'fait' : 'à faire'}">${ic('ok')}</button></li>`;
+      `<li class="${ok ? 'fait' : encours ? 'encours' : ''}" style="--c:var(--${x.e});--h:${Math.min(144, Math.max(46, Math.round(34 + x.min * 0.7)))}px"><time>${enHeure(x.debut)}</time><span class="pilule">${ic(EVOLUTIONS[x.e].icone)}</span><button data-a="ouvrirTache" data-id="${x.id}"><small>${heures(x.min)}, jusqu’à ${enHeure(x.fin)}</small><b>${net(x.t)}</b>${marque(x)}${ok ? '' : ligneReport(x)}${encours ? '<small class="date proche">En ce moment</small>' : passe ? '<small>Heure passée</small>' : ''}</button><button class="rond-ok" data-a="fait" data-id="${x.id}" aria-pressed="${ok}" aria-label="${net(x.t)}, ${ok ? 'fait' : 'à faire'}">${ic('ok')}</button></li>`;
     /* « Maintenant » pendant une tâche déjà cochée : on le montre juste après */
     const apres = ok && M >= x.debut && M < x.fin && M >= bout ? ici : '';
     bout = Math.max(bout, x.fin);
@@ -79,10 +79,19 @@ const listeDuJour = () => {
         ok: estFait(x.id),
         avant: x.debut === null ? '' : enHeure(x.debut),
         sous: heures(x.min),
-        plus: marque(x) + ligneDate(x),
+        plus: marque(x) + (estFait(x.id) ? '' : ligneReport(x)) + ligneDate(x),
       }),
     )
     .join('')}</div>`;
+};
+
+/* À REPRENDRE : ce qui était prévu avant et n'a pas été fait. Rien ne bouge tant que la personne n'a pas choisi. */
+const reprise = () => {
+  const L = aReprendre();
+  if (!L.length) return '';
+  return `<section class="carte" id="reprendre"><h2>À reprendre</h2><p class="p">${L.length > 1 ? 'Ces tâches n’ont pas été faites. Touche une tâche pour choisir quoi en faire' : 'Cette tâche n’a pas été faite. Touche-la pour choisir quoi en faire'}, ou coche-la si elle est faite.</p>
+${listeCourte(L.map((x) => ligneDouble('reporter', 'fait', { ...x, ok: false, sous: `Prévue ${x.jour === dans(-1) ? 'hier' : 'le ' + jolieDate(x.jour)} · ${heures(x.min)}` })))}
+<button class="verre large" data-a="toutReprendre">${L.length > 1 ? 'Tout reprendre aujourd’hui' : 'La reprendre aujourd’hui'}</button></section>`;
 };
 
 Object.assign(ECRANS, {
@@ -98,7 +107,7 @@ Object.assign(ECRANS, {
       allegee = `<div class="lig"><p class="p" style="flex:1">Journée allégée : le reste attend.</p><button class="lien" data-a="toutRevoir">Tout revoir</button></div>`;
     return `<div class="ciel">${PAYSAGE()}<div><h1>Bonjour${S.nom ? ' ' + net(S.nom) : ''}</h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>
 <p class="barre pensee">J'avance chaque jour, à mon rythme.</p>
-<section class="carte demi" id="journee"><div class="lig"><h2>Ma journée</h2><button class="verre principal petit" data-a="planifier" data-id="auj" aria-label="Ajouter une tâche">${ic('plus')}Ajouter</button></div>
+${reprise()}<section class="carte demi" id="journee"><div class="lig"><h2>Ma journée</h2><button class="verre principal petit" data-a="planifier" data-id="auj" aria-label="Ajouter une tâche">${ic('plus')}Ajouter</button></div>
 ${S.mode === 'normal' ? '' : allegee}${T.length ? progres : vide}
 ${goutte('vueJour', [['ligne', 'Heure par heure'], ['liste', 'Liste']], S.vueJour, 'vueJour')}
 ${S.vueJour === 'ligne' ? ligneDuTemps() : listeDuJour()}

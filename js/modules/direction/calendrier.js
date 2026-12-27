@@ -7,8 +7,8 @@ import { auj, dateCourte, heures, jolieDate, plusJours } from '../../noyau/dates
 import { S, vue } from '../../noyau/etat.js';
 import { ic } from '../../composants/icones.js';
 import { goutte } from '../../composants/boutons.js';
-import { planifiesDu } from '../taches/regles.js';
-import { datees, sansDate } from './regles.js';
+import { plusTard, tachesDu } from '../taches/regles.js';
+import { datees } from './regles.js';
 
 /* Le mois affiché. vue.mois : 0 = ce mois-ci, 1 = le suivant, -1 = le précédent. */
 const calendrier = () => {
@@ -21,7 +21,7 @@ const calendrier = () => {
     const d = new Date(un.getFullYear(), un.getMonth(), i + 1).toLocaleDateString('sv'),
       n = D.filter((x) => x.date === d).length;
     /* la première case se place sous son jour : lundi = colonne 1 */
-    return `<button data-a="calJour" data-id="${d}" aria-pressed="${d === vue.jour}" class="${d === auj() ? 'auj' : ''}" ${i ? '' : `style="grid-column:${((un.getDay() + 6) % 7) + 1}"`} aria-label="${jolieDate(d)}${n ? `, ${n} date${n > 1 ? 's' : ''} limite${n > 1 ? 's' : ''}` : ''}">${i + 1}<span>${'<i></i>'.repeat(Math.min(3, n))}</span></button>`;
+    return `<button data-a="calJour" data-id="${d}" aria-pressed="${d === vue.jour}" class="${d === auj() ? 'auj' : ''}" ${i ? '' : `style="grid-column:${((un.getDay() + 6) % 7) + 1}"`} aria-label="${jolieDate(d)}${n ? `, ${n} tâche${n > 1 ? 's' : ''} ou date${n > 1 ? 's' : ''} limite${n > 1 ? 's' : ''}` : ''}">${i + 1}<span>${'<i></i>'.repeat(Math.min(3, n))}</span></button>`;
   }).join('');
   const titre = un.toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
   return `<div class="lig"><h2 class="mois">${titre}</h2><button class="verre rond petit" data-a="calMois" data-id="-1" aria-label="Mois précédent">${ic('gauche')}</button><button class="verre rond petit" data-a="calMois" data-id="1" aria-label="Mois suivant">${ic('droite')}</button></div>
@@ -56,14 +56,14 @@ const detailJour = () => {
     L = datees().filter((x) => x.date === d && !x.plan),
     numero = (new Date(d + 'T12:00').getDay() + 6) % 7,
     H = S.habitudes.filter((h) => h.j[numero] === '1'),
-    A = sansDate(),
+    A = plusTard(),
     futur = d >= auj();
-  /* une tâche planifiée : on la touche pour voir sa fiche, la déplacer ou la supprimer */
-  const plan = planifiesDu(d)
+  /* une tâche prévue ce jour-là : on la touche pour voir sa fiche, la déplacer ou la supprimer */
+  const plan = tachesDu(d)
     .sort((a, b) => (S.heures[a.id] || '99').localeCompare(S.heures[b.id] || '99'))
     .map(
       (x) =>
-        `<button class="coche" data-a="ouvrirTache" data-id="${x.id}"><span class="pic">${ic(S.fait[d]?.[x.id] ? 'ok' : EVOLUTIONS[x.e].icone)}</span><span><b>${net(x.t)}</b><small>${S.heures[x.id] ? S.heures[x.id] + ' · ' : ''}${heures(x.min)}${S.fait[d]?.[x.id] ? ' · fait' : ''}</small></span>${ic('droite')}</button>`,
+        `<button class="coche" data-a="ouvrirTache" data-id="${x.id}"><span class="pic">${ic(x.statut === 'faite' ? 'ok' : EVOLUTIONS[x.e].icone)}</span><span><b>${net(x.t)}</b><small>${S.heures[x.id] ? S.heures[x.id] + ' · ' : ''}${heures(x.min)}${x.statut === 'faite' ? ' · fait' : ''}</small></span>${ic('droite')}</button>`,
     )
     .join('');
   return `<div class="dujour" id="dujour"><h2>${d === auj() ? 'Aujourd’hui' : JOURS_LONGS[numero][0].toUpperCase() + JOURS_LONGS[numero].slice(1) + ' ' + jolieDate(d)}</h2>
@@ -71,5 +71,5 @@ ${plan ? `<div>${plan}</div>` : ''}${L.map((x) => `<div class="lig"><span style=
 ${plan || L.length ? '' : `<p class="p">${futur ? 'Aucune tâche posée sur ce jour en plus de tes routines.' : 'Rien n’était planifié.'}</p>`}
 ${H.length ? `<p class="p">Routines : ${H.map((h) => net(h.t)).join(', ')}.</p>` : ''}
 ${futur ? `<button class="verre" data-a="planifier">${ic('plus')}Ajouter une tâche</button>` : ''}
-${futur && A.length ? `<details><summary>${A.length} tâche${A.length > 1 ? 's' : ''} sans date</summary>${A.map((x) => `<div class="lig"><span style="flex:1">${net(x.t)}<br><small>${x.sous}</small></span><button class="verre petit" data-a="calPlacer" data-id="${x.id}" aria-label="Placer ${net(x.t)} ce jour-là">Placer ici</button></div>`).join('')}</details>` : ''}</div>`;
+${futur && A.length ? `<details><summary>${A.length} tâche${A.length > 1 ? 's' : ''} dans « Plus tard »</summary>${A.map((x) => `<div class="lig"><span style="flex:1">${net(x.t)}</span><button class="verre petit" data-a="calPlacer" data-id="${x.id}" aria-label="Placer ${net(x.t)} ce jour-là">Placer ici</button></div>`).join('')}</details>` : ''}</div>`;
 };

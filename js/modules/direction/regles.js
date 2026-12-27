@@ -4,7 +4,7 @@
    ===================================================================== */
 import { dans } from '../../noyau/dates.js';
 import { S } from '../../noyau/etat.js';
-import { estFait } from '../taches/regles.js';
+import { estAFaire } from '../taches/regles.js';
 
 /* Retrouver un objectif grâce à son id. */
 export const but = (id) => S.buts.find((g) => g.id === id);
@@ -48,28 +48,15 @@ export const lireQuantite = (texte) => {
     nb = m ? +m[1].replace(/\s/g, '') : 0;
   return nb > 0 ? { nb, u: (m[2] || 'fois').trim() } : null;
 };
-/* Tout ce qui a une date limite. id : p = priorité, t = idée de « Plus tard », rien = projet. */
+/* Tout ce qui a une date. plan : la tâche est prévue ce jour-là. Sinon c'est une date limite ;
+   avec un id, on peut l'enlever depuis le calendrier. */
 export const datees = () => [
-  ...S.planifies.map((x) => ({ t: x.t, date: x.jour, plan: 1 })),
-  ...S.priorites.filter((p) => p.date && !estFait(p.id)).map((p) => ({ t: p.t, date: p.date, id: 'p.' + p.id })),
-  ...S.plusTard
-    .map((t, i) => ({ t, date: S.datesPlusTard[t], id: 't.' + i, sous: 'Plus tard' }))
+  ...S.taches
+    .map((x) => ({ t: x.t, date: x.statut === 'faite' ? x.le : x.statut === 'afaire' ? x.jour : '', plan: 1 }))
     .filter((x) => x.date),
+  ...S.taches.filter((x) => estAFaire(x) && x.date && x.date !== x.jour).map((x) => ({ t: x.t, date: x.date, id: x.id })),
   ...S.projets
     .filter((p) => p.date && !p.jalons.every((j) => j[1]))
     .map((p) => ({ t: p.t, date: p.date, sous: 'Fin du projet' })),
   ...S.buts.filter((g) => g.date && !g.ok).map((g) => ({ t: g.t, date: g.date, sous: 'Objectif à atteindre' })),
 ];
-export const sansDate = () => [
-  ...S.priorites.filter((p) => !p.date && !estFait(p.id)).map((p) => ({ t: p.t, id: 'p.' + p.id, sous: 'Priorité' })),
-  ...S.plusTard
-    .map((t, i) => ({ t, id: 't.' + i, sous: 'Plus tard' }))
-    .filter((x) => !S.datesPlusTard[x.t]),
-];
-/* Donner ou enlever (date vide) la date d'une tâche du calendrier. */
-export const changerDate = (id, date) => {
-  const [genre, ref] = [id[0], id.slice(2)];
-  if (genre === 'p') S.priorites.find((p) => p.id === ref).date = date;
-  else if (date) S.datesPlusTard[S.plusTard[ref]] = date;
-  else delete S.datesPlusTard[S.plusTard[ref]];
-};
