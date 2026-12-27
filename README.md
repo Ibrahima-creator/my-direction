@@ -133,7 +133,7 @@ npm test
 - [x] Déplacer une tâche en la glissant, en liste simple ou par heure
 - [x] « Liste simple » (sans les heures) en premier, puis « Par heure »
 - [x] **Refonte visuelle Aurora Luxe** : nouvelle palette premium indigo-violet-cyan, verre Liquid Glass amélioré, design SaaS moderne
-- [x] Objectifs par durée : de l'année au jour, une seule liste à la fois, calendrier au-dessus du mois, sept jours dans la semaine
+- [x] Objectifs par durée : de l'année au jour, une seule liste à la fois, calendrier sous les objectifs du mois, sept jours dans la semaine
 - [x] « Combien de fois par semaine ? » : un objectif crée sa routine et se place dans les journées
 - [x] Lot 3 : une seule sorte de tâche, « À reprendre », reporter et annuler sans rien perdre
 - [x] Lot 4 : objectifs avec « où j'en suis », pause, « Ajouter à ma journée » et suppression sans restes

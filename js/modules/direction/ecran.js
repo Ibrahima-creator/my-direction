@@ -69,14 +69,15 @@ Object.assign(ECRANS, {
           .map((g) => ligneDouble('ouvrirBut', 'butFait', { ...g, sous: sousBut(g), plus: mesure(pourcent(g)) }))
           .join('');
       return (
-        (h === 'mois' ? `<section class="carte">${calendrier()}</section>` : '') +
         bloc(
           titre,
           lignes + (semaine ? lesRoutines() : ''),
           ajouter('nouveauBut', h, 'Ajouter un objectif') + (semaine ? `<button class="lien" data-a="aller" data-id="progression">Ma progression${ic('droite')}</button>` : ''),
           semaine ? datesSemaine() : '',
           semaine ? bandeSemaine() : '',
-        )
+        ) +
+        /* Mois : les objectifs d'abord, le calendrier en dessous */
+        (h === 'mois' ? `<section class="carte">${calendrier()}</section>` : '')
       );
     };
     /* En pause : une ligne par objectif mis de côté. Ses étapes attendent dans sa fiche. */
