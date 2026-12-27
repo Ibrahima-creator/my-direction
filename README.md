@@ -131,6 +131,7 @@ npm test
 - [x] Objectifs du jour à l'année, avec découpage automatique d'un grand nombre
 - [x] **Refonte visuelle Aurora Luxe** : nouvelle palette premium indigo-violet-cyan, verre Liquid Glass amélioré, design SaaS moderne
 - [x] Lot 3 : une seule sorte de tâche, « À reprendre », reporter et annuler sans rien perdre
+- [x] Lot 4 : objectifs avec « où j'en suis », pause, « Ajouter à ma journée » et suppression sans restes
 
 ### En cours
 
@@ -139,7 +140,6 @@ npm test
 
 ### Ensuite, un lot à la fois
 
-- [ ] Lot 4 : objectifs (valeur atteinte, pause, « Ajouter à ma journée »)
 - [ ] Lot 5 : projets (phases, étapes qui sont de vraies tâches), puis essai avec cinq personnes
 - [ ] Lot 6 : calendrier et quatre espaces
 - [ ] Lot 7 : routines

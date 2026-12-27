@@ -2,9 +2,9 @@
    REGLES.JS : les objectifs et ce qui a une date
    Il ne connaît ni l’écran ni la mémoire du navigateur : on peut l’essayer tout seul (tests/regles).
    ===================================================================== */
-import { dans } from '../../noyau/dates.js';
+import { auj, dans } from '../../noyau/dates.js';
 import { S } from '../../noyau/etat.js';
-import { estAFaire } from '../taches/regles.js';
+import { estAFaire, joursAvant } from '../taches/regles.js';
 
 /* Retrouver un objectif grâce à son id. */
 export const but = (id) => S.buts.find((g) => g.id === id);
@@ -22,6 +22,21 @@ export const dureeDe = (h) => DUREES.find((d) => d.h === h);
 export const dateDe = (h) => dans(h === 'long' ? 365 : dureeDe(h).jours);
 /* Les étapes d'un objectif : les objectifs plus proches qui y mènent. */
 export const etapesDe = (id) => S.buts.filter((g) => g.but === id);
+/* Tous ceux qui mènent à lui, étapes des étapes comprises. vus : ceux déjà rencontrés, pour ne jamais tourner en rond. */
+export const descendants = (id, vus = new Set([id])) =>
+  etapesDe(id).flatMap((g) => (vus.has(g.id) ? [] : (vus.add(g.id), [g, ...descendants(g.id, vus)])));
+/* Les objectifs au-dessus de lui, du plus proche au plus grand. */
+export const parents = (g) => {
+  const L = [];
+  for (let p = but(g.but); p && p !== g && !L.includes(p); p = but(p.but)) L.push(p);
+  return L;
+};
+/* EN PAUSE : lui, ou un objectif au-dessus de lui. Ses étapes attendent donc avec lui, sans qu'on les change. */
+export const enPause = (g) => !!g.pause || parents(g).some((p) => p.pause);
+/* Un objectif actif : ni atteint, ni en pause. */
+const actif = (g) => !g.ok && !enPause(g);
+/* Une étape encore en cours. Une étape faite, ou dont la date est passée, laisse la place à une nouvelle. */
+export const enCours = (g) => !g.ok && !(g.date && g.date < auj());
 /* DÉCOUPER UN GRAND NOMBRE. 1000 versets sur l'année : 500 en 6 mois, 250 en 3 mois, 84 par mois, 20 par semaine.
    On arrondit au-dessus, pour arriver à temps. Une part plus petite que 1 n'est pas proposée. */
 const partDe = (nb, h, jours) => (nb * jours) / dureeDe(h).jours;
@@ -32,19 +47,76 @@ export const decouper = (nb, h) =>
   }));
 /* « 20 versets », mais « 1 verset » : on enlève le s du premier mot. Fois, mois, cours le gardent. */
 export const accorder = (n, u) => `${n} ${n > 1 || /^(fois|mois|cours|pas)\b/.test(u) ? u : u.replace(/^(\S+)s(?=\s|$)/, '$1')}`;
-/* Le rythme en une phrase : par jour si c'est possible, sinon par semaine ou par mois. */
-export const rythme = ({ nb, u, h }) => {
-  if (!nb) return '';
-  const [n, mot] = [
-    [partDe(nb, h, 1), 'par jour'],
-    [partDe(nb, h, 7), 'par semaine'],
-    [partDe(nb, h, 30), 'par mois'],
-  ].find(([n]) => n >= 1) || [0];
-  return n ? `Environ ${accorder(Math.ceil(n), u)} ${mot}` : '';
+/* OÙ J'EN SUIS. nb : le nombre à atteindre, u : le mot (versets), fait : le nombre déjà atteint. */
+export const reste = (g) => Math.max(0, g.nb - (g.fait || 0));
+export const avancee = (g) => (g.nb ? `${g.fait || 0} sur ${accorder(g.nb, g.u)}` : '');
+/* Dans une liste, sous « 20 versets », « 12 sur 20 » suffit. */
+export const avanceeCourte = (g) => (g.nb && g.t === accorder(g.nb, g.u) ? `${g.fait || 0} sur ${g.nb}` : avancee(g));
+/* Les jours qui restent : jusqu'à sa date, sinon toute sa durée. */
+const joursRestants = (g) => (g.date ? joursAvant(g.date) : dureeDe(g.h).jours);
+/* Ce qu'il faut faire en « jours » jours pour finir à temps. 0 : moins d'une unité, donc pas de rythme à cette échelle.
+   0,95 et non 1 : une année a 365 jours, et 12 livres doivent bien donner 1 livre par mois. */
+const partRestante = (g, jours) => {
+  const n = (reste(g) * jours) / Math.max(1, joursRestants(g));
+  return n >= 0.95 ? Math.min(reste(g), Math.ceil(n)) : 0;
 };
+/* Le rythme en une phrase, calculé sur ce qui reste : par jour si c'est possible, sinon par semaine ou par mois. */
+export const rythme = (g) => {
+  if (!g.nb || !reste(g) || joursRestants(g) < 0) return '';
+  if (joursRestants(g) <= 1) return `Encore ${accorder(reste(g), g.u)}`;
+  const [jours, mot] =
+    [
+      [1, 'par jour'],
+      [7, 'par semaine'],
+      [30, 'par mois'],
+    ].find(([j]) => j <= joursRestants(g) && partRestante(g, j)) || [];
+  return jours ? `Environ ${accorder(partRestante(g, jours), g.u)} ${mot}` : '';
+};
+/* La part proposée pour une nouvelle étape : 1000 versets sur l'année donnent 20 versets pour la semaine. */
+export const partPour = (g, h) => (g?.nb ? Math.min(reste(g), Math.ceil(partDe(g.nb, g.h, dureeDe(h).jours))) : 0);
+/* NOTER UNE AVANCÉE. Trois versets appris comptent pour la semaine, le mois et l'année : on ne les note qu'une fois.
+   Avancent ensemble : lui, puis dans la même famille ceux qui comptent la même chose et sont encore en cours.
+   Un objectif est atteint quand son nombre est atteint. */
+export const avancer = (g, n) => {
+  const famille = [g, ...parents(g)].at(-1),
+    L = [famille, ...descendants(famille.id)].filter((x) => x === g || (x.nb && x.u === g.u && actif(x) && enCours(x)));
+  for (const x of L) noterFait(x, (x.fait || 0) + n);
+};
+/* Écrire le nombre atteint. Coché en arrivant au bout ; décoché si une correction fait repasser dessous. */
+export const noterFait = (x, fait) => {
+  const avant = x.fait || 0;
+  x.fait = Math.min(999999, Math.max(0, fait));
+  if (x.fait >= x.nb) x.ok = 1;
+  else if (x.fait < avant) x.ok = 0;
+};
+/* AJOUTER À MA JOURNÉE : ce qu'on peut y envoyer depuis un objectif.
+   Un nombre donne la part du jour. Sinon ses étapes, de la plus proche à la plus lointaine.
+   Un grand objectif sans nombre n'est proposé que s'il n'a pas encore d'étape. */
+export const aPlacer = (g) => {
+  const rang = (x) => DUREES.findIndex((d) => d.h === x.h),
+    E = descendants(g.id)
+      .filter((x) => actif(x) && !(x.nb && g.nb && x.u === g.u))
+      .sort((a, b) => rang(a) - rang(b));
+  return g.nb || !E.length ? [g, ...E] : E;
+};
+/* Le titre de la tâche : « 3 versets » pour un nombre, sinon le titre de l'étape. */
+export const enTache = (g) => {
+  const n = g.nb && joursRestants(g) >= 0 ? partRestante(g, 1) : 0;
+  return n ? accorder(n, g.u) : g.t;
+};
+/* SUPPRIMER sans laisser de restes : l'objectif part avec toutes ses étapes. Les tâches, routines et projets restent.
+   S'il menait à un objectif plus grand, ils se rattachent à celui-ci. */
+export const enleverBut = (id) => {
+  const partis = new Set([id, ...descendants(id).map((g) => g.id)]),
+    plusGrand = parents(but(id))[0]?.id || '';
+  S.buts = S.buts.filter((g) => !partis.has(g.id));
+  for (const x of [...S.taches, ...S.habitudes, ...S.projets]) if (partis.has(x.but)) x.but = plusGrand;
+};
+/* Un nombre de six chiffres au plus, puis un mot. Le formulaire vérifie la même chose avant d'enregistrer. */
+export const QUANTITE = '\\s*([1-9](?:\\s?\\d){0,5})\\s*([^\\d\\s].{0,40})?';
 /* « 1000 versets » devient le nombre 1000 et le mot « versets ». Sans nombre au début : rien. */
 export const lireQuantite = (texte) => {
-  const m = /^\s*(\d[\d\s]{0,7})\s*(\D.{0,40})?$/.exec(texte || ''),
+  const m = new RegExp(`^${QUANTITE}$`).exec(texte || ''),
     nb = m ? +m[1].replace(/\s/g, '') : 0;
   return nb > 0 ? { nb, u: (m[2] || 'fois').trim() } : null;
 };
@@ -58,5 +130,5 @@ export const datees = () => [
   ...S.projets
     .filter((p) => p.date && !p.jalons.every((j) => j[1]))
     .map((p) => ({ t: p.t, date: p.date, sous: 'Fin du projet' })),
-  ...S.buts.filter((g) => g.date && !g.ok).map((g) => ({ t: g.t, date: g.date, sous: 'Objectif à atteindre' })),
+  ...S.buts.filter((g) => g.date && actif(g)).map((g) => ({ t: g.t, date: g.date, sous: 'Objectif à atteindre' })),
 ];

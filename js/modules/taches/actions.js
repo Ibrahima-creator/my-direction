@@ -10,6 +10,14 @@ import { BFERMER, champ, dire, fermer, formulaire, ouvrir } from '../../composan
 import { ajouterTache, annuler, aReprendre, choisirEssentiel, cocher, deplacer, dureeCourte, reprendre, trouverTache } from './regles.js';
 import { champsTache, jourChoisi, ligneReport } from './ecran.js';
 
+/* Dire où la tâche vient d'être rangée. En journée allégée, une tâche longue reste cachée : on le dit. */
+export const direPlace = ({ jour, min }) => {
+  if (!jour) dire('Gardée dans « Plus tard », dans Ma progression.');
+  else if (jour !== auj()) dire('Prévue le ' + jolieDate(jour) + '.');
+  else if (S.mode !== 'normal' && min > dureeCourte()) dire('Gardée. Touche « Tout revoir » pour l’afficher.');
+  else dire('Ajoutée à ta journée.');
+};
+
 Object.assign(ACTIONS, {
   fait(id) {
     cocher(id);
@@ -93,11 +101,7 @@ Object.assign(ENVOIS, {
       x = ajouterTache({ t, note: f.note.trim(), min: +f.m, jour, ...(but ? { e: but.e, but: but.id } : {}) });
     if (f.h && jour) S.heures[x.id] = f.h;
     if (jour) vue.jour = jour;
-    /* en journée allégée, une tâche longue reste cachée : on le dit */
-    if (!jour) dire('Gardée dans « Plus tard », dans Ma progression.');
-    else if (jour !== auj()) dire('Prévue le ' + jolieDate(jour) + '.');
-    else if (S.mode !== 'normal' && x.min > dureeCourte()) dire('Gardée. Touche « Tout revoir » pour l’afficher.');
-    else dire('Ajoutée à ta journée.');
+    direPlace(x);
   },
   autreJour(f) {
     deplacer(trouverTache(vue.tache), f.jour);
