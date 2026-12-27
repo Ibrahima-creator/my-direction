@@ -1,0 +1,161 @@
+/* =====================================================================
+   COMPOSANTS.CSS : les boutons de verre et les barres de choix
+   ===================================================================== */
+
+/* LE VERRE LIQUIDE : presque aucune couleur, seulement la lumière sur les bords */
+/* Le style commun aux boutons (.verre), aux barres (.barre) et à la goutte (.goutte). */
+.verre,
+.barre,
+.goutte {
+  position: relative;
+  background: linear-gradient(
+    180deg,
+    light-dark(#ffffff40, #ffffff24),
+    light-dark(#ffffff00, #ffffff08) 45%,
+    light-dark(#ffffff24, #ffffff17)
+  );
+  /* Les reflets, ligne par ligne : bord fin, éclat en haut à gauche, éclat en bas à droite,
+     épaisseur du verre, contour, ombre dessous, lueur rose à l'intérieur (en mode clair). */
+  box-shadow:
+    inset 0 0 0 0.75px light-dark(#ffffffb3, #ffffff40),
+    inset 1.5px 2px 1.5px -1px light-dark(#fff, #ffffffcc),
+    inset -1.5px -2px 1.5px -1px light-dark(#ffffffe6, #ffffff80),
+    inset 0 -9px 14px -11px light-dark(#ffffffe6, #ffffff59),
+    0 0 0 0.75px light-dark(#77417e40, #0000),
+    0 7px 18px light-dark(#77417e2e, #1a051759),
+    inset 0 -1px 5px light-dark(#e9a1b94d, #0000);
+}
+/* Le bouton. backdrop-filter floute légèrement ce qui passe derrière : c'est l'effet verre.
+   Pour un verre plus trouble, monte blur(3px) à blur(8px). */
+.verre {
+  -webkit-backdrop-filter: blur(3px) saturate(115%);
+  backdrop-filter: blur(3px) saturate(115%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e8);
+  min-height: 50px;
+  padding: var(--e8) var(--e21);
+  border-radius: 26px;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  color: var(--texte);
+  overflow: hidden;
+  transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.45, 1);
+}
+/* Variantes : class="verre rond" (icône seule), "verre large" (toute la largeur), "verre petit". */
+.verre.rond {
+  width: 46px;
+  height: 46px;
+  min-height: 46px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+.verre.large {
+  width: 100%;
+}
+.verre.petit {
+  min-height: 44px;
+  padding: var(--e8) var(--e13);
+  font-size: 15px;
+}
+/* la lumière qui suit le doigt */
+/* ::after ajoute une couche au-dessus du bouton. --x et --y sont la position du doigt, donnée par le JavaScript. */
+.verre::after,
+[data-goutte] > button::after,
+#onglets a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.6s;
+  background: radial-gradient(
+    circle at var(--x, 50%) var(--y, 50%),
+    light-dark(#fff, #ffffff8c),
+    light-dark(#ffffff59, #ffffff1f) 34%,
+    transparent 70%
+  );
+}
+/* Pendant l'appui : la lumière s'allume et le bouton grossit un peu. */
+.appui::after {
+  opacity: 1 !important;
+  transition-duration: 0.08s !important;
+}
+.verre.appui {
+  transform: scale(1.07, 1.05);
+  transition-duration: 0.16s;
+}
+/* L'animation « gelée » : le bouton s'écrase puis s'étire, de moins en moins, comme un liquide. */
+@keyframes gelee {
+  0% {
+    transform: scale(1.07, 1.05);
+  }
+  28% {
+    transform: scale(0.955, 1.045);
+  }
+  52% {
+    transform: scale(1.03, 0.97);
+  }
+  76% {
+    transform: scale(0.99, 1.01);
+  }
+  100% {
+    transform: none;
+  }
+}
+.gelee {
+  animation: gelee 0.62s ease-out;
+}
+/* la goutte qui glisse d'un choix à l'autre */
+/* Le fond arrondi des barres de choix. */
+.barre {
+  border-radius: 26px;
+}
+/* La goutte claire posée sous le choix actif. */
+.goutte {
+  position: absolute;
+  display: block;
+  left: 0;
+  top: 0;
+  border-radius: 22px;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    light-dark(#ffffffb3, #ffffff38),
+    light-dark(#ffffff47, #ffffff14) 55%,
+    light-dark(#ffffff94, #ffffff2b)
+  );
+}
+/* Les barres de choix (Normal, Léger, Repos…). Si elles sont trop larges, elles défilent sur le côté. */
+[data-goutte] {
+  display: flex;
+  padding: var(--e5);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+[data-goutte]::-webkit-scrollbar {
+  display: none;
+}
+/* Un choix dans la barre. Le signe > veut dire « enfant direct ». */
+[data-goutte] > button {
+  position: relative;
+  flex: 1 0 auto;
+  min-height: 44px;
+  padding: var(--e5) var(--e13);
+  border-radius: 22px;
+  text-align: center;
+  font-weight: 650;
+  font-size: 15px;
+  color: var(--doux);
+  white-space: nowrap;
+  overflow: hidden;
+}
+/* Le choix sélectionné. */
+[data-goutte] > [aria-pressed='true'] {
+  color: var(--texte);
+  font-weight: 750;
+}

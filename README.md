@@ -27,9 +27,11 @@ Quand un changement arrive sur GitHub, l'application en ligne se met à jour en 
 Tout se passe dans **Source Control** (`Ctrl + Maj + G`).
 
 1. **Avant de commencer** : `…` puis **Pull**.
-2. **Pendant** : modifier, puis enregistrer avec `Ctrl + S`. Double-cliquer sur `index.html` pour voir le résultat sur son ordinateur.
+2. **Pendant** : modifier, puis enregistrer avec `Ctrl + S`. Cliquer sur **Go Live**, en bas à droite, pour voir le résultat sur son ordinateur.
 3. **Avant d'envoyer** : cliquer sur le fichier dans la liste. En rouge, ce qui part ; en vert, ce qui arrive.
 4. **Pour envoyer** : écrire une phrase, **Commit**, puis **Sync Changes**.
+
+**Une seule fois, pour avoir le bouton Go Live** : ouvrir **Extensions** (`Ctrl + Maj + X`), chercher `Live Server` (de Ritwick Dey, gratuite), puis **Install**. Un double-clic sur `index.html` ne suffit plus : le navigateur refuse alors de charger les fichiers du dossier `js`. L'adresse de Go Live garde ses propres données, séparées de celles de l'application en ligne.
 
 Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demande de l'aide.
 
@@ -37,18 +39,41 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 
 | Fichier | Rôle |
 | --- | --- |
-| `index.html` | Le squelette de la page. C'est le fichier à ouvrir. |
-| `style.css` | Les couleurs, les tailles, les espaces. |
-| `donnees.js` | Les exemples et les textes de départ. |
-| `articles.js` | Les 17 articles. |
-| `copie.js` | Fabrique et vérifie le fichier de sauvegarde (exporter, importer). |
-| `app.js` | Ce qui se passe quand on touche un bouton. |
+| `index.html` | Le squelette de la page. |
+| `css/base.css` | Les couleurs, les espaces et la police. À ouvrir en premier pour s'entraîner. |
+| `css/` (les autres) | Les boutons, les écrans, les fenêtres, puis les réglages pour tablette et ordinateur. |
+| `js/demarrage.js` | Le point de départ, avec un petit lexique. |
+| `js/contenu/depart.js` | Les exemples et les textes de départ. |
+| `js/contenu/articles.js` | Les 17 articles. |
+| `js/noyau/` | Les données, les dates et l'affichage. |
+| `js/composants/` | Les morceaux réutilisés : boutons, fenêtres, jauges, icônes. |
+| `js/modules/` | Une partie de l'application par dossier (voir plus bas). |
+| `police/` | La police Figtree et sa licence libre. |
 | `sw.js` | Affiche les rappels et ouvre l'application quand on les touche. |
 | `serveur/` | Le petit serveur qui enverra les rappels quand l'application est fermée. Il ne reçoit que des heures, jamais le nom des tâches. |
 | `icones/` | L'icône de l'onglet et de l'écran d'accueil. |
 | `manifest.webmanifest` | La fiche de l'application installée : son nom et ses icônes. |
 | `tests/` | Les essais automatiques. Le site n'en a pas besoin. |
 | `outils/` | Fabrique la version en un seul fichier et l'aperçu téléphone. Le site n'en a pas besoin. |
+
+### Les modules
+
+Chaque dossier de `js/modules/` contient jusqu'à trois sortes de fichiers : `regles.js` fait les calculs, `ecran.js` écrit ce qu'on voit, `actions.js` dit ce que font les boutons.
+
+| Dossier | Ce qu'on y trouve |
+| --- | --- |
+| `bienvenue/` | L'accueil de départ, en cinq questions. |
+| `journee/` | L'Accueil, la ligne du temps, le minuteur, le bilan du soir. |
+| `taches/` | Les priorités, les tâches planifiées, les dates limites. |
+| `ecrire/` | « Écrire mes tâches », en cinq étapes. |
+| `direction/` | Les objectifs, les projets, l'agenda. |
+| `habitudes/` | Les routines. |
+| `apprendre/` | Les étapes, les articles et livres, les vidéos. |
+| `progression/` | La progression de la semaine. |
+| `assistant/` | L'assistant simulé. |
+| `rappels/` | La cloche et les notifications. |
+| `mes-donnees/` | Le profil, exporter, importer. |
+| `recherche/` | La loupe. |
 
 ## Garder ses données en sécurité
 
@@ -57,6 +82,8 @@ Dans l'application : **Mon profil**, puis **Mes données**.
 - **Exporter une copie** crée un fichier avec tout ce que tu as écrit. Il est lisible par quiconque l'ouvre : garde-le dans un endroit sûr.
 - **Importer une copie** vérifie le fichier, montre ce qu'il contient, puis remplace les données de l'appareil.
 - **Revenir à la copie automatique** : l'application en garde une juste avant un import, un retour aux exemples ou un nouvel accueil de départ.
+
+L'application peut être ouverte dans deux onglets : chacun reprend ce que l'autre vient de ranger.
 
 ## Les essais automatiques
 
@@ -94,17 +121,17 @@ npm test
 - [x] Le graphique de la semaine ne montre que de vraies données
 - [x] L'essentiel choisi dans le bilan du soir arrive bien le lendemain
 - [x] Architecture et maquettes validées
+- [x] Lot 1 : exporter et importer ses données, essais automatiques
 - [x] Aller-retour réussi entre VS Code, GitHub et Claude
 
 ### En cours
 
-- [ ] Lot 1 : exporter et importer ses données, essais automatiques
+- [ ] Lot 2 : ranger le code en petits fichiers, deux onglets ouverts sans perte
 - [ ] Essayer les rappels sur un PC
 - [ ] Essayer l'application en ligne sur un vrai iPhone
 
 ### Ensuite, un lot à la fois
 
-- [ ] Lot 2 : ranger le code en petits fichiers
 - [ ] Lot 3 : une seule sorte de tâche
 - [ ] Lot 4 : objectifs et domaines
 - [ ] Lot 5 : projets

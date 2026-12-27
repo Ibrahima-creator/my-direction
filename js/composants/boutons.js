@@ -1,0 +1,34 @@
+/* =====================================================================
+   BOUTONS.JS : les petits morceaux d’écran réutilisés partout
+   ===================================================================== */
+import { EVOLUTIONS } from '../contenu/depart.js';
+import { net } from '../noyau/outils.js';
+import { S } from '../noyau/etat.js';
+import { ic } from './icones.js';
+
+/* petits morceaux d'écran réutilisés partout */
+/* Une ligne à cocher. a : l'action au clic, id : quelle tâche, ok : cochée ou non, avant : ce qu'on met devant, date : la date limite. */
+export const coche = (a, id, texte, sous, ok, avant = '', date = '') =>
+  `<button class="coche" data-a="${a}" data-id="${id}" aria-pressed="${!!ok}">${avant}<span>${net(texte)}${sous ? `<small>${net(sous)}</small>` : ''}${date}</span><span class="b">${ic('ok')}</span></button>`;
+/* Une barre de choix avec la goutte qui glisse (Normal, Léger, Repos…). */
+export const goutte = (nom, choix, actif, a) =>
+  `<div class="barre" data-goutte="${nom}" role="group"><i class="goutte" aria-hidden="true"></i>${choix.map(([k, t]) => `<button data-a="${a}" data-id="${k}" aria-pressed="${k === actif}">${t}</button>`).join('')}</div>`;
+/* Les quatre boutons des évolutions. valeur : ce qu'on écrit dessous, comme « 25 % ». */
+export const quatre = (a, actif, valeur) =>
+  `<div class="quatre" role="group" aria-label="Quatre évolutions">${(S.ordre || Object.keys(EVOLUTIONS))
+    .map((k) => [k, EVOLUTIONS[k]])
+    .map(
+      ([k, e]) =>
+        `<button class="verre" style="--c:var(--${k})" data-a="${a}" data-id="${k}" ${actif === null ? '' : `aria-pressed="${k === actif}"`}>${ic(e.icone)}<span>${e.nom}</span>${valeur ? `<b>${valeur(k)}</b>` : ''}</button>`,
+    )
+    .join('')}</div>`;
+/* Le bouton « Retour » des écrans secondaires. Glisser le doigt vers la droite fait la même chose. */
+export const bRetour = () => `<button class="lien retour" data-a="retour">${ic('gauche')}Retour</button>`;
+/* Le titre d'un écran, avec un bouton à droite si besoin. */
+export const tete = (t, bouton = '') => `<div class="tete"><h1>${t}</h1>${bouton}</div>`;
+/* Un grand bouton de réponse : icône, titre, petite explication. */
+export const choix = (a, id, icone, titre, aide, actif) =>
+  `<button class="verre choix" data-a="${a}" data-id="${id}" aria-pressed="${actif}"><span class="pic">${ic(icone)}</span><span>${titre}<small>${aide}</small></span></button>`;
+/* La même chose avec une case à cocher. rang : son numéro dans l'ordre choisi, 0 si elle n'est pas cochée. */
+export const choixCase = (a, id, icone, titre, aide, rang) =>
+  `<button class="verre choix" role="checkbox" data-a="${a}" data-id="${id}" aria-checked="${!!rang}"><span class="pic">${ic(icone)}</span><span>${titre}<small>${aide}</small></span><span class="case">${rang || ''}</span></button>`;

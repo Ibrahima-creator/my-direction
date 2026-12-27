@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <!-- ===================================================================
   INDEX.HTML : le squelette de MY DIRECTION
-  Le HTML dit ce qu'il y a sur la page. style.css l'habille. app.js le fait réagir.
+  Le HTML dit ce qu'il y a sur la page. Le dossier css l'habille. Le dossier js le fait réagir.
   Une balise s'ouvre et se ferme : <main> ... </main>
-  Ordre conseillé pour lire : index.html, donnees.js, style.css, puis app.js.
+  Ordre conseillé pour lire : index.html, js/contenu/depart.js, css/base.css, puis js/demarrage.js.
 ==================================================================== -->
 <html lang="fr">
 <!-- head : les réglages, invisibles sur la page -->
@@ -22,11 +22,14 @@
 <!-- le nom sous l'icône de l'iPhone, puis la fiche de l'application pour Android et les ordinateurs -->
 <meta name="apple-mobile-web-app-title" content="MY DIRECTION">
 <link rel="manifest" href="manifest.webmanifest">
-<!-- la police Figtree, gratuite, chez Google Fonts. Sans connexion, le téléphone prend la sienne. -->
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..800&display=swap">
-<!-- notre fichier de style -->
-<link rel="stylesheet" href="style.css">
+<!-- la police Figtree, rangée dans le site. preload : on la demande tout de suite, pour qu'elle soit prête plus tôt. -->
+<link rel="preload" href="police/figtree-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<!-- nos fichiers de style. L'ordre compte : formats.css passe en dernier. -->
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/composants.css">
+<link rel="stylesheet" href="css/ecrans.css">
+<link rel="stylesheet" href="css/fenetres.css">
+<link rel="stylesheet" href="css/formats.css">
 </head>
 <!-- body : tout ce qui se voit. class sert surtout au CSS, id est un nom unique, data-a est l'action du bouton. -->
 <body>
@@ -39,16 +42,16 @@
 <header>
   <!-- le logo (un dessin svg) et le nom ; un clic ramène à l'accueil -->
   <a class="marque" href="#accueil"><svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffb48f"/><stop offset=".5" stop-color="#ea6c70"/><stop offset="1" stop-color="#77417e"/></linearGradient></defs><rect width="48" height="48" rx="13" fill="url(#lg)"/><path d="M5 38 17 24l6 6 8-12 12 20z" fill="#fff" opacity=".92"/><path d="M31 19V9l9 3-9 3.5" fill="#fff" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg><b>MY DIRECTION</b></a>
-  <!-- trois boutons ronds. app.js y dessine les icônes. aria-label : le nom lu à voix haute. -->
+  <!-- trois boutons ronds. le JavaScript y dessine les icônes. aria-label : le nom lu à voix haute. -->
   <button class="verre rond" data-a="chercher" aria-label="Rechercher"></button>
   <button class="verre rond" data-a="rappels" aria-label="Rappels"></button>
   <button class="verre rond" data-a="profil" aria-label="Profil et réglages"></button>
 </header>
 
-<!-- main : vide ici. app.js y écrit l'écran choisi (accueil, objectifs, projets...). -->
+<!-- main : vide ici. le JavaScript y écrit l'écran choisi (accueil, objectifs, projets...). -->
 <main id="contenu" tabindex="-1"></main>
 
-<!-- nav : le menu, en bas sur téléphone, à gauche sur ordinateur. app.js y ajoute les cinq rubriques. -->
+<!-- nav : le menu, en bas sur téléphone, à gauche sur ordinateur. le JavaScript y ajoute les cinq rubriques. -->
 <nav id="onglets" class="barre" aria-label="Rubriques"><i class="goutte" aria-hidden="true"></i></nav>
 
 <!-- la fenêtre qui s'ouvre par-dessus (nouveau projet, profil...) -->
@@ -58,10 +61,13 @@
 <!-- le petit message qui passe, comme « Priorité ajoutée » -->
 <div id="message" role="status" aria-live="polite"></div>
 
-<!-- le JavaScript, dans cet ordre : app.js a besoin des trois premiers -->
-<script src="donnees.js"></script>
-<script src="articles.js"></script>
-<script src="copie.js"></script>
-<script src="app.js"></script>
+<!-- le JavaScript. demarrage.js va chercher tous les autres fichiers du dossier js. -->
+<script type="module" src="js/demarrage.js"></script>
+<!-- ouvert d'un double-clic, le navigateur refuse de charger les fichiers du dossier js : on l'explique -->
+<script>
+if (location.protocol === 'file:')
+  document.querySelector('#contenu').innerHTML =
+    '<section class="carte"><h1>Presque !</h1><p>Un double-clic ne suffit plus pour ouvrir l’application. Dans VS Code, clique sur « Go Live » en bas à droite (extension gratuite Live Server).</p></section>';
+</script>
 </body>
 </html>

@@ -1,0 +1,259 @@
+/* =====================================================================
+   BASE.CSS : les couleurs, la police et les bases de MY DIRECTION
+   L'apparence est rangée en cinq fichiers, chargés dans cet ordre par index.html :
+     base, composants (boutons), ecrans, fenetres, formats (tablette, ordinateur, confort)
+   L'ordre compte : à force égale, la dernière règle lue gagne.
+
+   Comment lire une règle :
+       .carte { padding: 21px; }
+       .carte   = qui ?   les éléments qui ont class="carte" dans le HTML
+       padding  = quoi ?  la marge à l'intérieur
+       21px     = combien ?
+   Les signes devant un nom :  .nom = une classe   #nom = un id   nom seul = une balise
+   var(--e21) reprend une valeur nommée tout en haut, dans :root.
+
+   Sans risque pour t'entraîner : les couleurs et les espacements du bloc :root.
+   ===================================================================== */
+
+/* LA POLICE Figtree, gratuite, rangée dans le dossier police : plus besoin d'internet pour l'afficher.
+   unicode-range : le navigateur ne charge le premier fichier que pour des lettres rares. */
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url(../police/figtree-latin-ext-wght-normal.woff2) format('woff2');
+  unicode-range: U+D, U+20, U+A0, U+100-113, U+116-127, U+12A-12B, U+12E-130, U+132-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-161, U+164-165, U+16A-17E, U+1CD-1CE, U+218-21B, U+237, U+2C7, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020, U+20B9;
+}
+@font-face {
+  font-family: Figtree;
+  font-style: normal;
+  font-weight: 300 900;
+  font-display: swap;
+  src: url(../police/figtree-latin-wght-normal.woff2) format('woff2');
+  unicode-range: U+D, U+20-7E, U+A0-AC, U+AE-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215;
+}
+
+/* LES COULEURS : tout le site utilise ces noms. Change ici, tout change. */
+:root {
+  color-scheme: light dark;
+  /* LES ESPACEMENTS : suite de Fibonacci (chaque nombre = somme des deux précédents). Rien d'autre n'est utilisé.
+     3 et 5 : détails   8 : entre deux boutons   13 : dans un bloc   21 : entre deux blocs   34 et plus : grandes marges */
+  --e3: 3px;
+  --e5: 5px;
+  --e8: 8px;
+  --e13: 13px;
+  --e21: 21px;
+  --e34: 34px;
+  --e55: 55px;
+  --e89: 89px;
+  /* Les cinq couleurs de base, venues de ton cahier des charges. Le code après # est la couleur. */
+  --corail: #f07872;
+  --peche: #ffc6a8;
+  --rose: #e9a1b9;
+  --violet: #77417e;
+  --prune: #35152f;
+  /* light-dark(A, B) : A sert en mode clair, B en mode sombre.
+     Deux chiffres de plus à la fin (#ffffff8c) = transparence : 00 invisible, ff opaque. */
+  --fond: light-dark(#fff8f5, #35152f);
+  /* texte principal */
+  --texte: light-dark(#321d32, #fff3ef);
+  /* petits textes, moins importants */
+  --doux: light-dark(#6a4a63, #e6c6d3);
+  --accent: light-dark(#a93540, #ffbda4); /* liens et icônes */
+  --plein: light-dark(#b8404a, #ffb196); /* cases cochées, jauges */
+  /* texte posé sur une case cochée */
+  --surplein: light-dark(#fff, #35152f);
+  /* fond des blocs */
+  --carte: light-dark(#ffffff8c, #ffffff12);
+  /* lignes fines de séparation */
+  --trait: light-dark(#77417e24, #ffffff24);
+  /* fond des fenêtres */
+  --feuille: light-dark(#fff4f0f2, #472040f2);
+  /* une couleur par évolution : physique, mentale, spirituelle, émotionnelle */
+  --phy: light-dark(#a93540, #ffb39f);
+  --men: light-dark(#7a3f84, #e2b4ec);
+  --spi: light-dark(#4c55a0, #bcc6ff);
+  --emo: light-dark(#96501a, #ffcf94);
+}
+/* Le thème choisi dans « Mon profil ». le JavaScript écrit data-theme sur la page, le CSS suit. */
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  color-scheme: dark;
+}
+/* Taille et place des lueurs du fond en mode sombre (utilisées seulement sur grand écran). */
+:root[data-theme='dark'] {
+  --f1: 90vmax 60vmax at 110% 8%;
+  --f2: 80vmax 60vmax at 105% 95%;
+  --f3: 70vmax 50vmax at -5% 108%;
+}
+/* Même chose quand c'est le téléphone ou le PC qui est réglé en sombre. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --f1: 90vmax 60vmax at 110% 8%;
+    --f2: 80vmax 60vmax at 105% 95%;
+    --f3: 70vmax 50vmax at -5% 108%;
+  }
+}
+
+/* LES BASES */
+/* * veut dire « tous les éléments ». border-box : la marge intérieure est comprise dans la largeur. */
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+/* Un élément marqué hidden dans le HTML ne s'affiche pas. */
+[hidden] {
+  display: none !important;
+}
+/* Quand on saute à un endroit de la page, on laisse la place de l'en-tête. */
+html {
+  scroll-padding-top: var(--e89);
+}
+/* Toute la page : couleur du fond, du texte, et police Figtree en 16 px. */
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font:
+    16px/1.45 Figtree,
+    system-ui,
+    sans-serif;
+  overflow-x: clip;
+}
+/* Le décor de couleur derrière tout. Quatre halos (radial-gradient), un par coin. fixed : il ne défile pas. */
+#fond {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(90vmax 60vmax at 110% 8%, light-dark(#ffcdb4, #7a3350), transparent 68%),
+    radial-gradient(80vmax 60vmax at -20% 45%, light-dark(#ffd9d2, #55265f), transparent 70%),
+    radial-gradient(80vmax 60vmax at 105% 95%, light-dark(#eebfd3, #8a3f55), transparent 68%),
+    radial-gradient(70vmax 50vmax at -5% 108%, light-dark(#dcc3e6, #43245f), transparent 70%);
+}
+/* Le navigateur ajoute des marges tout seul : on les enlève pour garder nos propres espacements. */
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+  padding: 0;
+}
+/* Pas de points devant les listes. */
+ul,
+ol {
+  list-style: none;
+}
+/* Le grand titre de chaque écran. */
+h1 {
+  font-size: 33px;
+  line-height: 1.08;
+  font-weight: 800;
+  text-wrap: balance;
+}
+/* Les titres des blocs. */
+h2 {
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 750;
+}
+/* Les petits textes. Le point devant « p » veut dire : tout élément qui a class="p". */
+small,
+.p {
+  font-size: 14px;
+  color: var(--doux);
+}
+/* On efface le style gris des boutons du navigateur. Le verre sera ajouté plus bas. */
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+/* Les liens. */
+a {
+  color: var(--accent);
+}
+/* Les champs à remplir. 16 px au moins : sinon l'iPhone zoome quand on écrit. */
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  width: 100%;
+  min-height: 48px;
+  padding: var(--e13) var(--e13);
+  border-radius: 16px;
+  border: 1px solid light-dark(#8b6884, #b58ba9);
+  background: light-dark(#ffffff99, #ffffff14);
+}
+/* Sur iPhone, un champ de date dépasse parfois : on lui donne la même forme que les autres. */
+input[type='date'],
+input[type='time'] {
+  -webkit-appearance: none;
+  appearance: none;
+}
+::-webkit-date-and-time-value {
+  text-align: start;
+}
+/* Le grand champ de texte sur plusieurs lignes. */
+textarea {
+  min-height: 210px;
+  line-height: 1.7;
+  resize: vertical;
+}
+/* Le texte d'exemple affiché dans un champ vide. */
+::placeholder {
+  color: var(--doux);
+  opacity: 1;
+}
+/* Les choix d'une liste déroulante. */
+option {
+  background: light-dark(#fff, #472040);
+  color: var(--texte);
+}
+/* Le nom d'un champ, placé au-dessus de lui. */
+label {
+  display: grid;
+  gap: var(--e5);
+  font-weight: 650;
+}
+/* Le contour qui montre où l'on est quand on utilise le clavier. À garder : il aide beaucoup de gens. */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* Les icônes : dessinées au trait, elles prennent la couleur du texte (currentColor). */
+.ic {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+/* Le lien « Aller au contenu » : caché, il apparaît avec la touche Tab. */
+.saut {
+  position: fixed;
+  top: -90px;
+  left: 12px;
+  z-index: 50;
+  background: var(--fond);
+  padding: var(--e13) var(--e13);
+  border-radius: 14px;
+}
+.saut:focus {
+  top: 12px;
+}

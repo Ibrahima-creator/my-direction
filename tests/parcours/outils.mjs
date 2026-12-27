@@ -22,8 +22,23 @@ export { expect };
 export const toucher = (page, action, id) =>
   page.locator(`[data-a="${action}"]${id === undefined ? '' : `[data-id="${id}"]`}:visible`).first().click();
 export const valider = (page) => page.locator('#feuille form button:not([type=button])').click();
+/* Lancer f dans la page, avec les outils de l'application (S, garder, ACTIONS…) à portée de main.
+   Ils sont rangés dans des fichiers séparés : on les emprunte à l'application ouverte, sans en faire une copie. */
+const FICHIERS = [
+  'contenu/depart', 'contenu/articles', 'noyau/etat', 'noyau/dates', 'noyau/donnees', 'noyau/registres', 'noyau/affichage',
+  'modules/taches/regles', 'modules/apprendre/regles', 'modules/assistant/actions', 'modules/rappels/regles',
+];
+export const interroger = async (page, f, valeur) => {
+  await page.evaluate(async (fichiers) => {
+    for (const nom of fichiers) {
+      const outils = await import(`/js/${nom}.js`);
+      for (const k of Object.keys(outils)) Object.defineProperty(window, k, { get: () => outils[k], configurable: true });
+    }
+  }, FICHIERS);
+  return page.evaluate(f, valeur);
+};
 /* Les données de l'application, telles qu'elles sont en ce moment. */
-export const donnees = (page) => page.evaluate(() => structuredClone(S));
+export const donnees = (page) => interroger(page, () => structuredClone(S));
 export const passerAccueil = (page) => toucher(page, 'arrPasser');
 export const aller = async (page, ecran) => {
   await page.evaluate((h) => (location.hash = h), ecran);

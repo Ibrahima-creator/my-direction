@@ -1,0 +1,138 @@
+/* =====================================================================
+   FORMATS.CSS : tablette, ordinateur et réglages de confort. Toujours chargé en dernier.
+   ===================================================================== */
+
+/* TABLETTE ET ORDINATEUR */
+/* @media applique ces règles seulement si l'écran fait 900 px de large ou plus. */
+@media (min-width: 900px) {
+  body {
+    padding-left: calc(84px + 2 * var(--e13));
+  }
+  /* Le menu passe à gauche, à la verticale. */
+  #onglets {
+    right: auto;
+    top: 50%;
+    bottom: auto;
+    left: var(--e13);
+    width: 84px;
+    transform: translateY(-50%);
+    grid-template-columns: none;
+    grid-auto-rows: 72px;
+  }
+  #onglets a {
+    height: 72px;
+  }
+  /* Deux colonnes. Les blocs class="demi" en prennent une seule, les autres gardent toute la largeur. */
+  main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-inline: var(--e34);
+    padding-bottom: var(--e55);
+  }
+  main > .demi {
+    grid-column: auto;
+  }
+  /* Le paysage devient un cadre arrondi. */
+  /* pas de menu à gauche pendant l'accueil de départ */
+  .arrivee body {
+    padding-left: 0;
+  }
+  .ciel {
+    margin: 0;
+    height: 330px;
+    border-radius: 36px;
+    -webkit-mask: none;
+    mask: none;
+  }
+  .ciel div {
+    left: var(--e34);
+    top: var(--e34);
+  }
+  .pensee {
+    margin: 0 0 var(--e34) var(--e34);
+  }
+  header {
+    padding-inline: var(--e34);
+    max-width: 1080px;
+    margin: auto;
+  }
+  .pensee {
+    justify-self: start;
+  }
+  /* Les fenêtres s'ouvrent au centre. */
+  dialog {
+    margin: auto;
+  }
+  #message {
+    bottom: 32px;
+  }
+  .quatre {
+    gap: var(--e13);
+  }
+  .un .verre {
+    flex: none;
+    padding-inline: var(--e21);
+  }
+}
+/* Sur grand écran, le mode clair est plus lumineux : fond presque blanc, couleur seulement dans les coins.
+   Dans light-dark(clair,sombre), la 2e valeur est celle du mode sombre, inchangée. */
+@media (min-width: 900px) {
+  :root {
+    --fond: light-dark(#fffdfc, #35152f);
+    --carte: light-dark(#ffffffe0, #ffffff12);
+    --doux: light-dark(#5f4059, #e6c6d3);
+  }
+  #fond {
+    background:
+      radial-gradient(var(--f1, 52vmax 38vmax at 108% -4%), light-dark(#ffe6d8, #7a3350), transparent 68%),
+      radial-gradient(80vmax 60vmax at -20% 45%, light-dark(#fff6f3, #55265f), transparent 70%),
+      radial-gradient(var(--f2, 50vmax 36vmax at 106% 106%), light-dark(#fbe6ee, #8a3f55), transparent 68%),
+      radial-gradient(var(--f3, 46vmax 34vmax at -4% 108%), light-dark(#f3e9f8, #43245f), transparent 70%);
+  }
+  .m0 {
+    stop-color: light-dark(#fff1e4, #4a2150);
+  }
+  .m1 {
+    stop-color: light-dark(#ffdccd, #9c4a62);
+  }
+  .m2 {
+    stop-color: light-dark(#fbc9cd, #e58a74);
+  }
+  .c1 {
+    fill: light-dark(#f8ccd0, #8e4a72);
+  }
+  .c2 {
+    fill: light-dark(#e6a6bb, #70386a);
+  }
+  .un {
+    background: linear-gradient(150deg, light-dark(#fff0e8, #a5485a80), light-dark(#fdebf1, #77417e80));
+  }
+  #onglets {
+    background-color: light-dark(#ffffffd9, #4a214ab3);
+  }
+}
+/* CONFORT : moins de mouvement ou moins de transparence si le téléphone le demande */
+@media (max-width: 420px) {
+  [data-goutte] > button {
+    padding-inline: var(--e8);
+    font-size: 14.5px;
+  }
+}
+/* La personne a demandé moins d'animations dans ses réglages : on les coupe toutes. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+/* Elle a demandé moins de transparence : le verre devient plein. */
+@media (prefers-reduced-transparency: reduce) {
+  .verre,
+  .barre,
+  dialog {
+    background-color: light-dark(#fff4f0, #54294e) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+}

@@ -1,0 +1,193 @@
+/* =====================================================================
+   FENETRES.CSS : les fenêtres, le minuteur, le clavier du téléphone et le menu
+   ===================================================================== */
+
+/* fenêtres */
+/* dialog est la vraie balise HTML des fenêtres. Elle s'ouvre en bas sur téléphone. */
+dialog {
+  border: 0;
+  color: inherit;
+  background: var(--feuille);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+  border-radius: 32px;
+  padding: var(--e21);
+  width: min(520px, calc(100vw - 2 * var(--e13)));
+  max-height: 82dvh;
+  overflow: auto;
+  margin: auto auto var(--e13);
+  box-shadow:
+    inset 0 0 0 1px light-dark(#fff, #ffffff33),
+    0 24px 70px #2a0d2666;
+}
+/* Elle monte en douceur quand elle s'ouvre. */
+dialog[open] {
+  animation: monte 0.42s cubic-bezier(0.25, 1.25, 0.4, 1);
+}
+/* Le voile sombre derrière la fenêtre. */
+dialog::backdrop {
+  background: #35152f59;
+}
+dialog > div {
+  display: grid;
+  gap: var(--e13);
+}
+@keyframes monte {
+  from {
+    transform: translateY(60px) scale(0.97);
+    opacity: 0;
+  }
+}
+/* « Mes données » : dans le profil, et l'écran de secours. */
+.donnees {
+  display: grid;
+  gap: var(--e13);
+}
+.donnees .lien {
+  justify-self: start;
+}
+/* Le profil reçoit le curseur sans être un bouton : pas de contour autour de la fenêtre. */
+#feuille:focus-visible {
+  outline: 0;
+}
+/* Le petit message qui apparaît quelques secondes (« Priorité ajoutée »). */
+#message {
+  position: fixed;
+  left: 50%;
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 40;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  pointer-events: none;
+}
+#message:not(:empty) {
+  padding: var(--e13) var(--e21);
+  border-radius: 22px;
+  background: #35152ff2;
+  color: #fff;
+  font-weight: 600;
+  box-shadow:
+    inset 0 0 0 1px #ffffff40,
+    0 10px 30px #0005;
+}
+/* Le minuteur : il couvre tout l'écran pour ne garder qu'une seule tâche. */
+#minuteur {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  display: grid;
+  align-content: space-between;
+  justify-items: center;
+  text-align: center;
+  gap: var(--e21);
+  padding: max(var(--e34), env(safe-area-inset-top, 0px)) var(--e21)
+    max(var(--e34), env(safe-area-inset-bottom, 0px));
+  color: #fff;
+  background:
+    radial-gradient(70vmax 40vmax at 50% 122%, #f0906f, transparent 72%),
+    radial-gradient(90vmax 60vmax at 80% 92%, #a63d5e, transparent 72%), linear-gradient(#35152f, #6b3170);
+}
+#minuteur time {
+  font-size: 92px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+#minuteur .verre {
+  color: #fff;
+  background: linear-gradient(180deg, #ffffff33, #ffffff08 50%, #ffffff1f);
+}
+#minuteur form {
+  width: min(440px, 100%);
+}
+#minuteur input {
+  background: #35152f99;
+  border-color: #ffffffa6;
+  border-radius: 25px;
+}
+#minuteur ::placeholder {
+  color: #fff;
+}
+/* CLAVIER : une fenêtre où l'on écrit s'ouvre en haut ; le JavaScript calcule --dispo (place libre au-dessus du clavier) */
+/* Sur téléphone seulement : la fenêtre se place en haut. */
+@media (max-width: 899px) {
+  dialog.saisie {
+    margin-top: calc(var(--decale, 0px) + max(var(--e13), env(safe-area-inset-top, 0px)));
+    margin-bottom: auto;
+  }
+  dialog.saisie[open] {
+    animation-name: descend;
+  }
+}
+@keyframes descend {
+  from {
+    transform: translateY(-40px) scale(0.97);
+    opacity: 0;
+  }
+}
+/* le JavaScript ajoute la classe « clavier » à la page quand on écrit, et l'enlève après. */
+.clavier dialog.saisie {
+  margin-top: calc(var(--decale, 0px) + max(var(--e13), env(safe-area-inset-top, 0px)));
+  margin-bottom: auto;
+  max-height: calc(var(--dispo) - max(var(--e13), env(safe-area-inset-top, 0px)) - 8px);
+}
+/* Pendant qu'on écrit : le menu se cache, et la page peut monter plus haut. */
+.clavier #onglets {
+  visibility: hidden;
+}
+.clavier main {
+  padding-bottom: 60vh;
+}
+.clavier #minuteur {
+  align-content: start;
+  gap: var(--e13);
+  padding-top: calc(var(--decale, 0px) + max(var(--e13), env(safe-area-inset-top, 0px)));
+}
+.clavier #minuteur time {
+  font-size: 56px;
+}
+.clavier #minuteur h1 {
+  font-size: 22px;
+}
+/* barre des rubriques */
+/* Le menu des cinq rubriques, fixé en bas de l'écran. */
+#onglets {
+  position: fixed;
+  z-index: 12;
+  left: var(--e13);
+  right: var(--e13);
+  bottom: calc(var(--e13) + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding: var(--e5);
+  border-radius: 36px;
+  -webkit-backdrop-filter: blur(9px) saturate(125%);
+  backdrop-filter: blur(9px) saturate(125%);
+  background-color: light-dark(#fff3eea6, #4a214ab3);
+}
+#onglets .goutte {
+  border-radius: 31px;
+}
+/* Une rubrique : l'icône au-dessus, le nom en dessous. */
+#onglets a {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: var(--e3);
+  height: 60px;
+  border-radius: 31px;
+  color: var(--texte);
+  text-decoration: none;
+  font-size: 12.5px;
+  font-weight: 600;
+  overflow: hidden;
+}
+/* La rubrique ouverte. */
+#onglets a[aria-current='page'] {
+  font-weight: 800;
+}
+#onglets a[aria-current='page'] .ic {
+  color: var(--accent);
+}

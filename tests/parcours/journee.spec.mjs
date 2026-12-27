@@ -1,5 +1,5 @@
 /* Ce que fait déjà l'application, écrit avant de ranger le code : ces parcours doivent toujours marcher. */
-import { test, expect, toucher, valider, donnees, passerAccueil, aller, rouvrir, LUNDI } from './outils.mjs';
+import { test, expect, toucher, valider, donnees, interroger, passerAccueil, aller, rouvrir, LUNDI } from './outils.mjs';
 
 test('première visite : cinq questions, puis la journée est prête', async ({ page }) => {
   await page.fill('#arr', 'Test');
@@ -30,7 +30,7 @@ test('tous les écrans s’ouvrent, sans déborder en largeur', async ({ page })
 test('une priorité cochée ne revient pas le lendemain et ne sonne plus', async ({ page }) => {
   await passerAccueil(page);
   await toucher(page, 'fait', 'p1');
-  expect(await page.evaluate(() => agendaRappels().some((x) => x.id === 'p1'))).toBe(false);
+  expect(await interroger(page, () => agendaRappels().some((x) => x.id === 'p1'))).toBe(false);
   await rouvrir(page, '2026-12-29T09:00:00');
   const s = await donnees(page);
   expect(s.priorites.some((x) => x.id === 'p1')).toBe(false);
@@ -60,7 +60,7 @@ test('le bilan du soir pose l’essentiel de demain', async ({ page }) => {
   await toucher(page, 'lancer');
   await expect(page.locator('#minuteur')).toContainText('Appeler Paul');
   await toucher(page, 'finir');
-  expect(await page.evaluate(() => estFait(S.planifies[0].id))).toBe(true);
+  expect(await interroger(page, () => estFait(S.planifies[0].id))).toBe(true);
 });
 
 test('créer un projet, avancer d’une étape, puis le supprimer', async ({ page }) => {
@@ -109,7 +109,7 @@ test('la recherche retrouve une tâche sans les accents', async ({ page }) => {
 });
 
 test('les données d’une ancienne version sont encore lues', async ({ page }) => {
-  await page.evaluate(() => {
+  await interroger(page, () => {
     const s = DEPART();
     for (const k of ['historique', 'terminees', 'planifies', 'chaines']) delete s[k];
     localStorage.setItem('my-direction-maquette', JSON.stringify({ ...s, accueilli: 1, nom: 'Ancien', fait: { '2026-12-27': { p2: 1 } } }));
@@ -118,4 +118,40 @@ test('les données d’une ancienne version sont encore lues', async ({ page }) 
   const s = await donnees(page);
   expect(s.nom).toBe('Ancien');
   expect(s.priorites.some((x) => x.id === 'p2')).toBe(false);
+});
+
+test('glisser vers la droite recule d’une étape, puis quitte l’écran', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'téléphone seulement');
+  const glisser = () =>
+    page.evaluate(() => {
+      const cible = document.querySelector('#contenu h1');
+      const doigt = (type, x) => {
+        const t = new Touch({ identifier: 1, target: cible, clientX: x, clientY: 200 });
+        cible.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t] }));
+      };
+      doigt('touchstart', 40);
+      doigt('touchmove', 200);
+      doigt('touchend', 200);
+    });
+  /* l'accueil de départ : de la question 2 à la question 1, et pas plus loin */
+  await toucher(page, 'arrPlus');
+  await expect(page.locator('#arr')).toHaveCount(0);
+  await glisser();
+  await expect(page.locator('#arr')).toBeVisible();
+  await glisser();
+  await expect(page.locator('#arr')).toBeVisible();
+  await passerAccueil(page);
+  /* « Écrire mes tâches » : de l'étape 2 à l'étape 1, puis l'écran d'avant */
+  await aller(page, 'ecrire');
+  await page.fill('#tx', 'Lire chaque jour');
+  await toucher(page, 'pasPlus');
+  await expect(page.locator('#tx')).toHaveCount(0);
+  await glisser();
+  await expect(page.locator('#tx')).toBeVisible();
+  await glisser();
+  await expect(page.locator('.essentiel')).toBeVisible();
+  /* une fenêtre ouverte se ferme d'abord */
+  await toucher(page, 'profil');
+  await glisser();
+  await expect(page.locator('#feuille')).toBeHidden();
 });
