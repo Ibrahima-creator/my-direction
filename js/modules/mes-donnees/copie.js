@@ -79,6 +79,7 @@ const TIROIRS = {
   mode: unParmi('normal', 'leger', 'recup', 'court'),
   modeJour: ouVide(uneDate),
   glisse: ouiNon,
+  listeDabord: ouiNon,
   theme: unParmi('', 'light', 'dark'),
   fait: carnetDe(uneDate, carnetDe(unId, ouiNon)),
   essais: carnetDe(uneDate, listeDe(unId)),

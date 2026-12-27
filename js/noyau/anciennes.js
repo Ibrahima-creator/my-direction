@@ -67,5 +67,7 @@ const reunirTaches = (d) => {
 };
 export const moderniser = (d) => {
   const r = estAncienne(d) ? reunirTaches(d) : d;
-  return { ...r, buts: Array.isArray(r.buts) ? detacherMarches(r.buts) : r.buts };
+  /* « Liste simple » est devenue la première vue : on l'ouvre une fois, ensuite la personne garde son choix */
+  const vue = r.listeDabord ? {} : { vueJour: 'liste', listeDabord: 1 };
+  return { ...r, ...vue, buts: Array.isArray(r.buts) ? detacherMarches(r.buts) : r.buts };
 };

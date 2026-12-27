@@ -28,8 +28,9 @@ const glisser = async (page, isMobile, nom, sous) => {
   await geste('touchEnd');
 };
 
-test('heure par heure : la tâche prend l’heure qui suit sa nouvelle voisine', async ({ page, isMobile }) => {
+test('par heure : la tâche prend l’heure qui suit sa nouvelle voisine', async ({ page, isMobile }) => {
   await passerAccueil(page);
+  await toucher(page, 'vueJour', 'ligne');
   await glisser(page, isMobile, 'Rédiger la partie 2', 'Préparer mon exposé');
   await expect(page.locator('#message')).toContainText('10:45');
   expect((await donnees(page)).heures.p1).toBe('10:45');
@@ -42,7 +43,9 @@ test('heure par heure : la tâche prend l’heure qui suit sa nouvelle voisine',
 
 test('en liste : une routine ne change d’heure qu’aujourd’hui', async ({ page, isMobile }) => {
   await passerAccueil(page);
-  await toucher(page, 'vueJour', 'liste');
+  /* la liste simple s'ouvre en premier, sans montrer les heures */
+  await expect(page.locator('#journee .double').first()).toContainText('Méditation');
+  await expect(page.locator('#journee time')).toHaveCount(0);
   const avant = (await donnees(page)).heures.h3;
   await glisser(page, isMobile, 'Méditation', 'Rédiger la partie 2');
   const s = await donnees(page);

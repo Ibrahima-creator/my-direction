@@ -130,7 +130,8 @@ npm test
 - [x] Une petite description pour chaque tâche
 - [x] Objectifs du jour à l'année, avec découpage automatique d'un grand nombre
 - [x] Bannière de l'Accueil : conseil du jour et phrase écrits sur le paysage, avec le petit marcheur
-- [x] Déplacer une tâche en la glissant, heure par heure ou en liste
+- [x] Déplacer une tâche en la glissant, en liste simple ou par heure
+- [x] « Liste simple » (sans les heures) en premier, puis « Par heure »
 - [x] **Refonte visuelle Aurora Luxe** : nouvelle palette premium indigo-violet-cyan, verre Liquid Glass amélioré, design SaaS moderne
 - [x] Lot 3 : une seule sorte de tâche, « À reprendre », reporter et annuler sans rien perdre
 - [x] Lot 4 : objectifs avec « où j'en suis », pause, « Ajouter à ma journée » et suppression sans restes
