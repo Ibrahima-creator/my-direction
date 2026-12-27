@@ -73,41 +73,41 @@
     padding-inline: var(--e21);
   }
 }
-/* Sur grand écran, le mode clair est plus lumineux : fond presque blanc, couleur seulement dans les coins.
-   Dans light-dark(clair,sombre), la 2e valeur est celle du mode sombre, inchangée. */
+/* Sur grand écran, le mode clair est plus lumineux — Aurora Luxe premium.
+   Dans light-dark(clair,sombre), la 2e valeur est celle du mode sombre. */
 @media (min-width: 900px) {
   :root {
-    --fond: light-dark(#fffdfc, #35152f);
-    --carte: light-dark(#ffffffe0, #ffffff12);
-    --doux: light-dark(#5f4059, #e6c6d3);
+    --fond: light-dark(#fcfdff, #0f172a);
+    --carte: light-dark(#ffffffe6, #ffffff0d);
+    --doux: light-dark(#64748b, #94a3b8);
   }
   #fond {
     background:
-      radial-gradient(var(--f1, 52vmax 38vmax at 108% -4%), light-dark(#ffe6d8, #7a3350), transparent 68%),
-      radial-gradient(80vmax 60vmax at -20% 45%, light-dark(#fff6f3, #55265f), transparent 70%),
-      radial-gradient(var(--f2, 50vmax 36vmax at 106% 106%), light-dark(#fbe6ee, #8a3f55), transparent 68%),
-      radial-gradient(var(--f3, 46vmax 34vmax at -4% 108%), light-dark(#f3e9f8, #43245f), transparent 70%);
+      radial-gradient(var(--f1, 52vmax 38vmax at 108% -4%), light-dark(#e0e7ff, #312e81), transparent 68%),
+      radial-gradient(80vmax 60vmax at -20% 45%, light-dark(#f0f4ff, #4c1d95), transparent 70%),
+      radial-gradient(var(--f2, 50vmax 36vmax at 106% 106%), light-dark(#cffafe, #164e63), transparent 68%),
+      radial-gradient(var(--f3, 46vmax 34vmax at -4% 108%), light-dark(#e0e7ff, #1e3a5f), transparent 70%);
   }
   .m0 {
-    stop-color: light-dark(#fff1e4, #4a2150);
+    stop-color: light-dark(#f0f4ff, #1e1b4b);
   }
   .m1 {
-    stop-color: light-dark(#ffdccd, #9c4a62);
+    stop-color: light-dark(#ddd6fe, #312e81);
   }
   .m2 {
-    stop-color: light-dark(#fbc9cd, #e58a74);
+    stop-color: light-dark(#cffafe, #0e7490);
   }
   .c1 {
-    fill: light-dark(#f8ccd0, #8e4a72);
+    fill: light-dark(#ddd6fe, #4338ca);
   }
   .c2 {
-    fill: light-dark(#e6a6bb, #70386a);
+    fill: light-dark(#c4b5fd, #3730a3);
   }
   .un {
-    background: linear-gradient(150deg, light-dark(#fff0e8, #a5485a80), light-dark(#fdebf1, #77417e80));
+    background: linear-gradient(135deg, light-dark(#f0f4ff, #4f46e54d), light-dark(#ede9fe, #7c3aed4d));
   }
   #onglets {
-    background-color: light-dark(#ffffffd9, #4a214ab3);
+    background-color: light-dark(#ffffffe6, #1e293bb3);
   }
 }
 /* CONFORT : moins de mouvement ou moins de transparence si le téléphone le demande */
@@ -126,12 +126,12 @@
     transition: none !important;
   }
 }
-/* Elle a demandé moins de transparence : le verre devient plein. */
+/* Elle a demandé moins de transparence : le verre devient plein — Aurora solid. */
 @media (prefers-reduced-transparency: reduce) {
   .verre,
   .barre,
   dialog {
-    background-color: light-dark(#fff4f0, #54294e) !important;
+    background-color: light-dark(#f8faff, #1e293b) !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
   }

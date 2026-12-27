@@ -127,6 +127,7 @@ npm test
 - [x] Accueil simplifié : les tâches d'abord, puis le conseil du jour, puis « Besoin d'ajuster »
 - [x] Une petite description pour chaque tâche
 - [x] Objectifs du jour à l'année, avec découpage automatique d'un grand nombre
+- [x] **Refonte visuelle Aurora Luxe** : nouvelle palette premium indigo-violet-cyan, verre Liquid Glass amélioré, design SaaS moderne
 
 ### En cours
 
@@ -147,6 +148,39 @@ npm test
 - [ ] Cours, synthèses et podcasts
 - [ ] Le rôle de l'intelligence artificielle
 - [ ] Les comptes et la synchronisation entre appareils
+
+## Refonte visuelle Aurora Luxe (27 déc. 2026)
+
+Une refonte complète du design pour un style SaaS premium, inspiré de Linear, Raycast et Vercel.
+
+### Nouvelle palette de couleurs
+
+| Ancienne | Nouvelle | Rôle |
+| --- | --- | --- |
+| Pêche/Corail (#ffc6a8) | Indigo (#6366f1) | Couleur principale, liens |
+| Rose (#e9a1b9) | Violet (#8b5cf6) | Profondeur et richesse |
+| Prune (#35152f) | Bleu nuit (#0f172a) | Fond mode sombre |
+| — | Cyan (#06b6d4) | Accents lumineux, énergie |
+
+### Verre Liquid Glass amélioré
+
+- Flou plus profond (12px au lieu de 3px) pour un effet plus sophistiqué
+- Reflets directionnels avec lueur cyan subtile à l'intérieur
+- Effet hover qui fait "briller" le verre
+- Ombres diffuses avec teinte indigo
+- Transition fluide au survol
+
+### Fichiers modifiés
+
+- `css/base.css` : nouvelle palette Aurora Luxe et variables CSS
+- `css/composants.css` : verre Liquid Glass premium avec hover
+- `css/ecrans.css` : cartes, paysage, jauges, badges, bulles
+- `css/fenetres.css` : fenêtres, navigation, minuteur Aurora
+- `css/formats.css` : adaptations grands écrans
+- `index.html` : logo avec nouveau gradient
+- `js/composants/jauges.js` : anneaux de progression cyan-indigo
+- `icones/icone.svg` : icône de l'onglet avec gradient Aurora
+- `manifest.webmanifest` : couleurs PWA mises à jour
 
 ## Règles du projet
 

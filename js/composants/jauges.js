@@ -8,11 +8,11 @@ import { calme } from './verre.js';
 export const jauge = (n) => `<div class="jauge" role="img" aria-label="${n} %"><i style="width:${n}%"></i></div>`;
 /* L'anneau de progression, avec le pourcentage au milieu. data-anneau : sert à l'animer (voir tourner). */
 export const anneau = (n) =>
-  `<div class="anneau" data-anneau="jour" data-n="${n}" role="img" aria-label="${n} %"><svg viewBox="0 0 100 100"><defs><linearGradient id="arc"><stop stop-color="#d9566a"/><stop offset="1" stop-color="#f9ab86"/></linearGradient></defs><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="${n} 100" ${n ? '' : 'style="stroke:none"'}/></svg><b>${n} %</b></div>`;
+  `<div class="anneau" data-anneau="jour" data-n="${n}" role="img" aria-label="${n} %"><svg viewBox="0 0 100 100"><defs><linearGradient id="arc"><stop stop-color="#06b6d4"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs><circle cx="50" cy="50" r="43"/><circle cx="50" cy="50" r="43" pathLength="100" stroke-dasharray="${n} 100" ${n ? '' : 'style="stroke:none"'}/></svg><b>${n} %</b></div>`;
 /* L'anneau des étapes : une part par étape. Il se remplit part après part, sans pourcentage. */
 export const anneauEtapes = (n, total) => {
   const part = 100 / total;
-  return `<div class="anneau etapes" data-anneau="etapes" data-n="${n}" role="img" aria-label="${n} étapes faites sur ${total}"><svg viewBox="0 0 100 100"><defs><linearGradient id="arc2"><stop stop-color="#d9566a"/><stop offset="1" stop-color="#f9ab86"/></linearGradient></defs>${Array.from({ length: total }, (_, i) => `<circle class="${i < n ? 'ok' : ''}" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${part - 5} ${105 - part}" stroke-dashoffset="${-(i * part + 2.5)}"/>`).join('')}</svg><b>${n}<small>sur ${total}</small></b></div>`;
+  return `<div class="anneau etapes" data-anneau="etapes" data-n="${n}" role="img" aria-label="${n} étapes faites sur ${total}"><svg viewBox="0 0 100 100"><defs><linearGradient id="arc2"><stop stop-color="#06b6d4"/><stop offset="1" stop-color="#818cf8"/></linearGradient></defs>${Array.from({ length: total }, (_, i) => `<circle class="${i < n ? 'ok' : ''}" cx="50" cy="50" r="42" pathLength="100" stroke-dasharray="${part - 5} ${105 - part}" stroke-dashoffset="${-(i * part + 2.5)}"/>`).join('')}</svg><b>${n}<small>sur ${total}</small></b></div>`;
 };
 /* LES ANNEAUX TOURNENT : quand le nombre change, l'anneau fait un tour et se remplit. */
 const tours = {};

@@ -35,6 +35,10 @@
 }
 
 /* LES COULEURS : tout le site utilise ces noms. Change ici, tout change. */
+/* ═══════════════════════════════════════════════════════════════════════════
+   PALETTE "AURORA LUXE" — Premium SaaS Design
+   Inspiré de Linear, Raycast, Vercel — un bleu-violet profond avec cyan lumineux
+   ═══════════════════════════════════════════════════════════════════════════ */
 :root {
   color-scheme: light dark;
   /* LES ESPACEMENTS : suite de Fibonacci (chaque nombre = somme des deux précédents). Rien d'autre n'est utilisé.
@@ -47,34 +51,34 @@
   --e34: 34px;
   --e55: 55px;
   --e89: 89px;
-  /* Les cinq couleurs de base, venues de ton cahier des charges. Le code après # est la couleur. */
-  --corail: #f07872;
-  --peche: #ffc6a8;
-  --rose: #e9a1b9;
-  --violet: #77417e;
-  --prune: #35152f;
+  /* Les couleurs de la palette Aurora Luxe */
+  --indigo: #6366f1;
+  --violet: #8b5cf6;
+  --cyan: #06b6d4;
+  --bleu: #3b82f6;
+  --nuit: #0f172a;
   /* light-dark(A, B) : A sert en mode clair, B en mode sombre.
      Deux chiffres de plus à la fin (#ffffff8c) = transparence : 00 invisible, ff opaque. */
-  --fond: light-dark(#fff8f5, #35152f);
+  --fond: light-dark(#f8faff, #0f172a);
   /* texte principal */
-  --texte: light-dark(#321d32, #fff3ef);
+  --texte: light-dark(#1e293b, #f1f5f9);
   /* petits textes, moins importants */
-  --doux: light-dark(#6a4a63, #e6c6d3);
-  --accent: light-dark(#a93540, #ffbda4); /* liens et icônes */
-  --plein: light-dark(#b8404a, #ffb196); /* cases cochées, jauges */
+  --doux: light-dark(#64748b, #94a3b8);
+  --accent: light-dark(#6366f1, #a5b4fc); /* liens et icônes — indigo lumineux */
+  --plein: light-dark(#6366f1, #818cf8); /* cases cochées, jauges */
   /* texte posé sur une case cochée */
-  --surplein: light-dark(#fff, #35152f);
-  /* fond des blocs */
-  --carte: light-dark(#ffffff8c, #ffffff12);
+  --surplein: light-dark(#fff, #0f172a);
+  /* fond des blocs — verre amélioré */
+  --carte: light-dark(#ffffff99, #ffffff0d);
   /* lignes fines de séparation */
-  --trait: light-dark(#77417e24, #ffffff24);
-  /* fond des fenêtres */
-  --feuille: light-dark(#fff4f0f2, #472040f2);
+  --trait: light-dark(#6366f11a, #ffffff1a);
+  /* fond des fenêtres — verre profond */
+  --feuille: light-dark(#f8fafff5, #1e293bf5);
   /* une couleur par évolution : physique, mentale, spirituelle, émotionnelle */
-  --phy: light-dark(#a93540, #ffb39f);
-  --men: light-dark(#7a3f84, #e2b4ec);
-  --spi: light-dark(#4c55a0, #bcc6ff);
-  --emo: light-dark(#96501a, #ffcf94);
+  --phy: light-dark(#ef4444, #fca5a5);
+  --men: light-dark(#8b5cf6, #c4b5fd);
+  --spi: light-dark(#06b6d4, #67e8f9);
+  --emo: light-dark(#f59e0b, #fcd34d);
 }
 /* Le thème choisi dans « Mon profil ». le JavaScript écrit data-theme sur la page, le CSS suit. */
 :root[data-theme='light'] {
@@ -83,11 +87,12 @@
 :root[data-theme='dark'] {
   color-scheme: dark;
 }
-/* Taille et place des lueurs du fond en mode sombre (utilisées seulement sur grand écran). */
+/* Taille et place des lueurs du fond en mode sombre — Aurora borealis effect */
 :root[data-theme='dark'] {
   --f1: 90vmax 60vmax at 110% 8%;
   --f2: 80vmax 60vmax at 105% 95%;
   --f3: 70vmax 50vmax at -5% 108%;
+  --f4: 60vmax 50vmax at 50% 0%;
 }
 /* Même chose quand c'est le téléphone ou le PC qui est réglé en sombre. */
 @media (prefers-color-scheme: dark) {
@@ -95,6 +100,7 @@
     --f1: 90vmax 60vmax at 110% 8%;
     --f2: 80vmax 60vmax at 105% 95%;
     --f3: 70vmax 50vmax at -5% 108%;
+    --f4: 60vmax 50vmax at 50% 0%;
   }
 }
 
@@ -124,16 +130,16 @@ body {
     sans-serif;
   overflow-x: clip;
 }
-/* Le décor de couleur derrière tout. Quatre halos (radial-gradient), un par coin. fixed : il ne défile pas. */
+/* Le décor de couleur derrière tout — Aurora borealis avec halos indigo/violet/cyan. fixed : il ne défile pas. */
 #fond {
   position: fixed;
   inset: 0;
   z-index: -1;
   background:
-    radial-gradient(90vmax 60vmax at 110% 8%, light-dark(#ffcdb4, #7a3350), transparent 68%),
-    radial-gradient(80vmax 60vmax at -20% 45%, light-dark(#ffd9d2, #55265f), transparent 70%),
-    radial-gradient(80vmax 60vmax at 105% 95%, light-dark(#eebfd3, #8a3f55), transparent 68%),
-    radial-gradient(70vmax 50vmax at -5% 108%, light-dark(#dcc3e6, #43245f), transparent 70%);
+    radial-gradient(90vmax 60vmax at 110% 8%, light-dark(#c7d2fe, #312e81), transparent 68%),
+    radial-gradient(80vmax 60vmax at -20% 45%, light-dark(#ddd6fe, #4c1d95), transparent 70%),
+    radial-gradient(80vmax 60vmax at 105% 95%, light-dark(#a5f3fc, #164e63), transparent 68%),
+    radial-gradient(70vmax 50vmax at -5% 108%, light-dark(#e0e7ff, #1e3a5f), transparent 70%);
 }
 /* Le navigateur ajoute des marges tout seul : on les enlève pour garder nos propres espacements. */
 h1,
@@ -194,8 +200,15 @@ select {
   min-height: 48px;
   padding: var(--e13) var(--e13);
   border-radius: 16px;
-  border: 1px solid light-dark(#8b6884, #b58ba9);
-  background: light-dark(#ffffff99, #ffffff14);
+  border: 1px solid light-dark(#a5b4fc, #4f46e5);
+  background: light-dark(#ffffff99, #ffffff0a);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+input:focus,
+textarea:focus,
+select:focus {
+  border-color: var(--indigo);
+  box-shadow: 0 0 0 3px light-dark(#6366f126, #6366f133);
 }
 /* Sur iPhone, un champ de date dépasse parfois : on lui donne la même forme que les autres. */
 input[type='date'],
@@ -224,7 +237,7 @@ textarea.court {
 }
 /* Les choix d'une liste déroulante. */
 option {
-  background: light-dark(#fff, #472040);
+  background: light-dark(#fff, #1e293b);
   color: var(--texte);
 }
 /* Le nom d'un champ, placé au-dessus de lui. */

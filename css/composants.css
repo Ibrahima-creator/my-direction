@@ -1,35 +1,38 @@
 /* =====================================================================
-   COMPOSANTS.CSS : les boutons de verre et les barres de choix
+   COMPOSANTS.CSS : les boutons de verre Liquid Glass et les barres de choix
+   Style Aurora Luxe — Premium SaaS Glass Effect
    ===================================================================== */
 
-/* LE VERRE LIQUIDE : presque aucune couleur, seulement la lumière sur les bords */
+/* LE VERRE LIQUIDE PREMIUM : reflets subtils, profondeur, toucher luxueux */
 /* Le style commun aux boutons (.verre), aux barres (.barre) et à la goutte (.goutte). */
 .verre,
 .barre,
 .goutte {
   position: relative;
   background: linear-gradient(
-    180deg,
-    light-dark(#ffffff40, #ffffff24),
-    light-dark(#ffffff00, #ffffff08) 45%,
-    light-dark(#ffffff24, #ffffff17)
+    165deg,
+    light-dark(#ffffff66, #ffffff1a),
+    light-dark(#ffffff1a, #ffffff08) 40%,
+    light-dark(#ffffff40, #ffffff14) 80%,
+    light-dark(#ffffff4d, #ffffff1a)
   );
-  /* Les reflets, ligne par ligne : bord fin, éclat en haut à gauche, éclat en bas à droite,
-     épaisseur du verre, contour, ombre dessous, lueur rose à l'intérieur (en mode clair). */
+  /* Reflets premium : bord lumineux, éclat directionnel, profondeur, contour subtil indigo,
+     ombre diffuse, lueur interne cyan/indigo. */
   box-shadow:
-    inset 0 0 0 0.75px light-dark(#ffffffb3, #ffffff40),
-    inset 1.5px 2px 1.5px -1px light-dark(#fff, #ffffffcc),
-    inset -1.5px -2px 1.5px -1px light-dark(#ffffffe6, #ffffff80),
-    inset 0 -9px 14px -11px light-dark(#ffffffe6, #ffffff59),
-    0 0 0 0.75px light-dark(#77417e40, #0000),
-    0 7px 18px light-dark(#77417e2e, #1a051759),
-    inset 0 -1px 5px light-dark(#e9a1b94d, #0000);
+    inset 0 0 0 0.75px light-dark(#ffffffcc, #ffffff33),
+    inset 1.5px 2px 2px -1px light-dark(#fff, #ffffffb3),
+    inset -1.5px -2px 2px -1px light-dark(#ffffffd9, #ffffff66),
+    inset 0 -12px 20px -14px light-dark(#ffffffd9, #ffffff40),
+    0 0 0 0.75px light-dark(#6366f126, #6366f133),
+    0 8px 24px light-dark(#6366f11a, #0f172a66),
+    0 2px 8px light-dark(#6366f10d, #0f172a4d),
+    inset 0 -2px 8px light-dark(#a5f3fc33, #06b6d41a);
 }
-/* Le bouton. backdrop-filter floute légèrement ce qui passe derrière : c'est l'effet verre.
-   Pour un verre plus trouble, monte blur(3px) à blur(8px). */
+/* Le bouton. backdrop-filter floute ce qui passe derrière : c'est l'effet verre premium.
+   blur(12px) pour un verre plus profond et sophistiqué. */
 .verre {
-  -webkit-backdrop-filter: blur(3px) saturate(115%);
-  backdrop-filter: blur(3px) saturate(115%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -42,7 +45,21 @@
   text-decoration: none;
   color: var(--texte);
   overflow: hidden;
-  transition: transform 0.45s cubic-bezier(0.3, 1.7, 0.45, 1);
+  transition:
+    transform 0.45s cubic-bezier(0.3, 1.7, 0.45, 1),
+    box-shadow 0.3s ease;
+}
+/* Effet hover subtil — le verre s'illumine */
+.verre:hover {
+  box-shadow:
+    inset 0 0 0 0.75px light-dark(#ffffffd9, #ffffff40),
+    inset 1.5px 2px 2px -1px light-dark(#fff, #ffffffcc),
+    inset -1.5px -2px 2px -1px light-dark(#ffffffe6, #ffffff80),
+    inset 0 -12px 20px -14px light-dark(#ffffffe6, #ffffff59),
+    0 0 0 1px light-dark(#6366f133, #6366f14d),
+    0 12px 32px light-dark(#6366f126, #0f172a80),
+    0 4px 12px light-dark(#6366f11a, #0f172a66),
+    inset 0 -2px 12px light-dark(#a5f3fc4d, #06b6d426);
 }
 /* Variantes : class="verre rond" (icône seule), "verre large" (toute la largeur), "verre petit". */
 .verre.rond {
@@ -61,12 +78,15 @@
   padding: var(--e8) var(--e13);
   font-size: 15px;
 }
-/* Le bouton principal d'un écran : une couleur pleine, pour le voir tout de suite. Un seul par écran. */
+/* Le bouton principal d'un écran : une couleur pleine Aurora, pour le voir tout de suite. Un seul par écran. */
 .verre.principal {
-  background: var(--plein);
-  color: var(--surplein);
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  color: #fff;
+  box-shadow:
+    0 4px 12px light-dark(#6366f133, #6366f14d),
+    0 8px 24px light-dark(#6366f11a, #0f172a66);
 }
-/* la lumière qui suit le doigt */
+/* la lumière qui suit le doigt — effet Aurora */
 /* ::after ajoute une couche au-dessus du bouton. --x et --y sont la position du doigt, donnée par le JavaScript. */
 .verre::after,
 [data-goutte] > button::after,
@@ -77,12 +97,12 @@
   border-radius: inherit;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.6s;
+  transition: opacity 0.5s ease-out;
   background: radial-gradient(
     circle at var(--x, 50%) var(--y, 50%),
-    light-dark(#fff, #ffffff8c),
-    light-dark(#ffffff59, #ffffff1f) 34%,
-    transparent 70%
+    light-dark(#fff, #a5b4fc99),
+    light-dark(#a5f3fc66, #6366f14d) 30%,
+    transparent 65%
   );
 }
 /* Pendant l'appui : la lumière s'allume et le bouton grossit un peu. */
@@ -120,7 +140,7 @@
 .barre {
   border-radius: 26px;
 }
-/* La goutte claire posée sous le choix actif. */
+/* La goutte lumineuse posée sous le choix actif — effet Aurora */
 .goutte {
   position: absolute;
   display: block;
@@ -129,11 +149,14 @@
   border-radius: 22px;
   pointer-events: none;
   background: linear-gradient(
-    180deg,
-    light-dark(#ffffffb3, #ffffff38),
-    light-dark(#ffffff47, #ffffff14) 55%,
-    light-dark(#ffffff94, #ffffff2b)
+    165deg,
+    light-dark(#ffffffcc, #ffffff33),
+    light-dark(#ffffff4d, #ffffff14) 50%,
+    light-dark(#ffffffa6, #ffffff26)
   );
+  box-shadow:
+    inset 0 0 0 0.5px light-dark(#ffffffd9, #ffffff26),
+    0 0 20px light-dark(#6366f11a, #6366f126);
 }
 /* Les barres de choix (Normal, Léger, Repos…). Si elles sont trop larges, elles défilent sur le côté. */
 [data-goutte] {

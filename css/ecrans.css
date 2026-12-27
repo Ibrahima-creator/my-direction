@@ -66,7 +66,7 @@ main > * {
 .tete h1 {
   flex: 1;
 }
-/* Un bloc. C'est le style que tu verras le plus souvent. */
+/* Un bloc — carte en verre léger avec bordure lumineuse subtile. */
 .carte {
   background: var(--carte);
   border-radius: 26px;
@@ -74,9 +74,12 @@ main > * {
   display: grid;
   gap: var(--e13);
   box-shadow:
-    inset 0 0 0 1px light-dark(#ffffffb3, #ffffff1f),
-    0 10px 30px light-dark(#77417e14, #1a051733);
+    inset 0 0 0 1px light-dark(#ffffffcc, #ffffff14),
+    0 1px 2px light-dark(#6366f10d, #0f172a33),
+    0 12px 36px light-dark(#6366f10d, #0f172a4d);
   align-content: start;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 /* Une ligne : plusieurs éléments côte à côte. */
 .lig {
@@ -138,31 +141,31 @@ main > * {
   font-size: 15px;
   font-weight: 600;
 }
-/* Les couleurs du ciel, de haut (m0) en bas (m2). */
+/* Les couleurs du ciel Aurora — dégradé indigo vers cyan. */
 .m0 {
-  stop-color: light-dark(#ffe0c8, #4a2150);
+  stop-color: light-dark(#e0e7ff, #1e1b4b);
 }
 .m1 {
-  stop-color: light-dark(#ffc0ac, #9c4a62);
+  stop-color: light-dark(#c7d2fe, #312e81);
 }
 .m2 {
-  stop-color: light-dark(#f3a9b4, #e58a74);
+  stop-color: light-dark(#a5f3fc, #0e7490);
 }
-/* Les couleurs des montagnes, de la plus lointaine (c1) à la plus proche (c4). c5 : côté à l'ombre du sommet. */
+/* Les couleurs des montagnes Aurora — du bleu profond au violet. */
 .c1 {
-  fill: light-dark(#f2b3b9, #8e4a72);
+  fill: light-dark(#c7d2fe, #4338ca);
 }
 .c2 {
-  fill: light-dark(#d98aa6, #70386a);
+  fill: light-dark(#a5b4fc, #3730a3);
 }
 .c3 {
-  fill: light-dark(#a8628f, #512656);
+  fill: light-dark(#818cf8, #312e81);
 }
 .c4 {
-  fill: light-dark(#77417e, #3a1739);
+  fill: light-dark(#6366f1, #1e1b4b);
 }
 .c5 {
-  fill: light-dark(#8f5590, #4b2150);
+  fill: light-dark(#7c3aed, #2e1065);
 }
 /* Le paysage et la phrase partagent la même case de la grille : la phrase se pose sur le bas du dessin. */
 .ciel,
@@ -179,9 +182,12 @@ main > * {
   padding: var(--e13) var(--e21);
   border-radius: 24px;
   font-weight: 600;
-  -webkit-backdrop-filter: blur(5px) saturate(160%);
-  backdrop-filter: blur(5px) saturate(160%);
-  background: light-dark(#fff5f0a6, #4a214a99);
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+  background: light-dark(#ffffffb3, #1e293b99);
+  box-shadow:
+    inset 0 0 0 1px light-dark(#ffffffcc, #ffffff1a),
+    0 8px 24px light-dark(#6366f11a, #0f172a66);
 }
 /* listes à cocher */
 /* Une ligne à cocher : un texte à gauche, une case à droite. */
@@ -232,8 +238,8 @@ li + li > .coche {
   flex: none;
   display: grid;
   place-items: center;
-  border: 1.75px solid light-dark(#8b6884, #d3a8c5);
-  transition: background 0.2s;
+  border: 1.75px solid light-dark(#a5b4fc, #6366f1);
+  transition: background 0.2s, border-color 0.2s, transform 0.2s;
 }
 .b .ic {
   width: 17px;
@@ -265,8 +271,8 @@ li + li > .coche {
   place-items: center;
   font-weight: 800;
   font-size: 15px;
-  background: light-dark(#ffc6a8b3, #f0787259);
-  color: light-dark(#7c2430, #fff);
+  background: light-dark(#c7d2fe, #4f46e54d);
+  color: light-dark(#4338ca, #a5b4fc);
 }
 /* UNE LIGNE À DEUX GESTES : l'heure, l'icône, le texte (il ouvre la fiche), le rond à cocher. */
 .double {
@@ -317,9 +323,9 @@ li + li > .coche {
   display: grid;
   gap: var(--e13);
 }
-/* Un bloc coloré, comme « Tout est rangé ». */
+/* Le bloc coloré « L'essentiel d'abord » — gradient Aurora premium. */
 .un {
-  background: linear-gradient(150deg, light-dark(#ffd6c2cc, #a5485a80), light-dark(#f4bccbb3, #77417e80));
+  background: linear-gradient(135deg, light-dark(#e0e7ffcc, #4f46e54d), light-dark(#ddd6feb3, #7c3aed4d));
 }
 .un .verre {
   flex: 1 1 auto;
@@ -347,7 +353,7 @@ li + li > .coche {
 .anneau circle {
   fill: none;
   stroke-width: 11;
-  stroke: light-dark(#e9a1b959, #ffffff24);
+  stroke: light-dark(#c7d2fe4d, #6366f126);
 }
 .anneau circle + circle {
   stroke: url(#arc);
@@ -454,18 +460,18 @@ details .lig {
   background: var(--plein);
   color: var(--surplein);
 }
-/* La barre de progression. le JavaScript règle la largeur de la partie colorée. */
+/* La barre de progression — gradient Aurora. */
 .jauge {
   height: 9px;
   border-radius: 5px;
-  background: light-dark(#e9a1b959, #ffffff24);
+  background: light-dark(#c7d2fe4d, #6366f126);
   overflow: hidden;
 }
 .jauge i {
   display: block;
   height: 100%;
   border-radius: 5px;
-  background: linear-gradient(90deg, #f7a583, #d9566a);
+  background: linear-gradient(90deg, #818cf8, #06b6d4);
   transition: width 0.6s;
 }
 /* quatre évolutions */
@@ -515,11 +521,11 @@ details .lig {
   font-weight: 700;
   padding: var(--e5) var(--e13);
   border-radius: 12px;
-  background: light-dark(#77417e1f, #ffffff24);
-  color: var(--texte);
+  background: light-dark(#6366f11a, #6366f133);
+  color: light-dark(#4f46e5, #a5b4fc);
   white-space: nowrap;
 }
-/* Le carré arrondi qui contient une icône. */
+/* Le carré arrondi qui contient une icône — gradient Aurora. */
 .pic {
   width: 46px;
   height: 46px;
@@ -527,8 +533,9 @@ details .lig {
   display: grid;
   place-items: center;
   flex: none;
-  background: linear-gradient(150deg, light-dark(#ffd3bd, #a34c68), light-dark(#efb4ca, #6d3a76));
-  color: light-dark(#7c2430, #fff);
+  background: linear-gradient(135deg, light-dark(#818cf8, #6366f1), light-dark(#6366f1, #4f46e5));
+  color: #fff;
+  box-shadow: 0 4px 12px light-dark(#6366f133, #4f46e54d);
 }
 /* Les petites informations d'un projet : jalons et date. */
 .meta {
@@ -594,8 +601,9 @@ details .lig {
   text-align: center;
   font-weight: 700;
   font-size: 14px;
-  background: light-dark(#ffffff66, #ffffff12);
-  box-shadow: inset 0 0 0 1px var(--trait);
+  background: light-dark(#ffffff80, #ffffff0a);
+  box-shadow: inset 0 0 0 1px light-dark(#c7d2fe66, #6366f126);
+  transition: background 0.2s, box-shadow 0.2s;
 }
 .jours [aria-pressed='true'] {
   background: var(--plein);
@@ -665,7 +673,7 @@ details .lig {
   border-radius: 50%;
   stroke-width: 3;
   color: transparent;
-  box-shadow: inset 0 0 0 1.75px light-dark(#8b6884, #d3a8c5);
+  box-shadow: inset 0 0 0 1.75px light-dark(#a5b4fc, #6366f1);
 }
 .rond-ok[aria-pressed='true'] .ic {
   background: var(--plein);
@@ -789,7 +797,7 @@ details .lig {
   width: 100%;
   max-width: 34px;
   border-radius: 9px;
-  background: linear-gradient(#f7a583, #c04a6c);
+  background: linear-gradient(180deg, #818cf8, #6366f1);
 }
 /* Aujourd'hui est écrit en gras. */
 .bat .auj {
@@ -816,13 +824,14 @@ details .lig {
 .six .ic {
   color: var(--accent);
 }
-/* Le bloc coloré « Mon parcours en cours ». */
+/* Le bloc coloré « Mon parcours en cours » — gradient Aurora premium. */
 .livre {
-  background: linear-gradient(120deg, light-dark(#b34455, #a5485a), light-dark(#77417e, #6d3a76));
+  background: linear-gradient(135deg, light-dark(#6366f1, #4f46e5), light-dark(#8b5cf6, #7c3aed));
   color: #fff;
+  box-shadow: 0 8px 24px light-dark(#6366f133, #4f46e54d);
 }
 .livre small {
-  color: #fff;
+  color: #e0e7ff;
 }
 /* conseils : la page de lecture */
 /* 66ch : environ 66 lettres par ligne, une largeur agréable à lire. */
@@ -859,7 +868,7 @@ details .lig {
   padding: var(--e13) var(--e13);
   border-radius: 22px;
   background: var(--carte);
-  box-shadow: inset 0 0 0 1px var(--trait);
+  box-shadow: inset 0 0 0 1px light-dark(#c7d2fe4d, #6366f126);
   justify-self: start;
   display: grid;
   gap: var(--e8);
@@ -867,7 +876,7 @@ details .lig {
 }
 .bulle.moi {
   justify-self: end;
-  background: light-dark(#ffd3bdb3, #a34c6880);
+  background: light-dark(#e0e7ffb3, #4f46e54d);
 }
 /* Le champ d'écriture et son bouton d'envoi. */
 .dire {
@@ -889,10 +898,10 @@ details .lig {
 .pas i {
   height: 6px;
   border-radius: 3px;
-  background: light-dark(#77417e26, #ffffff2b);
+  background: light-dark(#c7d2fe4d, #6366f126);
 }
 .pas .ok {
-  background: var(--plein);
+  background: linear-gradient(90deg, #818cf8, #06b6d4);
 }
 /* L'accueil de départ : une question par écran, au centre. Le menu et les boutons du haut sont cachés. */
 .bienvenue {
@@ -950,8 +959,9 @@ details .lig {
   display: grid;
   place-items: center;
   border-radius: 13px;
-  border: 1.75px solid light-dark(#8b6884, #d3a8c5);
+  border: 1.75px solid light-dark(#a5b4fc, #6366f1);
   font-weight: 800;
+  transition: background 0.2s, border-color 0.2s;
 }
 [aria-checked='true'] > .case {
   background: var(--plein);
