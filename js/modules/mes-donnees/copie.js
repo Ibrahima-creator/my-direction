@@ -1,7 +1,6 @@
 /* =====================================================================
-   COPIE.JS : fabriquer et relire le fichier de sauvegarde de MY DIRECTION
-   Il ne touche ni à l'écran ni à la mémoire du navigateur : app.js s'en charge.
-   On peut donc l'essayer tout seul (voir tests/regles/copie.test.mjs).
+   COPIE.JS : fabriquer et relire le fichier de sauvegarde
+   Il ne connaît ni l’écran ni la mémoire du navigateur : on peut l’essayer tout seul (tests/regles).
 
    fabriquerCopie(S)   transforme les données en texte, prêt à être rangé dans un fichier
    lireCopie(texte)    vérifie ce texte. Réponse : { donnees, quand } ou { erreur: 'une phrase' }
@@ -9,10 +8,11 @@
    Pourquoi tout vérifier ? Un fichier peut être abîmé, ou venir de quelqu'un d'autre. On garde
    seulement les champs connus, écrits dans la bonne forme. Rien d'autre n'entre dans l'application.
    ===================================================================== */
+import { EVOLUTIONS } from '../../contenu/depart.js';
+import { estObjet } from '../../noyau/etat.js';
 
 /* Le numéro de la forme du fichier. On l'augmentera le jour où les données changeront de forme. */
 const FORMAT_COPIE = 1;
-
 /* ---------- LES FORMES : chaque petite fonction rend la valeur, ou s'arrête si elle est mauvaise ---------- */
 const refuser = () => {
   throw new Error('forme inattendue');
@@ -36,7 +36,6 @@ const listeDe = (forme) => (v) => (Array.isArray(v) && v.length <= 5000 ? v.map(
 /* Une suite de longueur fixe, comme [texte, 1]. */
 const suiteDe = (...formes) => (v) =>
   Array.isArray(v) && v.length === formes.length ? v.map((x, i) => formes[i](x)) : refuser();
-const estObjet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 /* Un carnet : des noms libres, tous vérifiés, suivis de valeurs de même forme. */
 const carnetDe = (nom, forme) => (v) =>
   estObjet(v) ? Object.fromEntries(Object.entries(v).map(([k, x]) => [nom(k), forme(x)])) : refuser();
@@ -48,9 +47,8 @@ const ficheDe = (obligatoires, facultatifs = {}) => (v) => {
   for (const [k, forme] of Object.entries(facultatifs)) if (v[k] !== undefined) r[k] = forme(v[k]);
   return r;
 };
-
 /* ---------- LES DONNÉES DE L'APPLICATION ----------
-   Une ligne par tiroir de S. Un nouveau champ dans donnees.js ou app.js doit être ajouté ici :
+   Une ligne par tiroir de S. Un nouveau champ de S doit être ajouté ici :
    sinon, il manquerait dans la copie (un test le vérifie). */
 const PRIORITE = [
   { id: unId, t: unTexte, e: evolution, min: unNombre },
@@ -109,14 +107,13 @@ const TIROIRS = {
 const PROPRES_A_L_APPAREIL = ['rappels', 'ferme', 'avertis', 'exporteLe'];
 /* Sans ces tiroirs, ce n'est pas une vraie copie : l'application ne pourrait rien afficher. */
 const INDISPENSABLES = ['heures', 'fait', 'priorites', 'habitudes', 'buts', 'projets', 'plusTard', 'apprendre'];
-
 /* ---------- FABRIQUER ET RELIRE ---------- */
-const fabriquerCopie = (donnees) => {
+export const fabriquerCopie = (donnees) => {
   const d = { ...donnees };
   for (const k of PROPRES_A_L_APPAREIL) delete d[k];
   return JSON.stringify({ application: 'MY DIRECTION', format: FORMAT_COPIE, quand: new Date().toISOString(), donnees: d }, null, 1);
 };
-const lireCopie = (texte) => {
+export const lireCopie = (texte) => {
   let c;
   try {
     c = JSON.parse(texte);

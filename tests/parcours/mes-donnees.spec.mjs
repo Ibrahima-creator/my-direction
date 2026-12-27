@@ -1,6 +1,6 @@
 /* Le filet de sécurité : exporter, tout effacer, importer, et ne jamais perdre des données en silence. */
 import { readFile } from 'node:fs/promises';
-import { test, expect, toucher, valider, donnees, passerAccueil, aller, rouvrir, CLE } from './outils.mjs';
+import { test, expect, toucher, valider, donnees, interroger, passerAccueil, aller, rouvrir, CLE } from './outils.mjs';
 
 const exporter = async (page) => {
   await toucher(page, 'profil');
@@ -23,7 +23,7 @@ const remplir = async (page) => {
   await page.fill('#d', 'Appeler Paul');
   await valider(page);
   await rouvrir(page, '2026-12-29T09:00:00');
-  await page.evaluate(() => {
+  await interroger(page, () => {
     ACTIONS.essayer(ARTICLES[0].id);
     ENVOIS.priorite({ t: 'Avec une date', evo: 'emo', m: '25', date: '2027-01-02' });
     S.chaines.push({ t: 'Ma chaîne', l: lienYoutube('youtube.com/@nom'), d: '' });
@@ -36,7 +36,7 @@ const remplir = async (page) => {
     parler('Où j’en suis ?', 'bilan');
     garder();
   });
-  await aller(page, 'conseil-' + (await page.evaluate(() => ARTICLES[0].id)));
+  await aller(page, 'conseil-' + (await interroger(page, () => ARTICLES[0].id)));
   await aller(page, 'accueil');
 };
 
@@ -70,7 +70,7 @@ test('après un import, on peut revenir à la copie automatique', async ({ page 
   await passerAccueil(page);
   const { texte } = await exporter(page);
   await toucher(page, 'fermer');
-  await page.evaluate(() => {
+  await interroger(page, () => {
     S.plusTard.push('Ajouté après la copie');
     garder();
   });

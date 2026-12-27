@@ -1,13 +1,9 @@
 /* Les règles du fichier de sauvegarde (copie.js), essayées sans navigateur. */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import vm from 'node:vm';
-import { readFileSync } from 'node:fs';
+import { DEPART, PROFILS } from '../../js/contenu/depart.js';
+import { fabriquerCopie, lireCopie } from '../../js/modules/mes-donnees/copie.js';
 
-/* On charge les vrais fichiers du site, comme le fait index.html. */
-const boite = vm.createContext({});
-for (const nom of ['donnees.js', 'copie.js']) vm.runInContext(readFileSync(new URL('../../' + nom, import.meta.url), 'utf8'), boite);
-const { DEPART, PROFILS, fabriquerCopie, lireCopie } = vm.runInContext('({ DEPART, PROFILS, fabriquerCopie, lireCopie })', boite);
 const simple = (x) => JSON.parse(JSON.stringify(x));
 /* Une copie dont on change un détail. */
 const copie = (changer = () => {}) => {

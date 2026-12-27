@@ -1,5 +1,5 @@
 /* =====================================================================
-   DONNEES.JS : les textes et les exemples affichés au départ
+   DEPART.JS : les textes et les exemples affichés au départ
 
    Tu peux changer tout ce qui est entre guillemets. Garde les guillemets et les virgules.
    Attention : l'appli se souvient de ce que tu as déjà fait. Pour voir tes changements ici,
@@ -14,30 +14,20 @@
      e     évolution : phy, men, spi ou emo         min   durée en minutes
      but   id de l'objectif relié ('' = aucun)      ok    1 = fait
    ===================================================================== */
+import { dans } from '../noyau/dates.js';
 
-/* Les quatre évolutions : leur nom et leur icône (les dessins sont dans app.js, liste TRAITS). */
-const EVOLUTIONS = {
+/* Les quatre évolutions : leur nom et leur icône (les dessins sont dans composants/icones.js). */
+export const EVOLUTIONS = {
   phy: { nom: 'Physique', icone: 'haltere' },
   men: { nom: 'Mentale', icone: 'livre' },
   spi: { nom: 'Spirituelle', icone: 'lune' },
   emo: { nom: 'Émotionnelle', icone: 'coeur' },
 };
 /* Les jours, en court et en entier. */
-const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
-const JOURS_LONGS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
-
-/* une date dans n jours, au format 2026-12-25 */
-const dans = (n) => {
-  const d = new Date();
-  d.setDate(d.getDate() + n);
-  return d.toLocaleDateString('sv');
-};
-
-/* L'adresse du petit serveur de rappels (dossier serveur). Vide : les rappels marchent seulement application ouverte. */
-const SERVEUR = 'https://my-direction-rappels.ibrahima-creator.workers.dev';
-
-/* Tout ce que contient l'appli la première fois. app.js en fait une copie, appelée S. */
-const DEPART = () => ({
+export const JOURS = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'];
+export const JOURS_LONGS = ['lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi', 'dimanche'];
+/* Tout ce que contient l'appli la première fois. noyau/etat.js en fait une copie, appelée S. */
+export const DEPART = () => ({
   /* le prénom (demandé à la première visite), le mode du jour (normal, leger, recup, court),
      le thème (vide = automatique). accueilli : 1 quand l'accueil de départ est passé. */
   nom: '',
@@ -232,21 +222,19 @@ const DEPART = () => ({
     },
   ],
 });
-
 /* =====================================================================
    L'ACCUEIL DE DÉPART : les exemples adaptés à chaque situation
-   Écran « bienvenue » de app.js, question 2. Change les textes comme tu veux.
+   Écran « bienvenue », question 2. Change les textes comme tu veux.
    ===================================================================== */
 
 /* Une première action pour chaque évolution, si les priorités n'en ont pas déjà une. */
-const PREMIERS = {
+export const PREMIERS = {
   phy: { t: 'Marcher 20 minutes', min: 20 },
   men: { t: 'Lire 10 pages', min: 20 },
   spi: { t: 'Méditer 10 minutes', min: 10 },
   emo: { t: 'Appeler un proche', min: 10 },
 };
-
-const PROFILS = {
+export const PROFILS = {
   etudes: {
     nom: 'Élève ou étudiant',
     aide: 'Cours, devoirs, examens',
