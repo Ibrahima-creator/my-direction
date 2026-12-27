@@ -44,6 +44,7 @@ import { preparerRappels, verifierRappels } from './modules/rappels/notification
 import { envoyerAgenda, prevoirEnvoi } from './modules/rappels/serveur.js';
 import './composants/clavier.js';
 import './composants/glisser.js';
+import './composants/deplacer.js';
 import './composants/supprimer.js';
 import './modules/taches/ecran.js';
 import './modules/taches/actions.js';
@@ -196,7 +197,7 @@ prevoirEnvoi();
 /* Chaque minute, on avance le repère « Maintenant » de la ligne du temps (sans toucher au reste). */
 setInterval(() => {
   const l = $('#ligne');
-  if (l && !feuille.open && !l.contains(document.activeElement)) l.outerHTML = ligneDuTemps();
+  if (l && !feuille.open && !document.documentElement.classList.contains('deplace') && !l.contains(document.activeElement)) l.outerHTML = ligneDuTemps();
 }, 60000);
 /* Quand la police est chargée, on replace les gouttes. */
 document.fonts?.ready.then(replacerGouttes);

@@ -14,7 +14,7 @@ import { aReprendre, essentielDuJour, estFait } from '../taches/regles.js';
 import { conseilDuJour } from '../apprendre/regles.js';
 import { enRetard, tachesDuJour, toutDuJour } from './regles.js';
 import { ligneDate, ligneReport, listeCourte } from '../taches/ecran.js';
-import { PAYSAGE } from './paysage.js';
+import { MARCHEUR, PAYSAGE } from './paysage.js';
 
 /* Un petit mot sous la tâche la plus importante du jour, tant qu'elle n'est pas faite. */
 const marque = (x) => (essentielDuJour()?.id === x.id ? '<small class="date proche premiere">La plus importante</small>' : '');
@@ -95,24 +95,25 @@ ${listeCourte(L.map((x) => ligneDouble('reporter', 'fait', { ...x, ok: false, so
 };
 
 Object.assign(ECRANS, {
-  /* L'ACCUEIL : les tâches d'abord, puis le conseil du jour, puis de quoi ajuster. */
+  /* L'ACCUEIL : la bannière (bonjour, conseil du jour, phrase), puis les tâches, puis de quoi ajuster. */
   accueil() {
     /* T : tout ce qui est prévu aujourd'hui, n : combien de faites, C : le conseil. */
     const T = toutDuJour(),
       n = T.filter((x) => estFait(x.id)).length,
       C = conseilDuJour();
-    const progres = `<div class="lig progres">${anneau(pct(n, T.length))}<p><b>${n}</b> ${n > 1 ? 'terminées' : 'terminée'}<br><b>${T.length - n}</b> à faire</p></div>`,
+    const progres = `<div class="lig progres"><button class="verre principal" data-a="planifier" data-id="auj">${ic('plus')}Ajouter une tâche</button>${T.length ? anneau(pct(n, T.length)) : ''}</div>`,
       vide = `<p>Rien de prévu aujourd’hui. Ajoute une première tâche, celle qui compte le plus.</p>`,
       /* après « J'ai pris du retard », une partie des tâches attend : on le dit, avec le moyen de tout revoir */
       allegee = `<div class="lig"><p class="p" style="flex:1">Journée allégée : le reste attend.</p><button class="lien" data-a="toutRevoir">Tout revoir</button></div>`;
-    return `<div class="ciel">${PAYSAGE()}<div><h1>Bonjour${S.nom ? ' ' + net(S.nom) : ''}</h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p></div></div>
-<p class="barre pensee">J'avance chaque jour, à mon rythme.</p>
-${reprise()}<section class="carte demi" id="journee"><div class="lig"><h2>Ma journée</h2><button class="verre principal petit" data-a="planifier" data-id="auj" aria-label="Ajouter une tâche">${ic('plus')}Ajouter</button></div>
-${S.mode === 'normal' ? '' : allegee}${T.length ? progres : vide}
+    return `<div class="ciel">${PAYSAGE()}<div><h1>Bonjour${S.nom ? ' ' + net(S.nom) : ''}</h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+<button class="conseil" data-a="aller" data-id="conseil-${C.id}"><small>Le conseil du jour</small><b>${net(C.t)}${ic('droite')}</b></button>
+<p class="pensee"><span>J'avance chaque jour, à mon rythme.</span>${MARCHEUR}</p></div></div>
+${reprise()}<section class="carte demi" id="journee"><h2>Ma journée</h2>
+${S.mode === 'normal' ? '' : allegee}${progres}${T.length ? '' : vide}
 ${goutte('vueJour', [['ligne', 'Heure par heure'], ['liste', 'Liste']], S.vueJour, 'vueJour')}
+${S.glisse || tachesDuJour().filter((x) => !estFait(x.id)).length < 2 ? '' : '<p class="p">Pour déplacer une tâche, garde le doigt dessus, puis glisse-la.</p>'}
 ${S.vueJour === 'ligne' ? ligneDuTemps() : listeDuJour()}
 <button class="verre large" data-a="gererTaches">${ic('plume')}Ajouter ou modifier mes tâches</button></section>
-<div class="demi colonne"><section class="carte"><small>Le conseil du jour</small><h2>${net(C.t)}</h2><button class="lien" data-a="aller" data-id="conseil-${C.id}">Lire en ${C.min} min${ic('droite')}</button></section>
-<section class="carte"><h2>Besoin d’ajuster ?</h2><div class="rang"><button class="verre" data-a="ecrire">${ic('plume')}Écrire mes tâches</button><button class="verre" data-a="retard">J’ai pris du retard</button><button class="verre" data-a="bilan">Bilan du soir</button></div></section></div>`;
+<section class="carte demi"><h2>Besoin d’ajuster ?</h2><div class="rang"><button class="verre" data-a="ecrire">${ic('plume')}Écrire mes tâches</button><button class="verre" data-a="retard">J’ai pris du retard</button><button class="verre" data-a="bilan">Bilan du soir</button></div></section>`;
   },
 });

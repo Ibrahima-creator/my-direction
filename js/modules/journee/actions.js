@@ -6,7 +6,7 @@ import { auj, dans, enHeure, enMin, heures } from '../../noyau/dates.js';
 import { S, vue } from '../../noyau/etat.js';
 import { ACTIONS, ENVOIS } from '../../noyau/registres.js';
 import { BFERMER, champ, dire, fermer, formulaire, ouvrir } from '../../composants/fenetres.js';
-import { finJour, maintenant, placeLibre, placerTaches } from './horloge.js';
+import { finJour, intercaler, maintenant, placeLibre, placerTaches } from './horloge.js';
 import { aFaireAujourdhui, ajouterTache, alleger, choisirEssentiel, estFait } from '../taches/regles.js';
 import { enRetard, heureDe, tachesDuJour, toutDuJour } from './regles.js';
 
@@ -33,6 +33,24 @@ Object.assign(ACTIONS, {
       'Enregistrer',
     );
     return false;
+  },
+  /* Une tâche a été glissée (js/composants/deplacer.js). apres et avant : ses nouvelles voisines. */
+  deplacerTache(id, { apres, avant }) {
+    const T = tachesDuJour().map((x) => ({ ...x, ok: estFait(x.id) })),
+      x = T.find((y) => y.id === id),
+      H = x && intercaler(x, apres, avant, T.filter((y) => y.debut !== null));
+    if (!H) return dire('Pas assez de place avant ton coucher. La tâche reste où elle était.');
+    S.glisse = 1;
+    /* une routine garde son heure habituelle : elle ne bouge qu'aujourd'hui */
+    S.decale = { jour: auj(), heures: { ...(S.decale?.jour === auj() ? S.decale.heures : {}) } };
+    for (const k in H) {
+      if (T.find((y) => y.id === k).statut) {
+        S.heures[k] = H[k];
+        delete S.decale.heures[k];
+      } else S.decale.heures[k] = H[k];
+    }
+    const n = Object.keys(H).length - 1;
+    dire(`Déplacée à ${H[id]}.${n ? (n > 1 ? ` ${n} autres tâches sont décalées.` : ' Une autre tâche est décalée.') : ''}`);
   },
   nuit() {
     formulaire(

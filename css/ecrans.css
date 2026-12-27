@@ -111,35 +111,58 @@ main > * {
   color: var(--accent);
   font-weight: 700;
 }
-/* paysage de l'accueil */
-/* Le cadre du paysage. La marge négative le fait monter derrière l'en-tête. mask : il s'efface en bas. */
+/* LA BANNIÈRE de l'Accueil : le paysage, et posés dessus : bonjour, le conseil du jour, puis la phrase. */
+/* La marge négative la fait monter derrière l'en-tête. */
 .ciel {
+  /* toujours en premier, même quand un message s'affiche au-dessus des blocs */
+  grid-row: 1;
   position: relative;
+  display: grid;
   margin: calc(-46px - 2 * var(--e13) - var(--e8)) calc(-1 * var(--e13)) 0;
-  height: 233px;
+  min-height: 332px;
+  border-radius: 0 0 34px 34px;
   overflow: hidden;
-  -webkit-mask: linear-gradient(#000 72%, transparent);
-  mask: linear-gradient(#000 72%, transparent);
 }
 /* Le dessin remplit le cadre. */
-.ciel svg {
+.ciel > svg {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
-/* « Bonjour » et la date, posés sur le dessin. */
-.ciel div {
-  position: absolute;
-  left: var(--e13);
-  right: var(--e13);
-  top: var(--e89);
-  max-width: 1048px;
-  margin: auto;
+.ciel > div {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: var(--e89) var(--e13) var(--e13);
 }
 .ciel p {
   font-size: 15px;
   font-weight: 600;
+}
+/* Le conseil du jour : écrit sur le paysage, sans cadre. On touche le titre pour le lire. */
+.conseil {
+  display: grid;
+  gap: var(--e3);
+  min-height: 44px;
+  max-width: 250px;
+  margin-top: var(--e13);
+  color: var(--texte);
+}
+.conseil small {
+  color: inherit;
+}
+.conseil b {
+  font-size: 17px;
+  line-height: 1.25;
+}
+.conseil .ic {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  margin-left: var(--e5);
+  vertical-align: -2px;
 }
 /* Les couleurs du ciel Aurora — dégradé indigo vers cyan. */
 .m0 {
@@ -167,27 +190,23 @@ main > * {
 .c5 {
   fill: light-dark(#7c3aed, #2e1065);
 }
-/* Le paysage et la phrase partagent la même case de la grille : la phrase se pose sur le bas du dessin. */
-.ciel,
-/* La phrase « Un petit pas chaque jour mène loin ». */
-.pensee {
-  grid-row: 1;
-}
-.pensee {
-  align-self: end;
-  position: relative;
+/* La phrase, écrite à la main sur la colline, avec le petit marcheur au bout. */
+.ciel .pensee {
   display: flex;
-  gap: var(--e13);
-  align-items: center;
-  padding: var(--e13) var(--e21);
-  border-radius: 24px;
-  font-weight: 600;
-  -webkit-backdrop-filter: blur(12px) saturate(150%);
-  backdrop-filter: blur(12px) saturate(150%);
-  background: light-dark(#ffffffb3, #1e293b99);
-  box-shadow:
-    inset 0 0 0 1px light-dark(#ffffffcc, #ffffff1a),
-    0 8px 24px light-dark(#6366f11a, #0f172a66);
+  align-items: flex-end;
+  gap: var(--e8);
+  margin-top: auto;
+  padding-top: var(--e13);
+  font: 700 23px/1 Caveat, cursive;
+  color: #fff;
+}
+.pensee span {
+  padding-bottom: var(--e5);
+}
+.marcheur {
+  flex: none;
+  width: 46px;
+  height: 53px;
 }
 /* listes à cocher */
 /* Une ligne à cocher : un texte à gauche, une case à droite. */
@@ -389,15 +408,18 @@ li + li > .coche {
   display: block;
   font-weight: 600;
 }
-/* La progression du jour, en petit, au-dessus de la ligne du temps. */
+/* « Ma journée » : le titre au centre, puis « Ajouter une tâche » à gauche et la progression à droite. */
+#journee > h2 {
+  text-align: center;
+}
+.progres {
+  justify-content: space-between;
+}
 .progres .anneau {
   width: 72px;
 }
 .progres .anneau b {
   font-size: 16px;
-}
-.progres p {
-  flex: 1;
 }
 .liste,
 .dujour {
@@ -727,10 +749,34 @@ details .lig {
   border-radius: 50%;
   background: var(--plein);
 }
-/* deux blocs l'un sous l'autre à droite de la ligne, sur ordinateur */
-.colonne {
-  display: grid;
-  gap: var(--e21);
+/* DÉPLACER UNE TÂCHE. Le texte ne se sélectionne pas quand on garde le doigt dessus. */
+#journee .temps li,
+#journee .double,
+#journee .sansdate .lig {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+/* La ligne prise passe au-dessus des autres et suit le doigt. */
+#journee .prise {
+  position: relative;
+  z-index: 5;
+  border-radius: 21px;
+  background: var(--feuille);
+  box-shadow: 0 8px 21px light-dark(#6366f133, #0009);
+}
+.deplace,
+.deplace * {
+  cursor: grabbing !important;
+}
+/* Le trait qui montre où la tâche va se poser. */
+#trait {
+  position: fixed;
+  z-index: 6;
+  height: 3px;
+  border-radius: 3px;
+  background: var(--plein);
+  pointer-events: none;
 }
 /* Le calendrier : sept colonnes, une case par jour, des points pour les dates limites. */
 .cal {

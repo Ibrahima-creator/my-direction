@@ -38,25 +38,23 @@
   }
   .ciel {
     margin: 0;
-    height: 330px;
+    min-height: 330px;
     border-radius: 36px;
-    -webkit-mask: none;
-    mask: none;
   }
-  .ciel div {
-    left: var(--e34);
-    top: var(--e34);
+  .ciel > div {
+    padding: var(--e34) var(--e34) var(--e13);
   }
-  .pensee {
-    margin: 0 0 var(--e34) var(--e34);
+  /* la colline du bas remonte, pour porter la phrase */
+  .c4 {
+    transform: translateY(-112px);
+  }
+  .ciel .pensee {
+    font-size: 34px;
   }
   header {
     padding-inline: var(--e34);
     max-width: 1080px;
     margin: auto;
-  }
-  .pensee {
-    justify-self: start;
   }
   /* Les fenêtres s'ouvrent au centre. */
   dialog {

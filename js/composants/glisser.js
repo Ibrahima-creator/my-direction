@@ -30,6 +30,8 @@ document.addEventListener(
 document.addEventListener(
   'touchmove',
   (e) => {
+    /* une tâche est en train d'être déplacée : ce n'est pas un retour */
+    if (document.documentElement.classList.contains('deplace')) glisse = null;
     if (!glisse) return;
     const dx = e.touches[0].clientX - glisse.x,
       dy = Math.abs(e.touches[0].clientY - glisse.y);
