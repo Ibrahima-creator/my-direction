@@ -114,6 +114,11 @@
     padding-inline: var(--e8);
     font-size: 14.5px;
   }
+  /* les six durées tiennent sur une ligne, sans défiler */
+  [data-goutte='buts'] > button {
+    padding-inline: var(--e3);
+    font-size: 14px;
+  }
 }
 /* La personne a demandé moins d'animations dans ses réglages : on les coupe toutes. */
 @media (prefers-reduced-motion: reduce) {

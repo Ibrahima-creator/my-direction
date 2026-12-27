@@ -4,7 +4,6 @@
    ===================================================================== */
 import { DEPART } from '../contenu/depart.js';
 import { moderniser } from './anciennes.js';
-import { auj } from './dates.js';
 
 /* S (comme « sauvegarde ») : tout ce qui est gardé, tâches, buts, projets… */
 export let S = moderniser(DEPART());
@@ -14,7 +13,7 @@ export const remplacerDonnees = (donnees) => {
   S = moderniser(donnees);
 };
 /* vue : ce qui est affiché en ce moment, comme un filtre. Ce n'est pas gardé. */
-export const vue = { conseils: '', buts: 'tout', evo: '', projets: 'Tous', carte: 0, reponse: false, pas: 1, mois: 0, jour: auj(), agenda: 'semaine', lecture: 'articles', recap: null };
+export const vue = { conseils: '', buts: 'long', evo: '', projets: 'Tous', carte: 0, reponse: false, pas: 1, mois: 0, lecture: 'articles', recap: null };
 /* Est-ce une fiche { … }, et non une liste, un texte ou rien ? */
 export const estObjet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 /* Transformer le texte rangé en données. Rien de rangé : null. Texte illisible : une erreur.

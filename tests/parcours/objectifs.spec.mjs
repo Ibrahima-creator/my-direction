@@ -94,7 +94,10 @@ test('mettre en pause, puis reprendre : rien n’est perdu', async ({ page }) =>
   await toucher(page, 'pauseBut', id);
   const pause = page.locator('.carte', { has: page.getByRole('heading', { name: 'En pause', exact: true }) });
   await expect(pause).toContainText('Apprendre le Coran');
-  await expect(page.locator('.carte.demi')).not.toContainText(['250 versets']);
+  await expect(page.locator('#duree')).not.toContainText('Apprendre le Coran');
+  await toucher(page, 'vueButs', 'trois');
+  await expect(page.locator('#duree')).not.toContainText('250 versets');
+  await toucher(page, 'vueButs', 'long');
   expect((await donnees(page)).taches).toEqual(avant.taches);
   await pause.locator('button').first().click();
   await expect(page.locator('#feuille [data-a="placerBut"]')).toHaveCount(0);
@@ -119,6 +122,7 @@ test('supprimer un objectif garde les tâches reliées', async ({ page }) => {
 test('un nombre mal écrit est signalé avant d’enregistrer', async ({ page }) => {
   await passerAccueil(page);
   await aller(page, 'objectifs');
+  await toucher(page, 'vueButs', 'mois');
   await toucher(page, 'nouveauBut', 'mois');
   await page.fill('#t', 'Lire');
   await page.fill('#combien', 'beaucoup');

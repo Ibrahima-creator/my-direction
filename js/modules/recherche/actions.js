@@ -18,7 +18,8 @@ document.addEventListener('input', (e) => {
       ...classees().map((x) => [x.t, x.id, 'ouvrirTache', x.statut === 'faite' ? 'Terminée' : 'Annulée']),
       ...S.habitudes.map((x) => [x.t, 'semaine']),
       ...S.chaines.map((x) => [x.t, 'videos']),
-      ...S.buts.map((x) => [x.t, 'objectifs']),
+      /* un objectif s'ouvre aussi directement : sa durée n'est peut-être pas celle qui est affichée */
+      ...S.buts.map((x) => [x.t, x.id, 'ouvrirBut']),
       ...S.projets.map((x) => [x.t, 'projets']),
       ...S.apprendre.ressources.map((x) => [x[1], 'apprendre']),
       ...ARTICLES.map((a) => [a.t, 'conseil-' + a.id]),

@@ -66,7 +66,7 @@ Chaque dossier de `js/modules/` contient jusqu'à trois sortes de fichiers : `re
 | `journee/` | L'Accueil, la ligne du temps, le minuteur, le bilan du soir. |
 | `taches/` | La liste unique des tâches : ajouter, reporter, annuler, et la fiche de chaque tâche (`fiche.js`). |
 | `ecrire/` | « Écrire mes tâches », en cinq étapes. |
-| `direction/` | Les objectifs, les projets, l'agenda. |
+| `direction/` | Les objectifs par durée, les projets, le calendrier. |
 | `habitudes/` | Les routines. |
 | `apprendre/` | Les étapes, les articles et livres, les vidéos. |
 | `progression/` | La progression de la semaine. |
@@ -133,6 +133,8 @@ npm test
 - [x] Déplacer une tâche en la glissant, en liste simple ou par heure
 - [x] « Liste simple » (sans les heures) en premier, puis « Par heure »
 - [x] **Refonte visuelle Aurora Luxe** : nouvelle palette premium indigo-violet-cyan, verre Liquid Glass amélioré, design SaaS moderne
+- [x] Objectifs par durée : de l'année au jour, une seule liste à la fois, calendrier au-dessus du mois, sept jours dans la semaine
+- [x] « Combien de fois par semaine ? » : un objectif crée sa routine et se place dans les journées
 - [x] Lot 3 : une seule sorte de tâche, « À reprendre », reporter et annuler sans rien perdre
 - [x] Lot 4 : objectifs avec « où j'en suis », pause, « Ajouter à ma journée » et suppression sans restes
 

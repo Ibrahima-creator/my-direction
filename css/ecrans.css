@@ -337,8 +337,23 @@ li + li > .coche {
 .signe .ic {
   width: 19px;
 }
-/* Mes quatre évolutions, dans Objectifs. */
-.evolutions {
+/* La barre et le pourcentage d'un objectif, sous son texte. */
+.mesure {
+  display: flex;
+  align-items: center;
+  gap: var(--e8);
+  padding-top: var(--e5);
+}
+.mesure .jauge {
+  flex: 1;
+}
+.mesure small {
+  min-width: 34px;
+  text-align: right;
+}
+/* Mes quatre évolutions et la barre des durées, dans Objectifs. */
+.evolutions,
+.durees {
   display: grid;
   gap: var(--e13);
 }
@@ -426,11 +441,7 @@ li + li > .coche {
   display: grid;
   gap: var(--e13);
 }
-/* Le jour touché dans l'agenda : séparé des jours par une ligne fine. */
-.dujour {
-  padding-top: var(--e13);
-  border-top: 1px solid var(--trait);
-}
+/* La fiche d'un jour, ouverte depuis le calendrier. */
 .dujour .coche > span:nth-of-type(2) {
   flex: 1;
 }
@@ -802,23 +813,19 @@ details .lig {
   border-radius: 50%;
   background: var(--plein);
 }
-/* aujourd'hui : un contour ; le jour choisi : rempli */
-.cal .auj {
-  box-shadow: inset 0 0 0 1.75px var(--accent);
-  font-weight: 800;
-}
-.cal [aria-pressed='true'] {
+/* aujourd'hui : rempli */
+.cal [aria-current] {
   background: var(--plein);
   color: var(--surplein);
 }
-.cal [aria-pressed='true'] i {
+.cal [aria-current] i {
   background: var(--surplein);
 }
 /* La semaine : le nom du jour est dans la case, donc la case est plus haute. */
 .jours button {
   min-height: 72px;
 }
-.cal [aria-pressed='true'] small {
+.cal [aria-current] small {
   color: inherit;
 }
 .mois::first-letter {

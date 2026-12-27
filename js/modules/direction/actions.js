@@ -3,7 +3,7 @@
    ===================================================================== */
 import { EVOLUTIONS } from '../../contenu/depart.js';
 import { net, pct } from '../../noyau/outils.js';
-import { auj, dans, jolieDate, plusJours } from '../../noyau/dates.js';
+import { auj, dans, jolieDate } from '../../noyau/dates.js';
 import { S, sansId, vue } from '../../noyau/etat.js';
 import { garder } from '../../noyau/donnees.js';
 import { ACTIONS, ENVOIS, SUPPRIMABLES } from '../../noyau/registres.js';
@@ -16,13 +16,17 @@ import { ajouterTache, deplacer, estAFaire, quand, trouverTache } from '../tache
 import { choixQuand, jourChoisi } from '../taches/ecran.js';
 import { direPlace } from '../taches/actions.js';
 import {
-  accorder, aPlacer, avancee, avanceeCourte, avancer, but, dateDe, decouper, descendants, dureeDe, DUREES, enCours, enleverBut, enPause, enTache, etapesDe,
-  lireQuantite, noterFait, parents, partPour, QUANTITE, rythme,
+  accorder, aPlacer, avancee, avanceeCourte, avancer, but, creerRoutine, dateDe, decouper, descendants, dureeDe, DUREES, enCours, enleverBut, enPause, enTache, etapesDe,
+  lireQuantite, noterFait, parents, partPour, QUANTITE, rythme, titrePart,
 } from './regles.js';
+import { detailJour } from './calendrier.js';
 
 /* Le champ « 1000 versets ». Il doit commencer par un nombre. */
 const champCombien = (valeur) =>
   champ('combien', 'Combien en tout ? (facultatif)', valeur, `placeholder="Exemple : 1000 versets, 12 livres" maxlength="50" autocomplete="off" pattern="${QUANTITE}" title="Commence par un nombre, comme 1000 versets"`);
+/* « Combien de fois par semaine ? » : l'application ne peut pas le deviner, alors elle le demande. */
+const champFois = () =>
+  `<label for="fois">Combien de fois par semaine ?<select id="fois" name="fois"><option value="">Je ne sais pas encore</option>${[1, 2, 3, 4, 5, 6, 7].map((n) => `<option value="${n}">${n === 7 ? 'Tous les jours' : n + ' fois'}</option>`).join('')}</select></label><p class="p">Si tu choisis, l’objectif se place tout seul dans tes journées.</p>`;
 
 Object.assign(ACTIONS, {
   /* — Les objectifs : filtrer par durée ou par évolution, cocher. */
@@ -119,11 +123,12 @@ ${R.length ? `<div><h2>Les routines qui m’y mènent</h2>${R.map((h) => `<p sty
     formulaire(
       'but',
       parent ? 'Nouvelle étape' : 'Nouvel objectif',
-      champ('t', 'Quel objectif ?', part, 'required maxlength="90" autocomplete="off"') +
+      champ('t', 'Quel objectif ?', n ? titrePart(g, n) : '', 'required maxlength="90" autocomplete="off"') +
         champ('date', 'Pour quand ?', dateDe(h), 'type="date"') +
         (parent ? '' : choixEvo('men')) +
         champCombien(part) +
-        (h === 'semaine' || part ? '' : '<p class="p">Avec un nombre, l’objectif est découpé pour toi, jusqu’à la semaine.</p>'),
+        (h === 'semaine' || part ? '' : '<p class="p">Avec un nombre, l’objectif est découpé pour toi, jusqu’à la semaine.</p>') +
+        (parent ? '' : champFois()),
       'Ajouter',
     );
     return false;
@@ -181,31 +186,27 @@ ${R.length ? `<div><h2>Les routines qui m’y mènent</h2>${R.map((h) => `<p sty
     );
     return false;
   },
-  /* — Le calendrier : toucher un jour, changer de mois, placer ou enlever une date. */
-  calJour(id) {
-    vue.jour = id;
-  },
-  vueAgenda(id) {
-    vue.agenda = id;
-    vue.mois = (+vue.jour.slice(0, 4) - new Date().getFullYear()) * 12 + +vue.jour.slice(5, 7) - 1 - new Date().getMonth();
-  },
-  calSemaine(id) {
-    vue.jour = plusJours(vue.jour, +id);
+  /* — Le calendrier : toucher un jour ouvre sa fiche ; changer de mois, placer ou enlever une date. */
+  calJour(jour) {
+    ouvrir(detailJour(jour));
+    return false;
   },
   calMois(id) {
     vue.mois += +id;
   },
   calAuj() {
     vue.mois = 0;
-    vue.jour = auj();
   },
+  /* id vaut « 2026-12-30.p1 » : une tâche de « Plus tard » reçoit ce jour. */
   calPlacer(id) {
-    /* une tâche de « Plus tard » reçoit un jour */
-    deplacer(trouverTache(id), vue.jour);
-    dire('Prévue le ' + jolieDate(vue.jour) + '.');
+    const [jour, ref] = id.split('.');
+    deplacer(trouverTache(ref), jour);
+    fermer();
+    dire('Prévue le ' + jolieDate(jour) + '.');
   },
   calRetirer(id) {
     trouverTache(id).date = '';
+    fermer();
     dire('Date limite enlevée. La tâche reste dans ta liste.');
   },
 });
@@ -243,10 +244,14 @@ Object.assign(ENVOIS, {
     const id = 'b' + Date.now().toString(36),
       e = but(vue.parent)?.e || f.evo || 'men',
       q = lireQuantite(f.combien);
-    S.buts.push({ id, h: vue.duree, e, t, but: vue.parent, date: f.date, ...q });
+    const g = { id, h: vue.duree, e, t, but: vue.parent, date: f.date, ...q };
+    S.buts.push(g);
+    /* un nombre de fois a été choisi : une routine reliée à lui, posée sur les bons jours */
+    const routine = +f.fois ? creerRoutine(g, +f.fois) : null,
+      enPlus = routine ? ` « ${routine.t} » est dans Mes routines.` : '';
     /* une étape qui compte la même chose que son objectif fait déjà partie d'un découpage */
     if (!q || but(vue.parent)?.u === q.u) {
-      dire(vue.parent ? 'Étape ajoutée.' : 'Objectif ajouté.');
+      dire((vue.parent ? 'Étape ajoutée.' : 'Objectif ajouté.') + enPlus);
       return;
     }
     /* un nombre a été donné : une étape par durée plus courte, jamais après la fin de l'objectif */
@@ -256,13 +261,13 @@ Object.assign(ENVOIS, {
         id: `${id}-${x.h}`,
         h: x.h,
         e,
-        t: accorder(x.nb, q.u),
+        t: titrePart(g, x.nb),
         but: id,
         date: f.date && f.date < dateDe(x.h) ? f.date : dateDe(x.h),
         nb: x.nb,
         u: q.u,
       });
-    dire(E.length ? 'Ton objectif est découpé. Touche-le pour voir ses étapes.' : 'Objectif ajouté.');
+    dire((E.length ? 'Ton objectif est découpé. Touche-le pour voir ses étapes.' : 'Objectif ajouté.') + enPlus);
   },
   avancee(f) {
     const g = but(vue.but);

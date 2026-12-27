@@ -1,4 +1,4 @@
-/* Les tâches d'abord sur l'Accueil, leur petite description, et les objectifs du plus proche au plus lointain. */
+/* Les tâches d'abord sur l'Accueil, leur petite description, et les objectifs par durée, de l'année au jour. */
 import { test, expect, toucher, valider, donnees, interroger, passerAccueil, aller, rouvrir } from './outils.mjs';
 
 test('l’Accueil : la bannière avec le conseil, la journée, puis « Besoin d’ajuster »', async ({ page }) => {
@@ -104,15 +104,72 @@ test('un objectif de 1000 versets est découpé jusqu’à aujourd’hui', async
   expect((await donnees(page)).buts.some((x) => x.id === id || x.but === id)).toBe(false);
 });
 
-test('les objectifs vont du plus proche au plus lointain, et se filtrent', async ({ page }) => {
+test('une durée touchée, une seule liste : de l’année au jour', async ({ page }) => {
   await passerAccueil(page);
   await aller(page, 'objectifs');
-  const titres = () => page.locator('#contenu .carte.demi h2').allInnerTexts();
-  expect(await titres()).toEqual(['Aujourd’hui', 'Cette semaine', 'Ce mois-ci', 'Dans 3 mois', 'Dans 6 mois', 'Cette année']);
+  expect(await page.locator('[data-a="vueButs"]').allInnerTexts()).toEqual(['Année', '6 mois', '3 mois', 'Mois', 'Semaine', 'Jour']);
+  const bloc = page.locator('#duree');
+  for (const [h, titre] of [['long', 'Cette année'], ['six', 'Dans 6 mois'], ['trois', 'Dans 3 mois'], ['mois', 'Ce mois-ci'], ['semaine', 'Cette semaine'], ['jour', 'Aujourd’hui']]) {
+    /* la page s'ouvre sur l'année, sans rien toucher */
+    if (h !== 'long') await toucher(page, 'vueButs', h);
+    await expect(bloc.locator('h2')).toHaveText([titre]);
+    /* le calendrier seulement pour le mois, les sept jours seulement pour la semaine */
+    await expect(page.locator('.cal button')).toHaveCount({ mois: 31, semaine: 7 }[h] || 0);
+  }
   await toucher(page, 'vueButs', 'mois');
-  expect(await titres()).toEqual(['Ce mois-ci']);
+  await expect(bloc).toContainText('Pour : Obtenir mon diplôme');
   await toucher(page, 'filtreEvo', 'phy');
-  await expect(page.locator('#contenu .carte.demi .double')).toHaveCount(1);
+  await expect(bloc.locator('.double')).toHaveCount(1);
   await toucher(page, 'filtreEvo', 'phy');
-  expect(await page.locator('#contenu .carte.demi .double').count()).toBeGreaterThan(1);
+  expect(await bloc.locator('.double').count()).toBeGreaterThan(1);
+});
+
+test('le calendrier est au-dessus du mois, et un jour touché reçoit une tâche', async ({ page }) => {
+  await passerAccueil(page);
+  await aller(page, 'objectifs');
+  await toucher(page, 'vueButs', 'mois');
+  const haut = async (l) => (await l.boundingBox()).y;
+  expect(await haut(page.locator('.cal'))).toBeLessThan(await haut(page.locator('#duree')));
+  await toucher(page, 'calMois', '1');
+  await toucher(page, 'calJour', '2027-01-06');
+  await expect(page.locator('#dujour')).toContainText('6 janvier');
+  await toucher(page, 'planifier', 'jour.2027-01-06');
+  await page.fill('#t', 'Rendre le dossier');
+  await valider(page);
+  expect((await donnees(page)).taches.at(-1)).toMatchObject({ t: 'Rendre le dossier', jour: '2027-01-06' });
+  await toucher(page, 'calAuj');
+  await expect(page.locator('.mois')).toHaveText(/décembre 2026/i);
+  /* la semaine montre ses dates et ses jours dans le même bloc */
+  await toucher(page, 'vueButs', 'semaine');
+  await expect(page.locator('#duree .cal [aria-current]')).toContainText('28');
+  await toucher(page, 'nouveauBut', 'semaine');
+  await page.fill('#t', 'Ranger mes papiers');
+  await valider(page);
+  await expect(page.locator('#duree')).toContainText('Ranger mes papiers');
+});
+
+test('lire 12 livres, 5 fois par semaine : la lecture se place dans les journées', async ({ page }) => {
+  await passerAccueil(page);
+  await aller(page, 'objectifs');
+  await toucher(page, 'nouveauBut', 'long');
+  await page.fill('#t', 'Lire 12 livres');
+  await page.fill('#combien', '12 livres');
+  await page.selectOption('#fois', '5');
+  await valider(page);
+  const s = await donnees(page),
+    { id } = s.buts.find((x) => x.t === 'Lire 12 livres');
+  expect(s.buts.filter((x) => x.but === id).map((x) => x.t)).toEqual(['Lire 1 livre', 'Lire 3 livres', 'Lire 6 livres']);
+  const r = s.habitudes.find((x) => x.but === id);
+  expect(r).toMatchObject({ t: 'Lire des livres', e: 'men', j: '1111100' });
+  const bloc = page.locator('#duree');
+  await toucher(page, 'vueButs', 'mois');
+  await expect(bloc).toContainText('Lire 1 livre');
+  await expect(bloc).toContainText('Pour : Lire 12 livres');
+  await toucher(page, 'vueButs', 'jour');
+  await toucher(page, 'fait', r.id);
+  await toucher(page, 'vueButs', 'semaine');
+  await expect(bloc).toContainText('Lire des livres, 5 fois');
+  await expect(bloc).toContainText('1 sur 5');
+  await aller(page, 'accueil');
+  await expect(page.locator('#journee')).toContainText('Lire des livres');
 });

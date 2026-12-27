@@ -29,11 +29,10 @@ Object.assign(ACTIONS, {
     dire('C’est noté : elle passe en premier.');
   },
   /* — Ajouter une tâche. Le même formulaire partout. Depuis l'Accueil (« auj »), le jour proposé est aujourd'hui.
-     Depuis un objectif (« but.g1 »), la tâche garde le lien avec lui. */
+     Depuis un objectif (« but.g1 »), la tâche garde le lien avec lui. Depuis le calendrier (« jour.2026-12-30 »), c'est ce jour-là. */
   planifier(id = '') {
     const but = id.startsWith('but.') ? id.slice(4) : '';
-    if (id) vue.jour = auj();
-    formulaire('planifier', 'Ajouter une tâche', champsTache({ jour: vue.jour < auj() ? auj() : vue.jour, min: 30, but }), 'Ajouter');
+    formulaire('planifier', 'Ajouter une tâche', champsTache({ jour: id.startsWith('jour.') ? id.slice(5) : auj(), min: 30, but }), 'Ajouter');
     return false;
   },
   /* — « Reporter » : choisir un autre moment, ou annuler. Au troisième report, on propose aussi de réduire. */
@@ -100,7 +99,6 @@ Object.assign(ENVOIS, {
       /* une tâche reliée à un objectif prend son évolution, sinon on la devine */
       x = ajouterTache({ t, note: f.note.trim(), min: +f.m, jour, ...(but ? { e: but.e, but: but.id } : {}) });
     if (f.h && jour) S.heures[x.id] = f.h;
-    if (jour) vue.jour = jour;
     direPlace(x);
   },
   autreJour(f) {

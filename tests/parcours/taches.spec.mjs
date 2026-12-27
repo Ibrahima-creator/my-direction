@@ -26,10 +26,9 @@ test('ajouter pour aujourd’hui, demain, un autre jour ou plus tard : seul le t
   expect([(await tache(page, 'Pour demain')).jour, (await tache(page, 'Un jour peut-être')).jour, (await tache(page, 'À une date')).jour]).toEqual(['2026-12-29', '', '2027-01-04']);
   await aller(page, 'progression');
   await expect(page.locator('#contenu')).toContainText('Un jour peut-être');
-  /* l'agenda s'ouvre sur le dernier jour choisi */
+  /* toucher un jour de la semaine ouvre sa fiche */
   await aller(page, 'objectifs');
-  await expect(page.locator('#dujour')).toContainText('À une date');
-  await toucher(page, 'calAuj');
+  await toucher(page, 'vueButs', 'semaine');
   await toucher(page, 'calJour', '2026-12-29');
   await expect(page.locator('#dujour')).toContainText('Pour demain');
 });

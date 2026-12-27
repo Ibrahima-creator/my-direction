@@ -71,6 +71,7 @@ test('changer une tâche supprimée ailleurs : l’application prévient au lieu
   await planifier(page, 'Bientôt supprimée');
   const { id } = (await donnees(page)).taches.at(-1);
   await aller(page, 'objectifs');
+  await toucher(page, 'vueButs', 'jour');
   await toucher(page, 'ouvrirTache', id);
   await toucher(page, 'modifierTache', id);
   await changerEnSilence(page, 's.taches = []');
