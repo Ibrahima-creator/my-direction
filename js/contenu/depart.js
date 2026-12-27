@@ -33,9 +33,11 @@ export const DEPART = () => ({
      le thème (vide = automatique). accueilli : 1 quand l'accueil de départ est passé. */
   nom: '',
   accueilli: 0,
-  /* LA LIGNE DU TEMPS. vueJour : ligne ou liste. heures : l'heure choisie pour chaque tâche (son id : 'HH:MM').
+  /* LA LIGNE DU TEMPS. vueJour : liste (simple) ou ligne (par heure). heures : l'heure choisie pour chaque tâche (son id : 'HH:MM').
      decale : les heures changées pour aujourd'hui seulement, après un retard. */
-  vueJour: 'ligne',
+  vueJour: 'liste',
+  /* listeDabord : la liste simple a déjà été montrée en premier (voir noyau/anciennes.js) */
+  listeDabord: 1,
   reveil: '06:30',
   coucher: '22:30',
   heures: {

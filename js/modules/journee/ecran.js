@@ -55,7 +55,7 @@ export const ligneDuTemps = () => {
       passe = x.fin <= M && !ok;
     const li =
       vide(bout, x.debut) +
-      `<li class="${ok ? 'fait' : encours ? 'encours' : ''}" style="--c:var(--${x.e});--h:${Math.min(144, Math.max(46, Math.round(34 + x.min * 0.7)))}px"><time>${enHeure(x.debut)}</time><span class="pilule">${ic(EVOLUTIONS[x.e].icone)}</span><button data-a="ouvrirTache" data-id="${x.id}"><small>${heures(x.min)}, jusqu’à ${enHeure(x.fin)}</small><b>${net(x.t)}</b>${marque(x)}${ok ? '' : ligneReport(x)}${encours ? '<small class="date proche">En ce moment</small>' : passe ? '<small>Heure passée</small>' : ''}</button><button class="rond-ok" data-a="fait" data-id="${x.id}" aria-pressed="${ok}" aria-label="${net(x.t)}, ${ok ? 'fait' : 'à faire'}">${ic('ok')}</button></li>`;
+      `<li class="${ok ? 'fait' : encours ? 'encours' : ''}" data-placee style="--c:var(--${x.e});--h:${Math.min(144, Math.max(46, Math.round(34 + x.min * 0.7)))}px"><time>${enHeure(x.debut)}</time><span class="pilule">${ic(EVOLUTIONS[x.e].icone)}</span><button data-a="ouvrirTache" data-id="${x.id}"><small>${heures(x.min)}, jusqu’à ${enHeure(x.fin)}</small><b>${net(x.t)}</b>${marque(x)}${ok ? '' : ligneReport(x)}${encours ? '<small class="date proche">En ce moment</small>' : passe ? '<small>Heure passée</small>' : ''}</button><button class="rond-ok" data-a="fait" data-id="${x.id}" aria-pressed="${ok}" aria-label="${net(x.t)}, ${ok ? 'fait' : 'à faire'}">${ic('ok')}</button></li>`;
     /* « Maintenant » pendant une tâche déjà cochée : on le montre juste après */
     const apres = ok && M >= x.debut && M < x.fin && M >= bout ? ici : '';
     bout = Math.max(bout, x.fin);
@@ -68,7 +68,7 @@ ${A.length ? `<div class="sansdate"><h2>Sans heure</h2>${A.map((x) => `<div clas
 </div>`;
 };
 
-/* La même journée en liste : ce qui reste à faire, dans l'ordre des heures, puis ce qui est fait. */
+/* LA LISTE SIMPLE : les mêmes tâches, dans le même ordre, sans les heures. Ce qui est fait passe en bas. */
 const listeDuJour = () => {
   const rang = (x) => (estFait(x.id) ? 1e5 : 0) + (x.debut ?? 1e4);
   return `<div>${tachesDuJour()
@@ -77,7 +77,7 @@ const listeDuJour = () => {
       ligneDouble('ouvrirTache', 'fait', {
         ...x,
         ok: estFait(x.id),
-        avant: x.debut === null ? '' : enHeure(x.debut),
+        placee: x.debut !== null,
         sous: heures(x.min),
         plus: marque(x) + (estFait(x.id) ? '' : ligneReport(x)) + ligneDate(x),
       }),
@@ -110,7 +110,7 @@ Object.assign(ECRANS, {
 <p class="pensee"><span>J'avance chaque jour, à mon rythme.</span>${MARCHEUR}</p></div></div>
 ${reprise()}<section class="carte demi" id="journee"><h2>Ma journée</h2>
 ${S.mode === 'normal' ? '' : allegee}${progres}${T.length ? '' : vide}
-${goutte('vueJour', [['ligne', 'Heure par heure'], ['liste', 'Liste']], S.vueJour, 'vueJour')}
+${goutte('vueJour', [['liste', 'Liste simple'], ['ligne', 'Par heure']], S.vueJour, 'vueJour')}
 ${S.glisse || tachesDuJour().filter((x) => !estFait(x.id)).length < 2 ? '' : '<p class="p">Pour déplacer une tâche, garde le doigt dessus, puis glisse-la.</p>'}
 ${S.vueJour === 'ligne' ? ligneDuTemps() : listeDuJour()}
 <button class="verre large" data-a="gererTaches">${ic('plume')}Ajouter ou modifier mes tâches</button></section>

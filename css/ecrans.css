@@ -147,7 +147,8 @@ main > * {
   gap: var(--e3);
   min-height: 44px;
   max-width: 250px;
-  margin-top: var(--e13);
+  /* au milieu, entre la date et la phrase */
+  margin-block: auto;
   color: var(--texte);
 }
 .conseil small {
@@ -195,7 +196,6 @@ main > * {
   display: flex;
   align-items: flex-end;
   gap: var(--e8);
-  margin-top: auto;
   padding-top: var(--e13);
   font: 700 23px/1 Caveat, cursive;
   color: #fff;

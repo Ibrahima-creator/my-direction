@@ -50,7 +50,7 @@ Object.assign(ACTIONS, {
       } else S.decale.heures[k] = H[k];
     }
     const n = Object.keys(H).length - 1;
-    dire(`Déplacée à ${H[id]}.${n ? (n > 1 ? ` ${n} autres tâches sont décalées.` : ' Une autre tâche est décalée.') : ''}`);
+    dire(`Déplacée. Elle commence à ${H[id]}.${n ? (n > 1 ? ` ${n} autres tâches sont décalées.` : ' Une autre tâche est décalée.') : ''}`);
   },
   nuit() {
     formulaire(

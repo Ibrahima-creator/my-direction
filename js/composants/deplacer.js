@@ -29,7 +29,7 @@ const prendre = () => {
 /* Les lignes où l'on peut se poser : celles qui ont une heure et ne sont pas la ligne prise. */
 const placesLibres = () =>
   [...document.querySelectorAll('#journee .temps li,#journee .double')].filter(
-    (l) => l !== p.ligne && idDe(l) && /\d/.test(l.querySelector('time')?.textContent || ''),
+    (l) => l !== p.ligne && idDe(l) && 'placee' in l.dataset,
   );
 /* La ligne suit le doigt, et le trait se place entre les deux voisines les plus proches. */
 function suivre() {
@@ -97,7 +97,7 @@ document.addEventListener('pointerdown', (e) => {
   /* ses voisines d'aujourd'hui, si elle a déjà une heure */
   const L = placesLibres(),
     ici = L.findIndex((l) => ligne.compareDocumentPosition(l) & Node.DOCUMENT_POSITION_FOLLOWING);
-  p.voisines = /\d/.test(ligne.querySelector('time')?.textContent || '') ? [L[ici < 0 ? L.length - 1 : ici - 1], ici < 0 ? undefined : L[ici]] : [];
+  p.voisines = 'placee' in ligne.dataset ? [L[ici < 0 ? L.length - 1 : ici - 1], ici < 0 ? undefined : L[ici]] : [];
   if (!L.length) return void (p = null);
   if (doigt)
     p.minute = setTimeout(() => {
