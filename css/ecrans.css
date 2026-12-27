@@ -268,7 +268,56 @@ li + li > .coche {
   background: light-dark(#ffc6a8b3, #f0787259);
   color: light-dark(#7c2430, #fff);
 }
-/* Le bloc coloré « L'essentiel d'abord ». */
+/* UNE LIGNE À DEUX GESTES : l'heure, l'icône, le texte (il ouvre la fiche), le rond à cocher. */
+.double {
+  display: flex;
+  align-items: center;
+  gap: var(--e8);
+  min-height: 55px;
+  padding: var(--e5) 0;
+}
+.double + .double {
+  border-top: 1px solid var(--trait);
+}
+.double time {
+  flex: none;
+  width: 44px;
+  font-size: 13px;
+  color: var(--doux);
+  font-variant-numeric: tabular-nums;
+}
+.double > button:not(.rond-ok) {
+  flex: 1;
+  min-height: 44px;
+  display: grid;
+  align-content: center;
+}
+.double b {
+  font-weight: 650;
+}
+.double .rond-ok {
+  flex: none;
+}
+/* Une petite icône à la couleur de l'évolution (--c). */
+.signe {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--c);
+  background: color-mix(in srgb, var(--c) 18%, transparent);
+}
+.signe .ic {
+  width: 19px;
+}
+/* Mes quatre évolutions, dans Objectifs. */
+.evolutions {
+  display: grid;
+  gap: var(--e13);
+}
+/* Un bloc coloré, comme « Tout est rangé ». */
 .un {
   background: linear-gradient(150deg, light-dark(#ffd6c2cc, #a5485a80), light-dark(#f4bccbb3, #77417e80));
 }
@@ -343,11 +392,6 @@ li + li > .coche {
 }
 .progres p {
   flex: 1;
-}
-/* L'essentiel, dans le même bloc que l'énergie du jour. */
-.essentiel {
-  display: grid;
-  gap: var(--e3);
 }
 .liste,
 .dujour {
@@ -503,7 +547,7 @@ details .lig {
   width: 17px;
 }
 /* échelle d'un objectif */
-/* Chaque marche, de « À terme » à « Cette semaine ». */
+/* Chaque marche, d'aujourd'hui jusqu'à l'objectif. */
 .ech li {
   position: relative;
   padding: 0 0 var(--e13) var(--e34);
@@ -532,7 +576,8 @@ details .lig {
 .ech li:last-child::after {
   display: none;
 }
-.ech b {
+.ech b,
+.ech li > small {
   display: block;
 }
 /* semaine et progression */

@@ -212,6 +212,11 @@ textarea {
   line-height: 1.7;
   resize: vertical;
 }
+/* Une petite description : deux lignes suffisent. */
+textarea.court {
+  min-height: var(--e89);
+  line-height: 1.5;
+}
 /* Le texte d'exemple affiché dans un champ vide. */
 ::placeholder {
   color: var(--doux);

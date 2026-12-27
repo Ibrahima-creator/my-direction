@@ -55,7 +55,7 @@ export function dessiner(touche) {
     {
       semaine: 'objectifs',
       videos: 'apprendre',
-      progression: 'accueil',
+      progression: 'objectifs',
       ecrire: 'accueil',
       bienvenue: 'accueil',
       conseils: 'apprendre',

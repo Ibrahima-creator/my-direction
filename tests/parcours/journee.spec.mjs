@@ -12,7 +12,7 @@ test('première visite : cinq questions, puis la journée est prête', async ({ 
   await page.fill('#arrT0', 'Rendre mon devoir');
   await page.fill('#arrT1', '<img src=x onerror=alert(1)>');
   await toucher(page, 'arrPlus');
-  await expect(page.locator('.essentiel')).toContainText('Rendre mon devoir');
+  await expect(page.locator('#journee')).toContainText('Rendre mon devoir');
   /* un texte qui ressemble à du code reste un texte */
   await expect(page.locator('#contenu img')).toHaveCount(0);
   expect((await donnees(page)).nom).toBe('Test');
@@ -54,10 +54,12 @@ test('le bilan du soir pose l’essentiel de demain', async ({ page }) => {
   await page.fill('#d', 'Appeler Paul');
   await valider(page);
   await rouvrir(page, '2026-12-29T09:00:00');
-  await expect(page.locator('.essentiel')).toContainText('Appeler Paul');
+  /* la tâche choisie la veille porte la marque « La plus importante » */
+  await expect(page.locator('button', { has: page.locator('.premiere') })).toContainText('Appeler Paul');
   expect((await donnees(page)).bilans).toEqual([{ d: '2026-12-28', t: 'Leçon du jour' }]);
   /* et le minuteur marche sur cette tâche planifiée */
-  await toucher(page, 'lancer');
+  await toucher(page, 'ouvrirTache', (await donnees(page)).planifies[0].id);
+  await toucher(page, 'lancerLigne');
   await expect(page.locator('#minuteur')).toContainText('Appeler Paul');
   await toucher(page, 'finir');
   expect(await interroger(page, () => estFait(S.planifies[0].id))).toBe(true);
@@ -149,7 +151,7 @@ test('glisser vers la droite recule d’une étape, puis quitte l’écran', asy
   await glisser();
   await expect(page.locator('#tx')).toBeVisible();
   await glisser();
-  await expect(page.locator('.essentiel')).toBeVisible();
+  await expect(page.locator('#journee')).toBeVisible();
   /* une fenêtre ouverte se ferme d'abord */
   await toucher(page, 'profil');
   await glisser();

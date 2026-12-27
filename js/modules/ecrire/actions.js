@@ -102,7 +102,7 @@ Object.assign(ACTIONS, {
       } else {
         S.buts.push(
           x.k === 'l'
-            ? { id, h: 'long', e: x.e, t: x.t, ech: [x.t, '', '', '', x.act] }
+            ? { id, h: 'long', e: x.e, t: x.t }
             : { id, h: 'mois', e: x.e, t: x.t },
         );
         recap[x.k === 'l' ? 'long' : 'mois'].push(x.t);
@@ -118,7 +118,7 @@ Object.assign(ACTIONS, {
     vue.pas = 1;
     /* le récapitulatif dit où retrouver chaque idée, en haut des Objectifs */
     vue.recap = [
-      ['Long terme', recap.long],
+      ['Cette année', recap.long],
       ['Ce mois-ci', recap.mois],
       ['Cette semaine', recap.semaine],
       ['Mes routines', recap.routine],

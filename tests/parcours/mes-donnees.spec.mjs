@@ -25,7 +25,11 @@ const remplir = async (page) => {
   await rouvrir(page, '2026-12-29T09:00:00');
   await interroger(page, () => {
     ACTIONS.essayer(ARTICLES[0].id);
-    ENVOIS.priorite({ t: 'Avec une date', evo: 'emo', m: '25', date: '2027-01-02' });
+    nouvellePriorite('Avec une date', 'emo', 25, '2027-01-02');
+    S.priorites[0].note = 'Une petite description';
+    S.planifies.push({ id: 'jx', t: 'Reliée', note: 'Page 12', e: 'spi', min: 15, jour: auj(), but: 'g1' });
+    S.buts.push({ id: 'bx', h: 'six', e: 'spi', t: '500 versets', but: 'g1', date: '2027-06-01', nb: 500, u: 'versets' });
+    alleger('leger');
     S.chaines.push({ t: 'Ma chaîne', l: lienYoutube('youtube.com/@nom'), d: '' });
     S.decale = { jour: auj(), heures: { p2: '12:00' } };
     ENVOIS.synthese({ t: 'Ma synthèse' });

@@ -3,13 +3,15 @@
    Il ne connaît ni l’écran ni la mémoire du navigateur : on peut l’essayer tout seul (tests/regles).
    ===================================================================== */
 import { DEPART } from '../contenu/depart.js';
+import { moderniser } from './anciennes.js';
 import { auj } from './dates.js';
 
 /* S (comme « sauvegarde ») : tout ce qui est gardé, tâches, buts, projets… */
-export let S = DEPART();
-/* Mettre d'autres données à la place : une copie importée, ou ce qu'un autre onglet a rangé. */
+export let S = moderniser(DEPART());
+/* Mettre d'autres données à la place : une copie importée, ou ce qu'un autre onglet a rangé.
+   Si elles viennent d'une ancienne version, elles prennent la forme d'aujourd'hui. */
 export const remplacerDonnees = (donnees) => {
-  S = donnees;
+  S = moderniser(donnees);
 };
 /* vue : ce qui est affiché en ce moment, comme un filtre. Ce n'est pas gardé. */
 export const vue = { conseils: '', buts: 'tout', evo: '', projets: 'Tous', carte: 0, reponse: false, pas: 1, mois: 0, jour: auj(), agenda: 'semaine', lecture: 'articles', recap: null };
