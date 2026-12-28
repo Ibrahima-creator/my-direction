@@ -570,7 +570,62 @@ details .lig {
   color: #fff;
   box-shadow: 0 4px 12px light-dark(#6366f133, #4f46e54d);
 }
-/* Les petites informations d'un projet : jalons et date. */
+/* UNE PHASE DE PROJET, dans sa fiche : une ligne avec son numéro, son nom et sa date. Un toucher la déplie. */
+.phase + .phase {
+  border-top: 1px solid var(--trait);
+}
+.phase > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--e13);
+  min-height: 55px;
+  color: inherit;
+  list-style: none;
+}
+.phase > summary::-webkit-details-marker {
+  display: none;
+}
+.phase > summary > span {
+  flex: 1;
+}
+.phase > summary small {
+  display: block;
+  font-weight: 400;
+}
+/* Phase terminée : la coche prend la place du numéro. */
+.phase > summary > .ic:first-child {
+  width: 30px;
+  padding: 0 5px;
+  flex: none;
+  color: var(--accent);
+}
+/* La flèche pointe vers le bas quand la phase est dépliée. */
+.phase > summary > .ic:last-child {
+  width: 19px;
+  flex: none;
+  color: var(--doux);
+  transition: rotate 0.2s;
+}
+.phase[open] > summary > .ic:last-child {
+  rotate: 90deg;
+}
+/* Dans le formulaire des phases : le nom, puis la date et le bouton pour enlever. */
+fieldset.phase {
+  display: grid;
+  gap: var(--e8);
+  border: 0;
+  padding: var(--e13) 0 0;
+  margin: 0;
+  min-width: 0;
+}
+fieldset.phase .lig {
+  align-items: end;
+}
+fieldset.phase .lig label {
+  flex: 1;
+  min-width: 0;
+}
+/* Les petites informations d'un projet : phase en cours et date. */
 .meta {
   display: flex;
   flex-wrap: wrap;

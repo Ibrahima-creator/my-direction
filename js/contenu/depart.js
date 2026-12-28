@@ -68,7 +68,7 @@ export const DEPART = () => ({
   /* LES TÂCHES, toutes dans la même liste. Leurs champs sont expliqués dans modules/taches/regles.js.
      jour : le jour prévu, ou '' pour « Plus tard ». date : la date limite, facultative. dans(2) = dans deux jours.
      i : importance, u : urgence, f : facilité, de 1 à 5. L'assistant s'en sert pour classer. */
-  version: 2, /* la forme de ces données : voir noyau/anciennes.js */
+  version: 3, /* la forme de ces données : voir noyau/anciennes.js */
   taches: [
     { id: 'p1', t: 'Rédiger la partie 2 du mémoire', note: 'Écrire deux pages, sans relire. Les corrections viendront après.', jour: dans(0), date: dans(2), e: 'men', min: 60, but: 'g1', i: 5, u: 5, f: 3, statut: 'afaire', reports: [] },
     { id: 'p2', t: 'Préparer mon exposé', note: '', jour: dans(0), date: dans(6), e: 'men', min: 45, but: 'g1', i: 4, u: 4, f: 3, statut: 'afaire', reports: [] },
@@ -135,7 +135,10 @@ export const DEPART = () => ({
     { id: 's3', h: 'semaine', e: 'emo', t: 'Appeler ma famille' },
   ],
   /* LES PROJETS. d : le résultat voulu, ic : l'icône, etat : En cours ou Planifié,
-     date : l'échéance (dans(60) = dans 60 jours), jalons : les étapes, avec 1 = fait et 0 = à faire. */
+     debut et date : le premier et le dernier jour (dans(60) = dans 60 jours).
+     phases : les grandes parties, avec leur dernier jour. Un projet court n'en a pas besoin.
+     jalons : les étapes, avec 1 = fait et 0 = à faire, puis le numéro de la phase.
+     À l'ouverture, noyau/anciennes.js en fait de vraies tâches. */
   projets: [
     {
       id: 'a',
@@ -143,14 +146,22 @@ export const DEPART = () => ({
       d: 'Rédiger et rendre mon mémoire.',
       ic: 'plume',
       etat: 'En cours',
+      debut: dans(-28),
       date: dans(60),
       but: 'g1',
+      phases: [
+        { id: '1', t: 'Préparer', fin: dans(-6) },
+        { id: '2', t: 'Rédiger', fin: dans(28) },
+        { id: '3', t: 'Vérifier', fin: dans(50) },
+        { id: '4', t: 'Rendre', fin: dans(60) },
+      ],
       jalons: [
-        ['Choisir le sujet', 1],
-        ['Écrire le plan', 1],
-        ['Rédiger la partie 1', 1],
-        ['Rédiger la partie 2', 0],
-        ['Relire et corriger', 0],
+        ['Choisir le sujet', 1, 1],
+        ['Écrire le plan', 1, 1],
+        ['Rédiger la partie 1', 1, 2],
+        ['Rédiger la partie 2', 0, 2],
+        ['Relire et corriger', 0, 3],
+        ['Imprimer et rendre', 0, 4],
       ],
     },
     {

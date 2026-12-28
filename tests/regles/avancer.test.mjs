@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { dans } from '../../js/noyau/dates.js';
+import { moderniser } from '../../js/noyau/anciennes.js';
 import { S } from '../../js/noyau/etat.js';
 import { DEPART } from '../../js/contenu/depart.js';
 import { fabriquerCopie, lireCopie } from '../../js/modules/mes-donnees/copie.js';
@@ -20,7 +21,7 @@ const preparer = () => {
     ],
     taches: [{ id: 't', t: 'Appeler', but: 'appel', statut: 'afaire', jour: '' }],
     habitudes: [{ id: 'h', t: 'Lire', but: 'an' }],
-    projets: [{ id: 'p', t: 'P', but: 'prof', jalons: [] }],
+    projets: [{ id: 'p', t: 'P', but: 'prof', phases: [] }],
   });
 };
 const g = (id) => D.but(id);
@@ -94,7 +95,7 @@ test('des liens qui tournent en rond ne bloquent rien', () => {
 });
 
 test('la copie garde l’avancée et la pause', () => {
-  const d = DEPART();
+  const d = moderniser(DEPART());
   Object.assign(d.buts[0], { nb: 1000, u: 'versets', fait: 250, pause: 1 });
   const r = lireCopie(fabriquerCopie(d)).donnees.buts[0];
   assert.deepEqual([r.nb, r.fait, r.pause], [1000, 250, 1]);
@@ -134,7 +135,7 @@ test('ce qui ne compte pas : autre mot, titre entier de l’objectif, objectif s
 });
 
 test('ce qu’une tâche a compté est gardé dans la copie', () => {
-  Object.assign(S, DEPART());
+  Object.assign(S, moderniser(DEPART()));
   const x = S.taches[0];
   Object.assign(x, { statut: 'faite', le: dans(0), compte: { n: 3, buts: ['g1'] } });
   assert.deepEqual(lireCopie(fabriquerCopie(S)).donnees.taches[0].compte, { n: 3, buts: ['g1'] });

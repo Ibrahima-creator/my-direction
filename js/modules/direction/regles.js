@@ -5,6 +5,7 @@
 import { auj, dans, plusJours } from '../../noyau/dates.js';
 import { S } from '../../noyau/etat.js';
 import { estAFaire, joursAvant } from '../taches/regles.js';
+import { projetFini } from '../projets/regles.js';
 
 /* Retrouver un objectif grâce à son id. */
 export const but = (id) => S.buts.find((g) => g.id === id);
@@ -189,7 +190,7 @@ export const datees = () => [
     .filter((x) => x.date),
   ...S.taches.filter((x) => estAFaire(x) && x.date && x.date !== x.jour).map((x) => ({ t: x.t, date: x.date, id: x.id })),
   ...S.projets
-    .filter((p) => p.date && !p.jalons.every((j) => j[1]))
+    .filter((p) => p.date && !projetFini(p))
     .map((p) => ({ t: p.t, date: p.date, sous: 'Fin du projet' })),
   ...S.buts.filter((g) => g.date && actif(g)).map((g) => ({ t: g.t, date: g.date, sous: 'Objectif à atteindre' })),
 ];

@@ -126,6 +126,8 @@ const ancienne = (page, changer = '') =>
         datesPlusTard: {},
         terminees: [{ id: 'p9', t: 'Déjà finie', e: 'emo', min: 10, le: '2026-12-20' }],
         heures: { p1: '10:00' },
+        /* un projet comme avant : des jalons [texte, fait], sans phases */
+        projets: [{ id: 'a', t: 'Mémoire', d: '', ic: 'plume', etat: 'En cours', date: '2027-02-26', but: 'g1', jalons: [['Plan', 1], ['Rédiger', 0]] }],
       });
       new Function('s', code)(s);
       localStorage.setItem(cle, JSON.stringify(s));
@@ -141,9 +143,9 @@ test('à la première ouverture, tout est retrouvé, avec une copie des données
   await expect(page.locator('#journee')).toContainText('Ma priorité');
   await expect(page.locator('#reprendre')).toContainText('Oubliée');
   const s = await donnees(page);
-  expect(s.version).toBe(2);
+  expect(s.version).toBe(3);
   expect(s.heures.p1).toBe('10:00');
-  expect(s.taches.map((x) => x.t)).toEqual(['Ma priorité', 'Oubliée', 'Guitare', 'Déjà finie']);
+  expect(s.taches.filter((x) => !x.projet).map((x) => x.t)).toEqual(['Ma priorité', 'Oubliée', 'Guitare', 'Déjà finie']);
   const copie = JSON.parse(await page.evaluate((c) => localStorage.getItem(c + '-copie'), CLE));
   expect(copie.format).toBe(1);
   expect(copie.donnees.priorites[0].t).toBe('Ma priorité');

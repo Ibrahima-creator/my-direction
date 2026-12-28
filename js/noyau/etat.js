@@ -24,7 +24,7 @@ export const lireTexte = (texte) => {
   if (!estObjet(lu)) throw new Error('forme inattendue');
   /* quelqu'un qui a déjà utilisé la maquette ne revoit pas l'accueil de départ */
   /* on convertit d'abord, on complète ensuite : les exemples ne se mélangent pas aux tâches de la personne */
-  return { ...DEPART(), ...moderniser(lu), accueilli: lu.accueilli ?? 1, heures: lu.heures ?? {} };
+  return { ...moderniser(DEPART()), ...moderniser(lu), accueilli: lu.accueilli ?? 1, heures: lu.heures ?? {} };
 };
 /* Enlever d'une liste de S l'élément qui porte cet id. */
 export const sansId = (liste, id) => (S[liste] = S[liste].filter((x) => x.id !== id));

@@ -1,15 +1,15 @@
 /* =====================================================================
-   ACTIONS.JS : les boutons des objectifs, des projets et de l’agenda
+   ACTIONS.JS : les boutons des objectifs et de l’agenda
    ===================================================================== */
 import { EVOLUTIONS } from '../../contenu/depart.js';
 import { net, pct } from '../../noyau/outils.js';
-import { auj, dans, jolieDate } from '../../noyau/dates.js';
-import { S, sansId, vue } from '../../noyau/etat.js';
+import { auj, jolieDate } from '../../noyau/dates.js';
+import { S, vue } from '../../noyau/etat.js';
 import { garder } from '../../noyau/donnees.js';
 import { ACTIONS, ENVOIS, SUPPRIMABLES } from '../../noyau/registres.js';
 import { dessiner } from '../../noyau/affichage.js';
 import { ic } from '../../composants/icones.js';
-import { coche, ligneDouble } from '../../composants/boutons.js';
+import { ligneDouble } from '../../composants/boutons.js';
 import { jauge } from '../../composants/jauges.js';
 import { BFERMER, champ, choixEvo, dire, fermer, formulaire, ouvrir } from '../../composants/fenetres.js';
 import { ajouterTache, deplacer, estAFaire, quand, trouverTache } from '../taches/regles.js';
@@ -19,6 +19,7 @@ import {
   accorder, aPlacer, avancee, avanceeCourte, avancer, but, creerRoutine, dateDe, decouper, descendants, dureeDe, DUREES, enCours, enleverBut, enPause, enTache, etapesDe,
   lireQuantite, noterFait, parents, partPour, QUANTITE, rythme, titrePart,
 } from './regles.js';
+import { etatProjet, pourcentProjet } from '../projets/regles.js';
 import { detailJour } from './calendrier.js';
 
 /* Le champ « 1000 versets ». Il doit commencer par un nombre. */
@@ -45,10 +46,12 @@ Object.assign(ACTIONS, {
     const g = but(id),
       E = etapesDe(id),
       R = S.habitudes.filter((h) => h.but === id),
+      P = S.projets.filter((p) => p.but === id),
       attend = enPause(g),
       famille = new Set([id, ...descendants(id).map((x) => x.id)]),
-      /* ses tâches et celles de ses étapes, de la plus proche à la plus lointaine */
-      T = S.taches.filter((x) => estAFaire(x) && famille.has(x.but)).sort((a, b) => (a.jour || '9').localeCompare(b.jour || '9')),
+      /* ses tâches et celles de ses étapes, de la plus proche à la plus lointaine.
+         Une étape de projet sans jour reste dans son projet : il a sa propre ligne plus bas. */
+      T = S.taches.filter((x) => estAFaire(x) && famille.has(x.but) && (x.jour || !x.projet)).sort((a, b) => (a.jour || '9').localeCompare(b.jour || '9')),
       jourDe = (x) => (x.jour === auj() ? '' : x.jour ? (x.jour < auj() ? 'À reprendre' : jolieDate(x.jour)) : 'Plus tard');
     /* une marche par durée plus courte que la sienne */
     const marches = DUREES.filter((d) => d.jours < dureeDe(g.h).jours).map((d) => {
@@ -63,6 +66,7 @@ ${g.nb ? `<div class="avancee"><b>${net(avancee(g))}</b>${jauge(Math.min(100, pc
 ${attend ? (g.pause ? `<button class="verre principal large" data-a="pauseBut" data-id="${id}">${ic('jouer')}Reprendre cet objectif</button>` : '') : g.ok ? '' : `<button class="verre principal large" data-a="placerBut" data-id="${id}">${ic('date')}Ajouter à ma journée</button>`}
 ${g.ech?.[0] ? `<p><small>Pourquoi c’est important</small><br><b>${net(g.ech[0])}</b></p>` : ''}${g.ech?.[1] ? `<p><small>Dans 1 an</small><br><b>${net(g.ech[1])}</b></p>` : ''}
 <ol class="ech"><li><small>Mes tâches</small>${T.map((x) => `<button class="coche" data-a="ouvrirTache" data-id="${x.id}"><span><b>${net(x.t)}</b>${jourDe(x) ? `<small>${jourDe(x)}</small>` : ''}</span>${ic('droite')}</button>`).join('')}<button class="lien" data-a="planifier" data-id="but.${id}">${ic('plus')}Écrire une tâche</button></li>${marches.join('')}<li><small>${dureeDe(g.h).titre}</small><b>${net(g.t)}</b></li></ol>
+${P.length ? `<div><h2>Ses projets</h2>${P.map((p) => `<button class="coche" data-a="ouvrirProjet" data-id="${p.id}"><span><b>${net(p.t)}</b><small>${etatProjet(p)} · ${pourcentProjet(p)} %</small></span>${ic('droite')}</button>`).join('')}</div>` : ''}
 ${R.length ? `<div><h2>Les routines qui m’y mènent</h2>${R.map((h) => `<p style="padding-top:var(--e8)">${net(h.t)}, ${[...h.j].filter((x) => x === '1').length} fois par semaine</p>`).join('')}</div>` : ''}
 <div class="rang">${BFERMER}<button class="verre" style="flex:1" data-a="modifierBut" data-id="${id}">${ic('plume')}Modifier</button></div><div class="rang">${attend || g.ok ? '' : `<button class="lien" data-a="pauseBut" data-id="${id}">Mettre en pause</button>`}<button class="lien" data-a="supprimer" data-id="but.${id}">${ic('poubelle')}Supprimer cet objectif</button></div>`,
     );
@@ -153,39 +157,6 @@ ${R.length ? `<div><h2>Les routines qui m’y mènent</h2>${R.map((h) => `<p sty
   recapVu() {
     vue.recap = null;
   },
-  /* — Les projets : filtrer, ouvrir, cocher un jalon, créer. */
-  vueProjets(id) {
-    vue.projets = id;
-  },
-  ouvrirProjet(id) {
-    const p = S.projets.find((x) => x.id === id);
-    ouvrir(
-      `<h2 style="font-size:24px">${net(p.t)}</h2><p>${net(p.d)}</p><div>${p.jalons.map((j, i) => coche('jalon', id + '.' + i, j[0], '', j[1], `<b class="num">${i + 1}</b>`)).join('')}</div>${BFERMER}`,
-    );
-    return false;
-  },
-  /* id vaut « a.2 » : le projet a, jalon numéro 2. split('.') sépare les deux. */
-  jalon(id) {
-    const [p, i] = id.split('.'),
-      x = S.projets.find((y) => y.id === p);
-    x.jalons[i][1] = x.jalons[i][1] ? 0 : 1;
-    if (x.etat === 'Planifié') x.etat = 'En cours';
-    garder();
-    dessiner();
-    return ACTIONS.ouvrirProjet(p);
-  },
-  nouveauProjet: () => {
-    formulaire(
-      'projet',
-      'Nouveau projet',
-      champ('t', 'Nom du projet', '', 'required maxlength="60"') +
-        champ('d', 'Quel résultat veux-tu ?') +
-        champ('date', 'Pour quand ?', dans(30), 'type="date" required') +
-        `<label for="j">Les étapes, une par ligne<textarea id="j" name="j" style="min-height:120px" required></textarea></label>`,
-      'Créer',
-    );
-    return false;
-  },
   /* — Le calendrier : toucher un jour ouvre sa fiche ; changer de mois, placer ou enlever une date. */
   calJour(jour) {
     ouvrir(detailJour(jour));
@@ -212,11 +183,6 @@ ${R.length ? `<div><h2>Les routines qui m’y mènent</h2>${R.map((h) => `<p sty
 });
 
 Object.assign(SUPPRIMABLES, {
-  projet: {
-    trouver: (id) => S.projets.find((x) => x.id === id).t,
-    effet: 'Le projet et ses jalons seront effacés. On ne peut pas revenir en arrière.',
-    enlever: (id) => sansId('projets', id),
-  },
   but: {
     trouver: (id) => but(id).t,
     effet: 'L’objectif et toutes ses étapes seront effacés. Tes tâches, tes routines et tes projets restent. Pour le garder de côté, choisis plutôt « Mettre en pause ».',
@@ -282,22 +248,5 @@ Object.assign(ENVOIS, {
       deja = S.taches.find((x) => estAFaire(x) && x.but === g.id && x.t === t);
     if (deja) deplacer(deja, jour);
     direPlace(deja || ajouterTache({ t, e: g.e, but: g.id, jour }));
-  },
-  projet(f) {
-    S.projets.push({
-      id: Date.now().toString(36),
-      t: f.t,
-      d: f.d,
-      ic: 'drapeau',
-      etat: 'Planifié',
-      date: f.date,
-      but: '',
-      jalons: f.j
-        .split('\n')
-        .map((x) => x.trim())
-        .filter(Boolean)
-        .map((x) => [x, 0]),
-    });
-    vue.projets = 'Tous';
   },
 });

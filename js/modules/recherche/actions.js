@@ -14,13 +14,13 @@ document.addEventListener('input', (e) => {
   const q = sansAccent(e.target.value).trim(),
     L = [
       /* une tâche s'ouvre directement, où qu'elle soit ; celles qui restent à faire passent en premier */
-      ...S.taches.filter(estAFaire).map((x) => [x.t, x.id, 'ouvrirTache', x.jour ? '' : 'Plus tard']),
+      ...S.taches.filter(estAFaire).map((x) => [x.t, x.id, 'ouvrirTache', x.projet ? 'Étape de projet' : x.jour ? '' : 'Plus tard']),
       ...classees().map((x) => [x.t, x.id, 'ouvrirTache', x.statut === 'faite' ? 'Terminée' : 'Annulée']),
       ...S.habitudes.map((x) => [x.t, 'semaine']),
       ...S.chaines.map((x) => [x.t, 'videos']),
       /* un objectif s'ouvre aussi directement : sa durée n'est peut-être pas celle qui est affichée */
       ...S.buts.map((x) => [x.t, x.id, 'ouvrirBut']),
-      ...S.projets.map((x) => [x.t, 'projets']),
+      ...S.projets.map((x) => [x.t, x.id, 'ouvrirProjet', 'Projet']),
       ...S.apprendre.ressources.map((x) => [x[1], 'apprendre']),
       ...ARTICLES.map((a) => [a.t, 'conseil-' + a.id]),
     ]

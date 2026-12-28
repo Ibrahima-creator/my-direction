@@ -12,6 +12,7 @@ import { maintenant, surLigne } from '../journee/horloge.js';
    statut   'afaire', 'faite' ou 'annulee'      le       le jour où elle a été faite ou annulée
    reports  les jours où elle était prévue avant d'être repoussée
    ess      1 si c'est « La plus importante »   date     la date limite, facultative
+   projet, phase   seulement pour une étape de projet (voir modules/projets/regles.js)
    i, u, f  importance, urgence, facilité, de 1 à 5 : l'assistant s'en sert pour classer
    Les routines restent à part (S.habitudes) : elles reviennent, et se cochent jour par jour dans S.fait. */
 
@@ -99,8 +100,8 @@ export const tachesAffichees = () => {
 };
 /* À REPRENDRE : prévues un jour passé et pas faites. L'application ne les déplace jamais toute seule. */
 export const aReprendre = () => S.taches.filter((x) => estAFaire(x) && x.jour && x.jour < auj()).sort((a, b) => a.jour.localeCompare(b.jour));
-/* « Plus tard » : les tâches sans jour. */
-export const plusTard = () => S.taches.filter((x) => estAFaire(x) && !x.jour);
+/* « Plus tard » : les tâches sans jour. Une étape de projet sans jour attend dans son projet, pas ici. */
+export const plusTard = () => S.taches.filter((x) => estAFaire(x) && !x.jour && !x.projet);
 /* Terminées ou annulées, la plus récente d'abord. */
 export const classees = () => S.taches.filter((x) => !estAFaire(x)).reverse().sort((a, b) => b.le.localeCompare(a.le));
 /* La durée affichée selon le mode : 5 minutes en repos, 30 au plus si on a peu de temps. */

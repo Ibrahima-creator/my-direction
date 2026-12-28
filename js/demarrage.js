@@ -53,6 +53,8 @@ import './modules/journee/minuteur.js';
 import './modules/journee/actions.js';
 import './modules/direction/ecran.js';
 import './modules/direction/actions.js';
+import './modules/projets/ecran.js';
+import './modules/projets/actions.js';
 import './modules/habitudes/ecran.js';
 import './modules/habitudes/actions.js';
 import './modules/apprendre/ecran.js';

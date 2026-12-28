@@ -1,9 +1,9 @@
 /* =====================================================================
-   ECRAN.JS : les écrans Objectifs et Projets
+   ECRAN.JS : l’écran Objectifs
    ===================================================================== */
 import { EVOLUTIONS } from '../../contenu/depart.js';
 import { net, pct } from '../../noyau/outils.js';
-import { auj, heures, jolieDate } from '../../noyau/dates.js';
+import { auj, heures } from '../../noyau/dates.js';
 import { S, vue } from '../../noyau/etat.js';
 import { ECRANS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
@@ -102,35 +102,6 @@ Object.assign(ECRANS, {
       `<section class="durees"><h2>Mes objectifs</h2>${goutte('buts', CHOIX, V, 'vueButs')}</section>` +
       (V === 'jour' ? auJour() : parDuree(dureeDe(V))) +
       pauses
-    );
-  },
-  /* LES PROJETS : un bloc par projet, avec sa jauge et sa prochaine action. */
-  projets() {
-    /* F : le filtre. etat : « Terminé » quand tous les jalons sont faits. */
-    const F = vue.projets,
-      etat = (p) => (p.jalons.every((j) => j[1]) ? 'Terminé' : p.etat),
-      L = S.projets.filter((p) => F === 'Tous' || etat(p) === F);
-    return (
-      tete(
-        'Projets',
-        `<button class="verre rond" data-a="nouveauProjet" aria-label="Nouveau projet">${ic('plus')}</button>`,
-      ) +
-      goutte(
-        'projets',
-        [
-          ['Tous', 'Tous'],
-          ['En cours', 'En cours'],
-          ['Planifié', 'Planifiés'],
-          ['Terminé', 'Terminés'],
-        ],
-        F,
-        'vueProjets',
-      ) +
-      (L.map((p) => {
-        const n = p.jalons.filter((j) => j[1]).length,
-          s = p.jalons.find((j) => !j[1]);
-        return `<section class="carte demi"><div class="lig"><span class="pic">${ic(p.ic)}</span><h2>${net(p.t)}</h2><span class="puce">${etat(p)}</span></div><p>${net(p.d)}</p><div class="lig"><div style="flex:1">${jauge(pct(n, p.jalons.length))}</div><b>${pct(n, p.jalons.length)} %</b></div><div class="meta"><span>${ic('drapeau')}${n}/${p.jalons.length} jalons</span><span>${ic('date')}${jolieDate(p.date)}</span></div>${s ? `<p><small>Prochaine action</small><br><b>${net(s[0])}</b></p>` : ''}<button class="verre" data-a="ouvrirProjet" data-id="${p.id}">Voir les jalons</button><button class="lien" data-a="supprimer" data-id="projet.${p.id}" aria-label="Supprimer le projet ${net(p.t)}">${ic('poubelle')}Supprimer</button></section>`;
-      }).join('') || '<p class="carte">Aucun projet ici pour le moment.</p>')
     );
   },
 });

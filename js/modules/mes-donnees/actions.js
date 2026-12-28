@@ -182,10 +182,11 @@ const proposerCopie = (texte) => {
   const d = recue.donnees,
     combien = (L, un, plusieurs) => (L?.length ? [`${L.length} ${L.length > 1 ? plusieurs : un}`] : []),
     contenu = [
-      ...combien(d.taches, 'tâche', 'tâches'),
+      ...combien(d.taches.filter((x) => !x.projet), 'tâche', 'tâches'),
       ...combien(d.habitudes, 'routine', 'routines'),
       ...combien(d.buts, 'objectif', 'objectifs'),
       ...combien(d.projets, 'projet', 'projets'),
+      ...combien(d.taches.filter((x) => x.projet), 'étape de projet', 'étapes de projet'),
       ...combien(d.bilans, 'bilan', 'bilans'),
     ];
   ouvrir(
