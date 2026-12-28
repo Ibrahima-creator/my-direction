@@ -53,7 +53,7 @@ const ficheDe = (obligatoires, facultatifs = {}) => (v) => {
    sinon, il manquerait dans la copie (un test le vérifie). */
 const TACHE = [
   { id: unId, t: unTexte, e: evolution, min: unNombre, jour: ouVide(uneDate), statut: unParmi('afaire', 'faite', 'annulee'), reports: listeDe(uneDate) },
-  { note: unTexte, date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, ess: ouiNon, le: uneDate },
+  { note: unTexte, date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, ess: ouiNon, le: uneDate, compte: ficheDe({ n: unNombre, buts: listeDe(unId) }) },
 ];
 /* une tâche terminée ou annulée doit dire quel jour */
 const uneTache = (v) => {

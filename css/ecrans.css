@@ -404,7 +404,7 @@ li + li > .coche {
 }
 .etapes.anneau circle + circle {
   stroke-linecap: butt;
-  stroke: light-dark(#e9a1b959, #ffffff24);
+  stroke: light-dark(#6366f126, #ffffff24);
 }
 .etapes circle {
   stroke-linecap: butt;

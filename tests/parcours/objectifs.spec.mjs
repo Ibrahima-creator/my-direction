@@ -132,3 +132,24 @@ test('un nombre mal écrit est signalé avant d’enregistrer', async ({ page })
   await valider(page);
   expect((await donnees(page)).buts.find((x) => x.t === 'Lire')).toMatchObject({ nb: 10000, u: 'pas' });
 });
+
+test('cocher la part du jour fait avancer l’objectif, et la décocher l’enlève', async ({ page }) => {
+  await passerAccueil(page);
+  await aller(page, 'objectifs');
+  await toucher(page, 'nouveauBut', 'long');
+  await page.fill('#t', 'Apprendre 1000 versets');
+  await page.fill('#combien', '1000 versets');
+  await valider(page);
+  const id = (await donnees(page)).buts.find((g) => g.nb === 1000).id;
+  await toucher(page, 'ouvrirBut', id);
+  await toucher(page, 'placerBut', id);
+  await valider(page);
+  const x = (await donnees(page)).taches.at(-1);
+  const fait = async () => (await donnees(page)).buts.find((g) => g.id === id).fait;
+  await aller(page, 'accueil');
+  await toucher(page, 'fait', x.id);
+  await expect(page.locator('#message')).toContainText('3 sur 1000 versets');
+  expect(await fait()).toBe(3);
+  await toucher(page, 'fait', x.id);
+  expect(await fait()).toBe(0);
+});

@@ -118,6 +118,7 @@ export const avancer = (g, n) => {
   const famille = [g, ...parents(g)].at(-1),
     L = [famille, ...descendants(famille.id)].filter((x) => x === g || (x.nb && x.u === g.u && actif(x) && enCours(x)));
   for (const x of L) noterFait(x, (x.fait || 0) + n);
+  return L;
 };
 /* Écrire le nombre atteint. Coché en arrivant au bout ; décoché si une correction fait repasser dessous. */
 export const noterFait = (x, fait) => {
@@ -125,6 +126,29 @@ export const noterFait = (x, fait) => {
   x.fait = Math.min(999999, Math.max(0, fait));
   if (x.fait >= x.nb) x.ok = 1;
   else if (x.fait < avant) x.ok = 0;
+};
+/* COCHER « Apprendre 3 versets » FAIT AVANCER SON OBJECTIF. Le nombre est lu dans le titre, avec le mot de l'objectif.
+   Une tâche qui porte le titre entier (« Lire 12 livres ») ne dit pas combien a été fait : elle ne compte pas. */
+const nombreDans = (x, g) => {
+  if (!g?.nb || (x.t === g.t && g.nb > 1)) return 0;
+  const N = (x.t.match(/\d+/g) || []).map(Number);
+  return N.find((n) => n > 0 && n < 1e6 && titreCompte(x.t, { nb: n, u: g.u })) || 0;
+};
+/* À appeler après avoir coché ou décoché. compte : ce qui a été ajouté, et à quels objectifs, pour l'enlever si on décoche.
+   Rend l'objectif qui a changé, ou rien. */
+export const compterTache = (x) => {
+  const g = but(x?.but);
+  if (x?.statut === 'faite' && !x.compte) {
+    const n = nombreDans(x, g);
+    if (!n) return;
+    x.compte = { n, buts: avancer(g, n).map((y) => y.id) };
+    return g;
+  }
+  if (x?.statut === 'afaire' && x.compte) {
+    for (const y of x.compte.buts.map(but)) if (y?.nb) noterFait(y, (y.fait || 0) - x.compte.n);
+    delete x.compte;
+    return g;
+  }
 };
 /* AJOUTER À MA JOURNÉE : ce qu'on peut y envoyer depuis un objectif.
    Un nombre donne la part du jour. Sinon ses étapes, de la plus proche à la plus lointaine.

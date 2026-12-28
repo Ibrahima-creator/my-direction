@@ -6,6 +6,7 @@ import { garder } from '../../noyau/donnees.js';
 import { ACTIONS, ENVOIS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { dire, fermer } from '../../composants/fenetres.js';
+import { avancee, compterTache } from '../direction/regles.js';
 import { ajouterTache, cocher, duree, trouverTache } from '../taches/regles.js';
 
 /* min : le minuteur en cours, ou null s'il n'y en a pas. */
@@ -55,8 +56,9 @@ Object.assign(ACTIONS, {
   },
   finir() {
     cocher(min.id, true);
+    const g = compterTache(trouverTache(min.id));
     stopMin();
-    dire('Bien joué. Un pas de plus.');
+    dire('Bien joué. ' + (g ? `Ton objectif : ${avancee(g)}.` : 'Un pas de plus.'));
   },
   lancerLigne(id) {
     fermer();
