@@ -129,7 +129,7 @@ const installer = (donnees) => {
   }
   const { rappels, ferme, exporteLe } = S;
   remplacerDonnees({ ...DEPART(), ...donnees, rappels, ferme, ...(exporteLe ? { exporteLe } : {}) });
-  Object.assign(vue, { conseils: '', buts: 'tout', evo: '', projets: 'Tous', carte: 0, reponse: false, pas: 1, mois: 0, jour: auj(), recap: null });
+  Object.assign(vue, { conseils: '', buts: 'long', evo: '', projets: 'Tous', carte: 0, reponse: false, pas: 1, mois: 0, jour: auj(), recap: null });
   appliquerTheme();
   fermer();
   const h = S.accueilli ? 'accueil' : 'bienvenue';

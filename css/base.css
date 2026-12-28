@@ -85,8 +85,8 @@
   /* une couleur par évolution : physique, mentale, spirituelle, émotionnelle */
   --phy: light-dark(#ef4444, #fca5a5);
   --men: light-dark(#8b5cf6, #c4b5fd);
-  --spi: light-dark(#06b6d4, #67e8f9);
-  --emo: light-dark(#f59e0b, #fcd34d);
+  --spi: light-dark(#0c83a0, #67e8f9);
+  --emo: light-dark(#c26405, #fcd34d);
 }
 /* Le thème choisi dans « Mon profil ». le JavaScript écrit data-theme sur la page, le CSS suit. */
 :root[data-theme='light'] {
@@ -193,6 +193,10 @@ button {
   text-align: start;
   cursor: pointer;
   touch-action: manipulation;
+  /* Garder le doigt sur un bouton ne sélectionne pas son texte : sinon l'iPhone ouvre sa fenêtre de recherche. */
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 /* Les liens. */
 a {

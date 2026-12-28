@@ -99,3 +99,43 @@ test('la copie garde l’avancée et la pause', () => {
   const r = lireCopie(fabriquerCopie(d)).donnees.buts[0];
   assert.deepEqual([r.nb, r.fait, r.pause], [1000, 250, 1]);
 });
+
+test('cocher « Apprendre 3 versets » fait avancer l’objectif, décocher l’enlève', () => {
+  preparer();
+  const x = { id: 'v', t: 'Apprendre 3 versets', but: 'sem', statut: 'faite', le: dans(0) };
+  assert.equal(D.compterTache(x), g('sem'));
+  assert.deepEqual(['sem', 'mois', 'an'].map((k) => g(k).fait), [3, 3, 3]);
+  /* une deuxième fois ne compte pas double */
+  assert.equal(D.compterTache(x), undefined);
+  assert.equal(g('an').fait, 3);
+  x.statut = 'afaire';
+  D.compterTache(x);
+  assert.deepEqual(['sem', 'mois', 'an'].map((k) => g(k).fait), [0, 0, 0]);
+  assert.equal(x.compte, undefined);
+});
+
+test('décocher après avoir atteint l’objectif le rouvre', () => {
+  preparer();
+  D.avancer(g('sem'), 18);
+  const x = { id: 'v', t: 'Apprendre 3 versets', but: 'sem', statut: 'faite', le: dans(0) };
+  D.compterTache(x);
+  assert.deepEqual([g('sem').fait, g('sem').ok], [21, 1]);
+  x.statut = 'afaire';
+  D.compterTache(x);
+  assert.deepEqual([g('sem').fait, g('sem').ok, g('an').fait], [18, 0, 18]);
+});
+
+test('ce qui ne compte pas : autre mot, titre entier de l’objectif, objectif sans nombre ou effacé', () => {
+  preparer();
+  g('an').t = 'Apprendre 1000 versets';
+  for (const [t, but] of [['Lire 3 pages', 'an'], ['Apprendre 1000 versets', 'an'], ['Apprendre des versets', 'an'], ['3 versets', 'prof'], ['3 versets', 'perdu']])
+    assert.equal(D.compterTache({ id: 'v', t, but, statut: 'faite', le: dans(0) }), undefined, t);
+  assert.equal(g('an').fait, undefined);
+});
+
+test('ce qu’une tâche a compté est gardé dans la copie', () => {
+  Object.assign(S, DEPART());
+  const x = S.taches[0];
+  Object.assign(x, { statut: 'faite', le: dans(0), compte: { n: 3, buts: ['g1'] } });
+  assert.deepEqual(lireCopie(fabriquerCopie(S)).donnees.taches[0].compte, { n: 3, buts: ['g1'] });
+});

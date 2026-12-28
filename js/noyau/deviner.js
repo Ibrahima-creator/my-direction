@@ -4,6 +4,14 @@
    ===================================================================== */
 import { sansAccent } from './outils.js';
 
+/* LES MOTS DE CHAQUE ÉVOLUTION, sans accents. Ajoute les tiens entre deux barres | : ils seront reconnus. */
+const SPI =
+  /priere|prier|\bmedit|coran|bible|evangile|gratitude|\b[zd]h?ikr|\bwird\b|tasbih|sourate|verset|hadith|\bsalat|mosquee|eglise|\bmesse\b|\bjeuner\b|ramadan|careme|psaume|chapelet|louange|spirituel|recueill/;
+const PHY =
+  /muscu|sport|courir|\bcourse a pied|footing|jogging|\bfoot|basket|tennis|volley|\bhand(ball)?\b|natation|\bnager|piscine|\bvelo\b|yoga|\bdans(e|er)\b|\bgym|fitness|pompes|abdos|squat|etirement|\bboxe|karate|judo|\blutte\b|randonn|promen|balade|(?<!\b(au|le|du|bon) )\bmarche(r|s)?\b|dormir|sommeil|sieste|\bmasse\b|poids|manger|dejeuner|petit-dej|repas|\bboire\b/;
+const EMO =
+  /famille|\bamie?s?\b|copain|copine|parents|maman|papa|\bfrere|\bsoeur|epouse?\b|enfant|proches?\b|appeler|anniversaire|visite|chambre|bureau|menage|\branger|film|journal|voiture/;
+
 /* Le type, l'évolution et les jours proposés ; la personne corrige d'une touche */
 export function deviner(t) {
   const p = sansAccent(t);
@@ -15,18 +23,13 @@ export function deviner(t) {
       : /finir|rediger|obtenir|avoir|acheter|prise de|examen|diplome|memoire|gagner|perdre/.test(p)
         ? 'c'
         : 'r';
-  /* L'évolution. Si aucun mot n'est reconnu : mentale. */
-  const e = /muscu|sport|courir|marche|dormir|masse|poids|manger/.test(p)
-    ? 'phy'
-    : /priere|prier|medit|coran|bible|gratitude/.test(p)
-      ? 'spi'
-      : /famille|\bamie?s?\b|parents|maman|papa|appeler|chambre|bureau|menage|film|journal|voiture/.test(p)
-        ? 'emo'
-        : 'men';
+  /* L'évolution. Si aucun mot n'est reconnu : mentale. \b veut dire « début ou fin de mot » :
+     ainsi « message » n'est pas pris pour « messe ». L'ordre compte : spirituelle, physique, puis émotionnelle. */
+  const e = SPI.test(p) ? 'spi' : PHY.test(p) ? 'phy' : EMO.test(p) ? 'emo' : 'men';
   /* Les jours proposés, du lundi au dimanche. 1 = prévu, 0 = repos. */
   const j = /muscu/.test(p)
     ? '1111000'
-    : /chaque jour|tous les jours|priere|medit/.test(p)
+    : /chaque jour|tous les jours|priere|medit|[zd]h?ikr/.test(p)
       ? '1111111'
       : /lire|livre|lecture/.test(p)
         ? '1111100'

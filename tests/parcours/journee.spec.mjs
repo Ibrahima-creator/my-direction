@@ -15,7 +15,26 @@ test('première visite : cinq questions, puis la journée est prête', async ({ 
   await expect(page.locator('#journee')).toContainText('Rendre mon devoir');
   /* un texte qui ressemble à du code reste un texte */
   await expect(page.locator('#contenu img')).toHaveCount(0);
-  expect((await donnees(page)).nom).toBe('Test');
+  const s = await donnees(page);
+  expect(s.nom).toBe('Test');
+  /* elle a écrit ses tâches : aucun objectif, projet ni tâche d'exemple */
+  expect([s.buts, s.projets, s.taches.length]).toEqual([[], [], 2]);
+  /* Objectifs s'ouvre bien juste après l'accueil de départ */
+  await aller(page, 'objectifs');
+  await expect(page.locator('#duree')).toContainText('Cette année');
+});
+
+test('première visite sans rien écrire : des exemples, et Objectifs s’ouvre', async ({ page }) => {
+  await toucher(page, 'arrPlus');
+  await toucher(page, 'arrProfil', 'etudes');
+  await toucher(page, 'arrPlus');
+  await toucher(page, 'arrEvo', 'phy');
+  await toucher(page, 'arrPlus');
+  await toucher(page, 'arrPlus');
+  await toucher(page, 'arrPlus');
+  expect((await donnees(page)).buts.length).toBeGreaterThan(0);
+  await aller(page, 'objectifs');
+  await expect(page.locator('#duree')).toContainText('Réussir mon année');
 });
 
 test('tous les écrans s’ouvrent, sans déborder en largeur', async ({ page }) => {

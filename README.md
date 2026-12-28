@@ -4,7 +4,7 @@ Une application pour organiser ses journées sans se surcharger, autour de quatr
 
 **Voir l'application : https://ibrahima-creator.github.io/my-direction/**
 
-C'est encore une **maquette** : on peut l'utiliser, mais les données restent dans le navigateur de chaque personne et l'assistant est simulé.
+L'application est **utilisable au quotidien**. Deux limites à connaître : les données restent dans le navigateur de chaque personne, et l'assistant est encore simulé.
 
 ## Travailler à trois
 
@@ -50,7 +50,7 @@ Si le mot « conflict » (conflit) apparaît, on ne clique sur rien et on demand
 | `js/modules/` | Une partie de l'application par dossier (voir plus bas). |
 | `police/` | La police Figtree et sa licence libre. |
 | `sw.js` | Affiche les rappels et ouvre l'application quand on les touche. |
-| `serveur/` | Le petit serveur qui enverra les rappels quand l'application est fermée. Il ne reçoit que des heures, jamais le nom des tâches. |
+| `serveur/` | Le petit serveur qui envoie les rappels quand l'application est fermée. Il ne reçoit que des heures, jamais le nom des tâches. |
 | `icones/` | L'icône de l'onglet et de l'écran d'accueil. |
 | `manifest.webmanifest` | La fiche de l'application installée : son nom et ses icônes. |
 | `tests/` | Les essais automatiques. Le site n'en a pas besoin. |
@@ -137,11 +137,12 @@ npm test
 - [x] « Combien de fois par semaine ? » : un objectif crée sa routine et se place dans les journées
 - [x] Lot 3 : une seule sorte de tâche, « À reprendre », reporter et annuler sans rien perdre
 - [x] Lot 4 : objectifs avec « où j'en suis », pause, « Ajouter à ma journée » et suppression sans restes
+- [x] Audit du 28 décembre et petites corrections : pas d'objectifs ni de projets d'exemple quand on écrit ses propres tâches, cocher « 3 versets » fait avancer l'objectif, plus de mots reconnus (`js/noyau/deviner.js`), icône et couleurs Aurora Luxe partout
 
 ### En cours
 
 - [ ] Essayer les rappels sur un PC
-- [ ] Essayer l'application en ligne sur un vrai iPhone
+- [ ] Vérifier sur iPhone que garder le doigt sur un texte n'ouvre plus la fenêtre de recherche
 
 ### Ensuite, un lot à la fois
 

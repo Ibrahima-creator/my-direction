@@ -8,6 +8,7 @@ import { ACTIONS, ENVOIS, SUPPRIMABLES } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { BFERMER, champ, dire, fermer, formulaire, ouvrir } from '../../composants/fenetres.js';
 import { ajouterTache, annuler, aReprendre, choisirEssentiel, cocher, deplacer, dureeCourte, reprendre, trouverTache } from './regles.js';
+import { avancee, compterTache } from '../direction/regles.js';
 import { champsTache, jourChoisi, ligneReport } from './ecran.js';
 
 /* Dire où la tâche vient d'être rangée. En journée allégée, une tâche longue reste cachée : on le dit. */
@@ -19,8 +20,11 @@ export const direPlace = ({ jour, min }) => {
 };
 
 Object.assign(ACTIONS, {
+  /* Cocher. Si la tâche compte pour un objectif (« 3 versets »), il avance tout seul, et on le dit. */
   fait(id) {
     cocher(id);
+    const g = compterTache(trouverTache(id));
+    if (g) dire(`${g.ok ? 'Objectif atteint' : 'Ton objectif'} : ${avancee(g)}.`);
   },
   /* — « En faire la plus importante » : elle passe en premier. */
   essentiel(id) {
@@ -73,7 +77,12 @@ ${x.jour === auj() ? '' : choix('auj', 'Aujourd’hui')}${x.jour === dans(1) ? '
   },
   /* Remettre à aujourd'hui une tâche de « Plus tard », terminée ou annulée. */
   reprendre(id) {
-    reprendre(trouverTache(id));
+    const x = trouverTache(id),
+      aujourdhui = x.le === auj();
+    reprendre(x);
+    /* cochée par erreur aujourd'hui : l'objectif recule. Faite un autre jour : ce travail reste compté. */
+    if (aujourdhui) compterTache(x);
+    else delete x.compte;
     fermer();
     dire('Ajoutée à ta journée.');
   },
