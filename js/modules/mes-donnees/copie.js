@@ -13,7 +13,7 @@ import { moderniser, VERSION } from '../../noyau/anciennes.js';
 import { estObjet } from '../../noyau/etat.js';
 
 /* Le numéro de la forme du fichier est celui des données (VERSION, dans noyau/anciennes.js).
-   Un fichier de la version 1 est toujours accepté : on le convertit après l'avoir vérifié. */
+   Un fichier d'une version plus ancienne est toujours accepté : on le convertit après l'avoir vérifié. */
 /* ---------- LES FORMES : chaque petite fonction rend la valeur, ou s'arrête si elle est mauvaise ---------- */
 const refuser = () => {
   throw new Error('forme inattendue');
@@ -53,12 +53,12 @@ const ficheDe = (obligatoires, facultatifs = {}) => (v) => {
    sinon, il manquerait dans la copie (un test le vérifie). */
 const TACHE = [
   { id: unId, t: unTexte, e: evolution, min: unNombre, jour: ouVide(uneDate), statut: unParmi('afaire', 'faite', 'annulee'), reports: listeDe(uneDate) },
-  { note: unTexte, date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, ess: ouiNon, le: uneDate, compte: ficheDe({ n: unNombre, buts: listeDe(unId) }) },
+  { note: unTexte, date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, ess: ouiNon, le: ouVide(uneDate), projet: unId, phase: ouVide(unId), compte: ficheDe({ n: unNombre, buts: listeDe(unId) }) },
 ];
-/* une tâche terminée ou annulée doit dire quel jour */
+/* Une tâche terminée ou annulée doit dire quel jour. Vide : on ne sait plus, comme pour un ancien jalon déjà coché. */
 const uneTache = (v) => {
   const x = ficheDe(...TACHE)(v);
-  return x.statut === 'afaire' || x.le ? x : refuser();
+  return x.statut === 'afaire' || x.le !== undefined ? x : refuser();
 };
 const PRIORITE = [
   { id: unId, t: unTexte, e: evolution, min: unNombre },
@@ -93,8 +93,8 @@ const TIROIRS = {
   ),
   projets: listeDe(
     ficheDe(
-      { id: unId, t: unTexte, d: unTexte, ic: unId, etat: unTexte, jalons: listeDe(suiteDe(unTexte, ouiNon)) },
-      { date: ouVide(uneDate), but: ouVide(unId) },
+      { id: unId, t: unTexte, d: unTexte, ic: unId, etat: unTexte, phases: listeDe(ficheDe({ id: unId, t: unTexte, fin: uneDate })) },
+      { debut: ouVide(uneDate), date: ouVide(uneDate), but: ouVide(unId) },
     ),
   ),
   apprendre: ficheDe({
@@ -112,9 +112,19 @@ const TIROIRS = {
   texte: unTexte,
   brouillon: ouVide(listeDe(ficheDe({ t: unTexte, k: unParmi('r', 'c', 'l'), e: evolution, j: septJours, act: unTexte }))),
 };
-/* Les tiroirs de la version 1, encore lus dans un ancien fichier. */
-const TIROIRS_V1 = {
+/* Les tiroirs des versions 1 et 2, encore lus dans un ancien fichier. Un projet y a des jalons : [texte, fait]. */
+const TIROIRS_V2 = {
   ...TIROIRS,
+  version: unParmi(2),
+  projets: listeDe(
+    ficheDe(
+      { id: unId, t: unTexte, d: unTexte, ic: unId, etat: unTexte, jalons: listeDe(suiteDe(unTexte, ouiNon)) },
+      { date: ouVide(uneDate), but: ouVide(unId) },
+    ),
+  ),
+};
+const TIROIRS_V1 = {
+  ...TIROIRS_V2,
   version: () => 1,
   taches: () => [],
   essentiel: ouVide(ficheDe({ id: unId, raison: unTexte })),
@@ -145,12 +155,13 @@ export const lireCopie = (texte) => {
     return { erreur: 'Ce fichier n’est pas une copie de MY DIRECTION.' };
   if (c.format > VERSION)
     return { erreur: 'Cette copie vient d’une version plus récente de l’application. Recharge la page, puis réessaie.' };
-  const v1 = c.format < VERSION;
+  const v1 = c.format < 2,
+    forme = v1 ? TIROIRS_V1 : c.format < VERSION ? TIROIRS_V2 : TIROIRS;
   if ([...INDISPENSABLES, ...(v1 ? ['priorites', 'plusTard'] : ['version', 'taches'])].some((k) => c.donnees[k] === undefined)) return { erreur: 'Il manque des données dans cette copie.' };
   try {
     const quand = new Date(c.quand);
     if (isNaN(quand)) refuser();
-    return { donnees: moderniser(ficheDe({}, v1 ? TIROIRS_V1 : TIROIRS)(c.donnees)), quand };
+    return { donnees: moderniser(ficheDe({}, forme)(c.donnees)), quand };
   } catch {
     return { erreur: 'Une partie de cette copie est abîmée.' };
   }

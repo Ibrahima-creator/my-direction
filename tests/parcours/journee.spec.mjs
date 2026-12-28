@@ -74,23 +74,6 @@ test('le bilan du soir pose l’essentiel de demain', async ({ page }) => {
   expect(await interroger(page, () => estFait(S.taches.at(-1).id))).toBe(true);
 });
 
-test('créer un projet, avancer d’une étape, puis le supprimer', async ({ page }) => {
-  await passerAccueil(page);
-  await aller(page, 'projets');
-  await toucher(page, 'nouveauProjet');
-  await page.fill('#t', 'Site');
-  await page.fill('#j', 'Étape 1\nÉtape 2');
-  await valider(page);
-  const { id } = (await donnees(page)).projets.at(-1);
-  await toucher(page, 'ouvrirProjet', id);
-  await toucher(page, 'jalon', id + '.0');
-  expect((await donnees(page)).projets.at(-1).jalons).toEqual([['Étape 1', 1], ['Étape 2', 0]]);
-  await toucher(page, 'fermer');
-  await toucher(page, 'supprimer', 'projet.' + id);
-  await toucher(page, 'supprimerOui');
-  expect((await donnees(page)).projets.some((x) => x.id === id)).toBe(false);
-});
-
 test('écrire mes tâches : chaque idée est rangée quelque part', async ({ page }) => {
   await passerAccueil(page);
   await aller(page, 'ecrire');

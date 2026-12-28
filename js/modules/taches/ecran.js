@@ -2,6 +2,8 @@
    ECRAN.JS : les morceaux d’écran des tâches
    ===================================================================== */
 import { auj, dans, heures, jolieDate } from '../../noyau/dates.js';
+import { net } from '../../noyau/outils.js';
+import { S } from '../../noyau/etat.js';
 import { champ, champLong, choixEvo } from '../../composants/fenetres.js';
 import { estProche, quand } from './regles.js';
 
@@ -40,6 +42,13 @@ const choixDuree = (min) =>
     .sort((a, b) => a - b)
     .map((m) => `<option value="${m}" ${m === min ? 'selected' : ''}>${heures(m)}</option>`)
     .join('')}</select></label>`;
+/* Une étape de projet peut changer de phase. */
+const choixPhase = (x) => {
+  const P = S.projets.find((p) => p.id === x.projet)?.phases || [];
+  return P.length
+    ? `<label for="phase">Phase du projet<select id="phase" name="phase">${P.map((ph) => `<option value="${ph.id}" ${ph.id === x.phase ? 'selected' : ''}>${net(ph.t)}</option>`).join('')}</select></label>`
+    : '';
+};
 /* Les champs d'une tâche. x : la tâche à changer, ou les valeurs de départ. x.h : son heure.
    Seul le titre est obligatoire. La date limite et l'évolution se règlent après l'ajout, pour rester court.
    Une routine n'a ni jour ni date limite : ses jours se choisissent dans « Mes routines ». */
@@ -51,5 +60,6 @@ export const champsTache = (x) =>
   choixDuree(x.min) +
   (x.id && x.statut ? champ('date', 'Date limite (facultatif)', x.date, 'type="date"') : '') +
   (x.id ? choixEvo(x.e) : '') +
+  choixPhase(x) +
   /* la tâche ajoutée depuis un objectif garde ce lien */
   (x.but && !x.id ? `<input type="hidden" name="but" value="${x.but}">` : '');

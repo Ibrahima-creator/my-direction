@@ -7,7 +7,7 @@ import { remplacerDonnees, S } from '../../js/noyau/etat.js';
 import { DEPART } from '../../js/contenu/depart.js';
 import * as R from '../../js/modules/taches/regles.js';
 
-const vide = () => remplacerDonnees({ ...DEPART(), taches: [], heures: {} });
+const vide = () => remplacerDonnees({ ...DEPART(), taches: [], projets: [], heures: {} });
 
 test('quatre listes deviennent une seule, sans rien perdre', () => {
   const avant = {

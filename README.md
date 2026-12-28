@@ -66,7 +66,8 @@ Chaque dossier de `js/modules/` contient jusqu'à trois sortes de fichiers : `re
 | `journee/` | L'Accueil, la ligne du temps, le minuteur, le bilan du soir. |
 | `taches/` | La liste unique des tâches : ajouter, reporter, annuler, et la fiche de chaque tâche (`fiche.js`). |
 | `ecrire/` | « Écrire mes tâches », en cinq étapes. |
-| `direction/` | Les objectifs par durée, les projets, le calendrier. |
+| `direction/` | Les objectifs par durée, le calendrier. |
+| `projets/` | Les projets, leurs phases et leurs étapes. Une étape est une vraie tâche, rangée avec les autres. |
 | `habitudes/` | Les routines. |
 | `apprendre/` | Les étapes, les articles et livres, les vidéos. |
 | `progression/` | La progression de la semaine. |
@@ -83,7 +84,7 @@ Dans l'application : **Mon profil**, puis **Mes données**.
 - **Importer une copie** vérifie le fichier, montre ce qu'il contient, puis remplace les données de l'appareil.
 - **Revenir à la copie automatique** : l'application en garde une juste avant un import, un retour aux exemples, un nouvel accueil de départ ou un changement de forme des données.
 
-Les données portent un numéro de version (`version`). Quand leur forme change, `js/noyau/anciennes.js` les convertit à l'ouverture, après une copie automatique, et compte les tâches avant et après. S'il en manque une, rien n'est remplacé. Un fichier exporté par une version plus ancienne reste importable.
+Les données portent un numéro de version (`version`). Quand leur forme change, `js/noyau/anciennes.js` les convertit à l'ouverture, après une copie automatique, et compte les tâches et les étapes de projet avant et après. S'il en manque une, rien n'est remplacé. Un fichier exporté par une version plus ancienne reste importable.
 
 L'application peut être ouverte dans deux onglets : chacun reprend ce que l'autre vient de ranger.
 
@@ -138,6 +139,7 @@ npm test
 - [x] Lot 3 : une seule sorte de tâche, « À reprendre », reporter et annuler sans rien perdre
 - [x] Lot 4 : objectifs avec « où j'en suis », pause, « Ajouter à ma journée » et suppression sans restes
 - [x] Audit du 28 décembre et petites corrections : pas d'objectifs ni de projets d'exemple quand on écrit ses propres tâches, cocher « 3 versets » fait avancer l'objectif, plus de mots reconnus (`js/noyau/deviner.js`), icône et couleurs Aurora Luxe partout
+- [x] Lot 5 : projets en phases, étapes qui sont de vraies tâches (cochées à un endroit, cochées partout), anciens jalons convertis
 
 ### En cours
 
@@ -146,7 +148,7 @@ npm test
 
 ### Ensuite, un lot à la fois
 
-- [ ] Lot 5 : projets (phases, étapes qui sont de vraies tâches), puis essai avec cinq personnes
+- [ ] Essai de l'application avec cinq personnes
 - [ ] Lot 6 : calendrier et quatre espaces
 - [ ] Lot 7 : routines
 - [ ] Lot 8 : bilans, progression et domaines

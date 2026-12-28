@@ -25,8 +25,9 @@ Object.assign(ACTIONS, {
       ouverte = estTache && x.statut === 'afaire',
       afaire = estTache ? ouverte && x.jour === auj() : !estFait(id),
       but = S.buts.find((g) => g.id === x.but),
+      projet = S.projets.find((p) => p.id === x.projet),
       infos = [
-        !estTache || afaire ? '' : ouverte ? (x.jour ? jolieDate(x.jour) : 'plus tard') : `${x.statut === 'faite' ? 'terminée' : 'annulée'} le ${jolieDate(x.le)}`,
+        !estTache || afaire ? '' : ouverte ? (x.jour ? jolieDate(x.jour) : projet ? 'pas encore de jour' : 'plus tard') : `${x.statut === 'faite' ? 'terminée' : 'annulée'}${x.le ? ' le ' + jolieDate(x.le) : ''}`,
         heureDe(id) ? 'à ' + heureDe(id) : ouverte && !x.jour ? '' : 'sans heure',
         heures(duree(x)),
         x.date && ouverte ? quand(x.date).toLowerCase() : '',
@@ -34,10 +35,10 @@ Object.assign(ACTIONS, {
     ouvrir(
       `<div class="lig" style="--c:var(--${x.e})"><span class="signe">${ic(EVOLUTIONS[x.e].icone)}</span><h2 style="font-size:24px">${net(x.t)}</h2></div>
 <p>${x.conseil ? 'Une petite action tirée d’un conseil que tu as lu.' : x.note ? net(x.note) : '<span class="p">Pas encore de description. Écris ici le livre, le chapitre ou la première chose à faire.</span>'}</p>
-<p class="p">${infos.join(' · ')}<br>Évolution ${EVOLUTIONS[x.e].nom.toLowerCase()}${but ? '<br>Pour : ' + net(but.t) : ''}${ligneReport(x) ? '<br>' + ligneReport(x) : ''}</p>
+<p class="p">${infos.join(' · ')}<br>Évolution ${EVOLUTIONS[x.e].nom.toLowerCase()}${but ? '<br>Pour : ' + net(but.t) : ''}${projet ? '<br>Étape du projet : ' + net(projet.t) : ''}${ligneReport(x) ? '<br>' + ligneReport(x) : ''}</p>
 ${afaire && !x.conseil ? `<div class="rang"><button class="verre principal" style="flex:1" data-a="lancerLigne" data-id="${id}">${ic('jouer')}Commencer</button><button class="verre" data-a="lancer5Ligne" data-id="${id}">Juste 5 minutes</button></div>` : ''}
 <div class="rang">${BFERMER}${x.conseil ? `<button class="verre" data-a="aller" data-id="conseil-${id.slice(2)}">Lire le conseil</button>` : `<button class="verre" style="flex:1" data-a="modifierTache" data-id="${id}">${ic('plume')}${x.note ? 'Modifier' : 'Modifier ou décrire'}</button>`}</div>
-${estTache ? `<div class="rang">${but?.nb && !but.ok ? `<button class="lien" data-a="noterAvancee" data-id="${but.id}">Noter mon avancée</button>` : ''}${ouverte ? `<button class="lien" data-a="reporter" data-id="${id}">${x.jour ? 'Reporter' : 'Choisir un jour'}</button><button class="lien" data-a="annulerTache" data-id="${id}">Annuler cette tâche</button>${afaire && essentielDuJour()?.id !== id ? `<button class="lien" data-a="essentiel" data-id="${id}">En faire la plus importante</button>` : ''}` : `<button class="lien" data-a="reprendre" data-id="${id}">La remettre à aujourd’hui</button>`}</div>` : ''}`,
+${estTache ? `<div class="rang">${projet ? `<button class="lien" data-a="ouvrirProjet" data-id="${projet.id}">Voir le projet</button>` : ''}${but?.nb && !but.ok ? `<button class="lien" data-a="noterAvancee" data-id="${but.id}">Noter mon avancée</button>` : ''}${ouverte ? `<button class="lien" data-a="reporter" data-id="${id}">${x.jour ? 'Reporter' : 'Choisir un jour'}</button><button class="lien" data-a="annulerTache" data-id="${id}">Annuler cette tâche</button>${afaire && essentielDuJour()?.id !== id ? `<button class="lien" data-a="essentiel" data-id="${id}">En faire la plus importante</button>` : ''}` : `<button class="lien" data-a="reprendre" data-id="${id}">La remettre à aujourd’hui</button>`}</div>` : ''}`,
     );
     return false;
   },
@@ -77,6 +78,7 @@ Object.assign(ENVOIS, {
     if (!t) return false;
     Object.assign(x, { t, note: f.note.trim(), min: +f.m, e: f.evo });
     if ('date' in f) x.date = f.date;
+    if (f.phase) x.phase = f.phase;
     /* l'heure écrite dans le formulaire compte plus que celle d'avant : on change donc le jour d'abord */
     const avant = heureDe(x.id);
     if (f.quand) deplacer(x, jourChoisi(f));

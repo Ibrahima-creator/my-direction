@@ -12,8 +12,8 @@ import { avancee, compterTache } from '../direction/regles.js';
 import { champsTache, jourChoisi, ligneReport } from './ecran.js';
 
 /* Dire où la tâche vient d'être rangée. En journée allégée, une tâche longue reste cachée : on le dit. */
-export const direPlace = ({ jour, min }) => {
-  if (!jour) dire('Gardée dans « Plus tard », dans Ma progression.');
+export const direPlace = ({ jour, min, projet }) => {
+  if (!jour) dire(projet ? 'Gardée dans son projet, sans jour.' : 'Gardée dans « Plus tard », dans Ma progression.');
   else if (jour !== auj()) dire('Prévue le ' + jolieDate(jour) + '.');
   else if (S.mode !== 'normal' && min > dureeCourte()) dire('Gardée. Touche « Tout revoir » pour l’afficher.');
   else dire('Ajoutée à ta journée.');
@@ -55,9 +55,10 @@ ${x.jour === auj() ? '' : choix('auj', 'Aujourd’hui')}${x.jour === dans(1) ? '
   /* id vaut « demain.p1 » : le moment, puis la tâche. */
   deplacer(id) {
     const [quand, ref] = id.split('.');
-    deplacer(trouverTache(ref), jourChoisi({ quand }));
+    const x = trouverTache(ref);
+    deplacer(x, jourChoisi({ quand }));
     fermer();
-    dire({ auj: 'C’est noté pour aujourd’hui.', demain: 'C’est noté pour demain.', tard: 'Gardée dans « Plus tard », dans Ma progression.' }[quand]);
+    dire({ auj: 'C’est noté pour aujourd’hui.', demain: 'C’est noté pour demain.', tard: x.projet ? 'Gardée dans son projet, sans jour.' : 'Gardée dans « Plus tard », dans Ma progression.' }[quand]);
   },
   autreJour(id) {
     vue.tache = id;

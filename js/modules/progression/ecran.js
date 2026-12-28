@@ -38,7 +38,7 @@ Object.assign(ECRANS, {
           : '<p class="p">Tes bilans du soir apparaîtront ici.</p>'
       }<button class="verre" data-a="bilan">Faire mon bilan</button></section>
 <section class="carte demi"><h2>Plus tard</h2>${T.length ? listeCourte(T.map((x) => ligne(x, x.date ? quand(x.date) : ''))) : '<p class="p">Rien en attente.</p>'}</section>
-<section class="carte demi"><h2>Terminées et annulées</h2>${C.length ? listeCourte(C.map((x) => ligne(x, `${x.statut === 'faite' ? 'Terminée' : 'Annulée'} le ${jolieDate(x.le)}`))) : '<p class="p">Les tâches que tu termines ou annules se retrouvent ici.</p>'}</section>`
+<section class="carte demi"><h2>Terminées et annulées</h2>${C.length ? listeCourte(C.map((x) => ligne(x, `${x.statut === 'faite' ? 'Terminée' : 'Annulée'}${x.le ? ' le ' + jolieDate(x.le) : ''}`))) : '<p class="p">Les tâches que tu termines ou annules se retrouvent ici.</p>'}</section>`
     );
   },
 });
