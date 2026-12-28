@@ -140,6 +140,7 @@ npm test
 - [x] Lot 4 : objectifs avec « où j'en suis », pause, « Ajouter à ma journée » et suppression sans restes
 - [x] Audit du 28 décembre et petites corrections : pas d'objectifs ni de projets d'exemple quand on écrit ses propres tâches, cocher « 3 versets » fait avancer l'objectif, plus de mots reconnus (`js/noyau/deviner.js`), icône et couleurs Aurora Luxe partout
 - [x] Lot 5 : projets en phases, étapes qui sont de vraies tâches (cochées à un endroit, cochées partout), anciens jalons convertis
+- [x] Accueil : une tâche touchée s'ouvre juste en dessous, avec « Commencer », son projet et les étapes qui restent
 
 ### En cours
 

@@ -570,6 +570,33 @@ details .lig {
   color: #fff;
   box-shadow: 0 4px 12px light-dark(#6366f133, #4f46e54d);
 }
+/* L'EXTENSION d'une tâche de l'Accueil, juste sous sa ligne. */
+.extension {
+  display: grid;
+  gap: var(--e13);
+  margin-bottom: var(--e13);
+  padding: var(--e13);
+  border-radius: 21px;
+  background: light-dark(#6366f10f, #6366f124);
+}
+.extension ul {
+  display: grid;
+  gap: var(--e5);
+  margin: var(--e5) 0 0;
+  padding-left: var(--e21);
+  list-style: disc;
+}
+.temps li.depliee {
+  grid-template-columns: minmax(0, 1fr);
+}
+/* elle couvre le trait vertical de la vue par heure */
+.temps .extension {
+  margin: 0;
+  background: linear-gradient(light-dark(#6366f10f, #6366f124) 0 0), var(--feuille);
+}
+.temps .extension li {
+  display: list-item;
+}
 /* UNE PHASE DE PROJET, dans sa fiche : une ligne avec son numéro, son nom et sa date. Un toucher la déplie. */
 .phase + .phase {
   border-top: 1px solid var(--trait);

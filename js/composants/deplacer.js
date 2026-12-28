@@ -13,7 +13,7 @@ const LIGNES = '#journee .temps li,#journee .double,#journee .sansdate .lig',
 /* p : la ligne prise. y0 : où était le doigt. actif : le déplacement a commencé. */
 let p = null,
   bloquer = false;
-const idDe = (l) => l.querySelector('[data-a=ouvrirTache]')?.dataset.id;
+const idDe = (l) => l.querySelector('[data-a=deplier]')?.dataset.id;
 /* Le trait qui montre où la tâche va se poser. */
 const trait = document.createElement('div');
 trait.id = 'trait';
