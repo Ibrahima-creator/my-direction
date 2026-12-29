@@ -7,7 +7,7 @@ import { S, sansId, vue } from '../../noyau/etat.js';
 import { ACTIONS, ENVOIS, SUPPRIMABLES } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { BFERMER, champ, dire, fermer, formulaire, ouvrir } from '../../composants/fenetres.js';
-import { annuler, aReprendre, choisirEssentiel, cocher, deplacer, dureeCourte, reprendre, trouverTache } from './regles.js';
+import { annuler, aReprendre, choisirEssentiel, cocher, deplacer, dureeCourte, estFait, reprendre, trouverTache } from './regles.js';
 import { avancee, compterTache } from '../direction/regles.js';
 import { jourChoisi, ligneReport } from './ecran.js';
 
@@ -23,6 +23,9 @@ Object.assign(ACTIONS, {
   /* Cocher. Si la tâche compte pour un objectif (« 3 versets »), il avance tout seul, et on le dit. */
   fait(id) {
     cocher(id);
+    /* elle vient d'être faite : son sticker saute de joie une seule fois */
+    vue.fete = estFait(id) ? id : '';
+    setTimeout(() => (vue.fete = ''), 900);
     const g = compterTache(trouverTache(id));
     if (g) dire(`${g.ok ? 'Objectif atteint' : 'Ton objectif'} : ${avancee(g)}.`);
   },

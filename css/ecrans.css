@@ -619,6 +619,67 @@ details .lig {
   color: #fff;
   box-shadow: 0 4px 12px light-dark(#6366f133, #4f46e54d);
 }
+/* LES STICKERS : le personnage à la place de l'icône (js/modules/taches/stickers.js). */
+.sticker {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  overflow: visible;
+  filter: drop-shadow(0 2px 3px #0f172a33);
+}
+/* Une tâche faite : des hachures à la couleur de son évolution. */
+.heureux {
+  border-radius: 21px;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--c) 15%, transparent) 0 5px, color-mix(in srgb, var(--c) 6%, transparent) 5px 13px);
+}
+.double.heureux,
+.coche.heureux {
+  margin-block: var(--e5);
+  padding-inline: var(--e8);
+  border-top-color: transparent;
+}
+.fait .mot {
+  color: inherit;
+  font-weight: 650;
+}
+.fache .mot {
+  color: light-dark(#b45309, #fdba74);
+  font-weight: 650;
+}
+/* Il vient d'être coché : un petit saut de joie. */
+.fete .sticker {
+  animation: saute 0.8s ease-out;
+}
+/* Il gronde trois fois, puis se calme. */
+.grognon {
+  animation: gronde 0.5s ease-in-out 3;
+}
+@keyframes saute {
+  0% {
+    transform: scale(0.3) rotate(-30deg);
+  }
+  45% {
+    transform: translateY(-13px) scale(1.25) rotate(13deg);
+  }
+  75% {
+    transform: translateY(0) scale(0.95) rotate(-5deg);
+  }
+}
+@keyframes gronde {
+  25% {
+    transform: rotate(-8deg);
+  }
+  75% {
+    transform: rotate(8deg);
+  }
+}
+/* « Mon pourquoi », rappelé en haut d'une tâche ouverte. */
+.raison {
+  display: grid;
+  gap: var(--e3);
+  padding-left: var(--e13);
+  border-left: 3px solid var(--plein);
+}
 /* L'EXTENSION d'une tâche de l'Accueil, juste sous sa ligne. */
 .extension {
   display: grid;
@@ -938,7 +999,8 @@ fieldset.groupe {
   text-decoration-thickness: 1px;
 }
 .fait .pilule {
-  opacity: 0.6;
+  background: none;
+  box-shadow: none;
 }
 .encours .pilule {
   background: var(--c);

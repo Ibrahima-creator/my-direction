@@ -13,7 +13,8 @@ import { finJour, maintenant } from './horloge.js';
 import { aReprendre, essentielDuJour, estAFaire, estFait } from '../taches/regles.js';
 import { conseilDuJour } from '../apprendre/regles.js';
 import { enRetard, tachesDuJour, toutDuJour } from './regles.js';
-import { ligneDate, ligneProjet, ligneReport, listeCourte } from '../taches/ecran.js';
+import { reaction } from '../taches/stickers.js';
+import { ligneDate, lignePourquoi, ligneProjet, ligneReport, listeCourte } from '../taches/ecran.js';
 import { etapesProjet, jourEtape, pourcentProjet, projetDe } from '../projets/regles.js';
 import { contenuJour, nomJour, semaineAccueil } from '../direction/calendrier.js';
 import { MARCHEUR, PAYSAGE } from './paysage.js';
@@ -31,10 +32,12 @@ const extension = (x) => {
     /* les trois prochaines étapes, sans celle qu'on regarde */
     autres = p ? etapesProjet(p).filter((y) => estAFaire(y) && y.id !== x.id) : [],
     n = p ? pourcentProjet(p) : 0;
-  return `<div class="extension">${x.note ? `<p>${net(x.note)}</p>` : ''}${estFait(x.id) || conseil ? '' : `<div class="rang"><button class="verre principal" style="flex:1" data-a="lancerLigne" data-id="${x.id}">${ic('jouer')}Commencer</button><button class="verre" data-a="lancer5Ligne" data-id="${x.id}">Juste 5 min</button></div>`}
+  return `<div class="extension">${lignePourquoi(x)}${x.note ? `<p>${net(x.note)}</p>` : ''}${estFait(x.id) || conseil ? '' : `<div class="rang"><button class="verre principal" style="flex:1" data-a="lancerLigne" data-id="${x.id}">${ic('jouer')}Commencer</button><button class="verre" data-a="lancer5Ligne" data-id="${x.id}">Juste 5 min</button></div>`}
 ${p ? `<p><small>Cette tâche fait avancer ton projet</small><br><b>${net(p.t)}</b></p><div class="lig"><div style="flex:1">${jauge(n)}</div><b>${n} %</b></div>${autres.length ? `<div><small>Encore à faire dans ce projet</small><ul>${autres.slice(0, 3).map((y) => `<li>${net(y.t)}${jourEtape(y) ? `<small> · ${jourEtape(y)}</small>` : ''}</li>`).join('')}${autres.length > 3 ? `<li><small>et ${autres.length - 3} de plus</small></li>` : ''}</ul></div>` : estFait(x.id) ? '' : '<p class="p">C’est la dernière étape écrite.</p>'}` : g ? `<p><small>Pour ton objectif</small><br><b>${net(g.t)}</b></p>` : ''}
 <div class="rang">${p ? `<button class="lien" data-a="ouvrirProjet" data-id="${p.id}">Voir le projet</button>` : ''}<button class="lien" data-a="ouvrirTache" data-id="${x.id}" aria-label="Modifier ou reporter ${net(x.t)}">${conseil ? 'Voir le conseil' : 'Modifier ou reporter'}</button></div></div>`;
 };
+/* L'humeur du personnage : heureux si c'est fait, fâché si l'heure est passée. Un jour allégé, il ne gronde pas. */
+const humeur = (x) => reaction(x, estFait(x.id) ? 'heureux' : S.mode === 'normal' && x.fin !== null && x.fin <= maintenant() ? 'fache' : '');
 const ouverte = (x) => `aria-expanded="${vue.deplie === x.id}"`;
 /* Le dessin de la ligne : réveil, tâches, temps libre, maintenant, coucher. */
 export const ligneDuTemps = () => {
@@ -70,10 +73,11 @@ export const ligneDuTemps = () => {
   const lignes = L.map((x) => {
     const ok = estFait(x.id),
       encours = M >= x.debut && M < x.fin && !ok,
-      passe = x.fin <= M && !ok;
+      passe = x.fin <= M && !ok,
+      R = humeur(x);
     const li =
       vide(bout, x.debut) +
-      `<li class="${ok ? 'fait' : encours ? 'encours' : ''}" data-placee style="--c:var(--${x.e});--h:${Math.min(144, Math.max(46, Math.round(34 + x.min * 0.7)))}px"><time>${enHeure(x.debut)}</time><span class="pilule">${ic(EVOLUTIONS[x.e].icone)}</span><button data-a="deplier" data-id="${x.id}" ${ouverte(x)}><small>${heures(x.min)}, jusqu’à ${enHeure(x.fin)}</small><b>${net(x.t)}</b>${ligneProjet(x)}${marque(x)}${ok ? '' : ligneReport(x)}${encours ? '<small class="date proche">En ce moment</small>' : passe ? '<small>Heure passée</small>' : ''}</button><button class="rond-ok" data-a="fait" data-id="${x.id}" aria-pressed="${ok}" aria-label="${net(x.t)}, ${ok ? 'fait' : 'à faire'}">${ic('ok')}</button></li>${vue.deplie === x.id ? `<li class="depliee">${extension(x)}</li>` : ''}`;
+      `<li class="${ok ? 'fait' : encours ? 'encours' : ''} ${R.etat || ''}" data-placee style="--c:var(--${x.e});--h:${Math.min(144, Math.max(46, Math.round(34 + x.min * 0.7)))}px"><time>${enHeure(x.debut)}</time><span class="pilule">${R.sticker || ic(EVOLUTIONS[x.e].icone)}</span><button data-a="deplier" data-id="${x.id}" ${ouverte(x)}><small>${heures(x.min)}, jusqu’à ${enHeure(x.fin)}</small><b>${net(x.t)}</b>${R.mot || ''}${ligneProjet(x)}${marque(x)}${ok ? '' : ligneReport(x)}${encours ? '<small class="date proche">En ce moment</small>' : passe && !R.mot ? '<small>Heure passée</small>' : ''}</button><button class="rond-ok" data-a="fait" data-id="${x.id}" aria-pressed="${ok}" aria-label="${net(x.t)}, ${ok ? 'fait' : 'à faire'}">${ic('ok')}</button></li>${vue.deplie === x.id ? `<li class="depliee">${extension(x)}</li>` : ''}`;
     /* « Maintenant » pendant une tâche déjà cochée : on le montre juste après */
     const apres = ok && M >= x.debut && M < x.fin && M >= bout ? ici : '';
     bout = Math.max(bout, x.fin);
@@ -94,6 +98,7 @@ const listeDuJour = () => {
     .map((x) =>
       ligneDouble('deplier', 'fait', {
         ...x,
+        ...humeur(x),
         ouverte: vue.deplie === x.id,
         ok: estFait(x.id),
         placee: x.debut !== null,
@@ -109,7 +114,7 @@ const reprise = () => {
   const L = aReprendre();
   if (!L.length) return '';
   return `<section class="carte" id="reprendre"><h2>À reprendre</h2><p class="p">${L.length > 1 ? 'Ces tâches n’ont pas été faites. Touche une tâche pour choisir quoi en faire' : 'Cette tâche n’a pas été faite. Touche-la pour choisir quoi en faire'}, ou coche-la si elle est faite.</p>
-${listeCourte(L.map((x) => ligneDouble('reporter', 'fait', { ...x, ok: false, plus: ligneProjet(x), sous: `Prévue ${x.jour === dans(-1) ? 'hier' : 'le ' + jolieDate(x.jour)} · ${heures(x.min)}` })))}
+${listeCourte(L.map((x) => ligneDouble('reporter', 'fait', { ...x, ...reaction(x, 'fache'), ok: false, plus: ligneProjet(x), sous: `Prévue ${x.jour === dans(-1) ? 'hier' : 'le ' + jolieDate(x.jour)} · ${heures(x.min)}` })))}
 <button class="verre large" data-a="toutReprendre">${L.length > 1 ? 'Tout reprendre aujourd’hui' : 'La reprendre aujourd’hui'}</button></section>`;
 };
 

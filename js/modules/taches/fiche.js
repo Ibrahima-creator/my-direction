@@ -10,7 +10,7 @@ import { ic } from '../../composants/icones.js';
 import { BFERMER, dire, feuille, formulaire, ouvrir } from '../../composants/fenetres.js';
 import { heureDe, tachesDuJour } from '../journee/regles.js';
 import { deplacer, duree, essentielDuJour, estFait, quand, trouverTache } from './regles.js';
-import { champsTache, jourChoisi, ligneReport, minutes } from './ecran.js';
+import { champsTache, jourChoisi, lignePourquoi, ligneReport, minutes } from './ecran.js';
 
 /* Une tâche ou une routine ? C'est aussi le mot attendu par « supprimer ». */
 const genreDe = (id) => (S.taches.some((x) => x.id === id) ? 'tache' : 'habitude');
@@ -34,7 +34,7 @@ Object.assign(ACTIONS, {
       ].filter(Boolean);
     ouvrir(
       `<div class="lig" style="--c:var(--${x.e})"><span class="signe">${ic(EVOLUTIONS[x.e].icone)}</span><h2 style="font-size:24px">${net(x.t)}</h2></div>
-<p>${x.conseil ? 'Une petite action tirée d’un conseil que tu as lu.' : x.note ? net(x.note) : '<span class="p">Pas encore de description. Écris ici le livre, le chapitre ou la première chose à faire.</span>'}</p>
+${lignePourquoi(x)}<p>${x.conseil ? 'Une petite action tirée d’un conseil que tu as lu.' : x.note ? net(x.note) : '<span class="p">Pas encore de description. Écris ici le livre, le chapitre ou la première chose à faire.</span>'}</p>
 <p class="p">${infos.join(' · ')}<br>Évolution ${EVOLUTIONS[x.e].nom.toLowerCase()}${but ? '<br>Pour : ' + net(but.t) : ''}${projet ? '<br>Étape du projet : ' + net(projet.t) : ''}${ligneReport(x) ? '<br>' + ligneReport(x) : ''}</p>
 ${afaire && !x.conseil ? `<div class="rang"><button class="verre principal" style="flex:1" data-a="lancerLigne" data-id="${id}">${ic('jouer')}Commencer</button><button class="verre" data-a="lancer5Ligne" data-id="${id}">Juste 5 minutes</button></div>` : ''}
 <div class="rang">${BFERMER}${x.conseil ? `<button class="verre" data-a="aller" data-id="conseil-${id.slice(2)}">Lire le conseil</button>` : `<button class="verre" style="flex:1" data-a="modifierTache" data-id="${id}">${ic('plume')}${x.note ? 'Modifier' : 'Modifier ou décrire'}</button>`}</div>
@@ -67,6 +67,8 @@ Object.assign(ENVOIS, {
       t = f.t.trim();
     if (!t) return false;
     Object.assign(x, { t, note: f.note.trim(), min: minutes(f), e: f.evo });
+    if (f.pourquoi.trim()) x.pourquoi = f.pourquoi.trim();
+    else delete x.pourquoi;
     if ('date' in f) x.date = f.date;
     if (f.phase) x.phase = f.phase;
     /* l'heure écrite dans le formulaire compte plus que celle d'avant : on change donc le jour d'abord */

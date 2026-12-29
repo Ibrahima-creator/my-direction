@@ -148,7 +148,7 @@ ${R.length ? `<div><h2>Les routines qui m’y mènent</h2>${R.map((h) => `<p sty
         choixEvo(g.e) +
         champCombien(g.nb ? `${g.nb} ${g.u}` : '') +
         (g.nb ? champ('fait', 'Où j’en suis', String(g.fait || 0), 'type="number" inputmode="numeric" min="0" max="999999" step="1" required') : '') +
-        (g.h === 'long' ? champ('pourquoi', 'Pourquoi c’est important ? (facultatif)', g.ech?.[0] || '') : '') +
+        (g.h === 'long' || g.ech?.[0] ? champ('pourquoi', 'Pourquoi c’est important ? (facultatif)', g.ech?.[0] || '') : '') +
         (g.ech?.[1] ? champ('an', 'Dans 1 an', g.ech[1]) : ''),
       'Enregistrer',
     );

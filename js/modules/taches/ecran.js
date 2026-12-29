@@ -5,7 +5,7 @@ import { auj, dans, jolieDate } from '../../noyau/dates.js';
 import { net } from '../../noyau/outils.js';
 import { S } from '../../noyau/etat.js';
 import { champ, champLong, choixEvo } from '../../composants/fenetres.js';
-import { estProche, quand } from './regles.js';
+import { estProche, pourquoiDe, quand } from './regles.js';
 
 export const ligneDate = (p) =>
   p.date && p.statut === 'afaire' ? `<small class="date ${estProche(p) ? 'proche' : ''}">${quand(p.date)}</small>` : '';
@@ -53,6 +53,10 @@ document.addEventListener('input', (e) => {
     n = minutes({ hh: d.querySelector('#hh').value, m: d.querySelector('#m').value });
   d.querySelector('#m').setCustomValidity(n ? '' : 'Écris au moins 1 minute.');
 });
+/* LE POURQUOI : la raison qui donne envie de s'y mettre. */
+export const champPourquoi = (p = '') => champ('pourquoi', 'Pourquoi c’est important pour toi ? (facultatif)', p, 'maxlength="140" autocomplete="off" placeholder="Exemple : pour réussir mon examen"');
+/* Le même pourquoi, rappelé quand on ouvre la tâche. */
+export const lignePourquoi = (x) => (pourquoiDe(x) ? `<p class="raison"><small>Mon pourquoi</small><b>${net(pourquoiDe(x))}</b></p>` : '');
 /* Une étape de projet peut changer de phase. */
 const choixPhase = (x) => {
   const P = S.projets.find((p) => p.id === x.projet)?.phases || [];
@@ -65,6 +69,7 @@ const choixPhase = (x) => {
    Pour en ajouter une nouvelle, voir ajout.js. */
 export const champsTache = (x) =>
   champ('t', 'Quelle tâche ?', x.t, 'required maxlength="90" autocomplete="off"') +
+  champPourquoi(x.pourquoi) +
   champLong('note', 'Petite description (facultatif)', x.note, 'Exemple : le livre et le chapitre où j’en suis') +
   (x.jour === undefined ? '' : choixQuand(x.jour)) +
   champ('h', 'À quelle heure ? (facultatif)', x.h, 'type="time"') +

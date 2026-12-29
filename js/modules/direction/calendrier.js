@@ -7,6 +7,7 @@ import { auj, dateCourte, heures, jolieDate } from '../../noyau/dates.js';
 import { S, vue } from '../../noyau/etat.js';
 import { ic } from '../../composants/icones.js';
 import { BFERMER } from '../../composants/fenetres.js';
+import { reaction } from '../taches/stickers.js';
 import { plusTard } from '../taches/regles.js';
 import { surLeJour } from '../journee/regles.js';
 import { datees, joursSemaine } from './regles.js';
@@ -56,10 +57,10 @@ export const contenuJour = (d) => {
     futur = d >= auj();
   /* on touche une ligne pour voir sa fiche, la déplacer ou la supprimer */
   const plan = surLeJour(d)
-    .map(
-      (x) =>
-        `<button class="coche" data-a="ouvrirTache" data-id="${x.id}"><span class="pic" style="--c:var(--${x.e})">${ic(x.ok ? 'ok' : EVOLUTIONS[x.e].icone)}</span><span><b>${net(x.t)}</b><small>${[S.heures[x.id], heures(x.min), x.j ? 'routine' : '', x.ok ? 'fait' : d < auj() ? 'pas fait' : ''].filter(Boolean).join(' · ')}</small></span>${ic('droite')}</button>`,
-    )
+    .map((x) => {
+      const R = reaction(x, x.ok ? 'heureux' : d < auj() ? 'fache' : '');
+      return `<button class="coche ${x.ok ? 'fait' : ''} ${R.etat || ''}" data-a="ouvrirTache" data-id="${x.id}" style="--c:var(--${x.e})">${R.sticker || `<span class="pic">${ic(EVOLUTIONS[x.e].icone)}</span>`}<span><b>${net(x.t)}</b>${R.mot || ''}<small>${[S.heures[x.id], heures(x.min), x.j ? 'routine' : '', x.ok ? 'fait' : d < auj() ? 'pas fait' : ''].filter(Boolean).join(' · ')}</small></span>${ic('droite')}</button>`;
+    })
     .join('');
   return `${futur ? `<button class="verre principal" data-a="planifier" data-id="jour.${d}">${ic('plus')}Ajouter une tâche</button>` : ''}
 ${plan ? `<div>${plan}</div>` : ''}${L.map((x) => `<div class="lig"><span style="flex:1"><b>${net(x.t)}</b><br><small>${x.sous || 'Date limite'}</small></span>${x.id ? `<button class="lien" data-a="calRetirer" data-id="${x.id}" aria-label="Enlever la date de ${net(x.t)}">Enlever</button>` : ''}</div>`).join('')}
