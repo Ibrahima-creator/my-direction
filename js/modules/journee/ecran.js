@@ -130,8 +130,7 @@ ${reprise()}<section class="carte demi" id="journee"><h2>Ma journée</h2>
 ${S.mode === 'normal' ? '' : allegee}${progres}${T.length ? '' : vide}
 ${goutte('vueJour', [['liste', 'Liste simple'], ['ligne', 'Par heure']], S.vueJour, 'vueJour')}
 ${S.glisse || tachesDuJour().filter((x) => !estFait(x.id)).length < 2 ? '' : '<p class="p">Pour déplacer une tâche, garde le doigt dessus, puis glisse-la.</p>'}
-${S.vueJour === 'ligne' ? ligneDuTemps() : listeDuJour()}
-<button class="verre large" data-a="gererTaches">${ic('plume')}Ajouter ou modifier mes tâches</button></section>
+${S.vueJour === 'ligne' ? ligneDuTemps() : listeDuJour()}</section>
 <section class="carte demi"><h2>Besoin d’ajuster ?</h2><div class="rang"><button class="verre" data-a="ecrire">${ic('plume')}Écrire mes tâches</button><button class="verre" data-a="retard">J’ai pris du retard</button><button class="verre" data-a="bilan">Bilan du soir</button></div></section>`;
   },
 });

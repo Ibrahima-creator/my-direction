@@ -21,7 +21,9 @@ test('toucher une tâche montre sa description, puis on la modifie', async ({ pa
     await expect(page.locator('#feuille')).toContainText('The One Thing');
     await toucher(page, 'fermer');
   }
-  await toucher(page, 'gererTaches');
+  /* un seul bouton pour ajouter ; on modifie en touchant la tâche */
+  await expect(page.locator('#journee')).not.toContainText('Ajouter ou modifier');
+  await toucher(page, 'ouvrirTache', 'h2');
   await toucher(page, 'modifierTache', 'h2');
   await page.fill('#note', '<b>Chapitre 5</b>');
   await page.selectOption('#m', '15');

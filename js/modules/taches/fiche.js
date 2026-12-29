@@ -59,16 +59,6 @@ ${estTache ? `<div class="rang">${projet ? `<button class="lien" data-a="ouvrirP
     );
     return false;
   },
-  /* — « Ajouter ou modifier mes tâches » : tout ce qui est prévu aujourd'hui, au même endroit. */
-  gererTaches() {
-    const L = tachesDuJour()
-      .filter((x) => trouverTache(x.id))
-      .sort((a, b) => (a.debut ?? 1e4) - (b.debut ?? 1e4));
-    ouvrir(
-      `<h2 style="font-size:24px">Mes tâches</h2><button class="verre principal large" data-a="planifier" data-id="auj">${ic('plus')}Ajouter une tâche</button>${L.length ? `<p class="p">Touche une tâche pour la modifier.</p><div>${L.map((x) => `<button class="coche" data-a="modifierTache" data-id="${x.id}"><span><b>${net(x.t)}</b><small>${[heureDe(x.id), heures(x.min)].filter(Boolean).join(' · ')}</small></span>${ic('droite')}</button>`).join('')}</div>` : '<p class="p">Rien de prévu aujourd’hui pour le moment.</p>'}${BFERMER}`,
-    );
-    return false;
-  },
 });
 
 Object.assign(ENVOIS, {
