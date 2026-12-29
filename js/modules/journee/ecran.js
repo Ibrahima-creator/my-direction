@@ -3,7 +3,7 @@
    ===================================================================== */
 import { EVOLUTIONS } from '../../contenu/depart.js';
 import { net, pct } from '../../noyau/outils.js';
-import { dans, enHeure, enMin, heures, jolieDate } from '../../noyau/dates.js';
+import { auj, dans, enHeure, enMin, heures, jolieDate } from '../../noyau/dates.js';
 import { S, vue } from '../../noyau/etat.js';
 import { ECRANS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
@@ -15,6 +15,7 @@ import { conseilDuJour } from '../apprendre/regles.js';
 import { enRetard, tachesDuJour, toutDuJour } from './regles.js';
 import { ligneDate, ligneProjet, ligneReport, listeCourte } from '../taches/ecran.js';
 import { etapesProjet, jourEtape, pourcentProjet, projetDe } from '../projets/regles.js';
+import { contenuJour, nomJour, semaineAccueil } from '../direction/calendrier.js';
 import { MARCHEUR, PAYSAGE } from './paysage.js';
 
 /* Un petit mot sous la tâche la plus importante du jour, tant qu'elle n'est pas faite. */
@@ -113,7 +114,7 @@ ${listeCourte(L.map((x) => ligneDouble('reporter', 'fait', { ...x, ok: false, pl
 };
 
 Object.assign(ECRANS, {
-  /* L'ACCUEIL : la bannière (bonjour, conseil du jour, phrase), puis les tâches, puis de quoi ajuster. */
+  /* L'ACCUEIL : la bannière (bonjour, conseil du jour, phrase), la semaine, puis les tâches, puis de quoi ajuster. */
   accueil() {
     /* T : tout ce qui est prévu aujourd'hui, n : combien de faites, C : le conseil. */
     const T = toutDuJour(),
@@ -123,14 +124,17 @@ Object.assign(ECRANS, {
       vide = `<p>Rien de prévu aujourd’hui. Ajoute une première tâche, celle qui compte le plus.</p>`,
       /* après « J'ai pris du retard », une partie des tâches attend : on le dit, avec le moyen de tout revoir */
       allegee = `<div class="lig"><p class="p" style="flex:1">Journée allégée : le reste attend.</p><button class="lien" data-a="toutRevoir">Tout revoir</button></div>`;
-    return `<div class="ciel">${PAYSAGE()}<div><h1>Bonjour${S.nom ? ' ' + net(S.nom) : ''}</h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
-<button class="conseil" data-a="aller" data-id="conseil-${C.id}"><small>Le conseil du jour</small><b>${net(C.t)}${ic('droite')}</b></button>
-<p class="pensee"><span>J'avance chaque jour, à mon rythme.</span>${MARCHEUR}</p></div></div>
-${reprise()}<section class="carte demi" id="journee"><h2>Ma journée</h2>
+    /* aujourd'hui : ce qui attend, la journée, puis de quoi ajuster. Un autre jour n'affiche que ses tâches. */
+    const aujourdhui = `${reprise()}<section class="carte demi" id="journee"><h2>Ma journée</h2>
 ${S.mode === 'normal' ? '' : allegee}${progres}${T.length ? '' : vide}
 ${goutte('vueJour', [['liste', 'Liste simple'], ['ligne', 'Par heure']], S.vueJour, 'vueJour')}
 ${S.glisse || tachesDuJour().filter((x) => !estFait(x.id)).length < 2 ? '' : '<p class="p">Pour déplacer une tâche, garde le doigt dessus, puis glisse-la.</p>'}
 ${S.vueJour === 'ligne' ? ligneDuTemps() : listeDuJour()}</section>
-<section class="carte demi"><h2>Besoin d’ajuster ?</h2><div class="rang"><button class="verre" data-a="ecrire">${ic('plume')}Mes rêves de l’année</button><button class="verre" data-a="retard">J’ai pris du retard</button><button class="verre" data-a="bilan">Bilan du soir</button></div></section>`;
+<section class="carte demi"><h2>Besoin d’ajuster ?</h2><div class="rang"><button class="verre" data-a="retard">J’ai pris du retard</button><button class="verre" data-a="bilan">Bilan du soir</button></div></section>`;
+    return `<div class="ciel">${PAYSAGE()}<div><h1>Bonjour${S.nom ? ' ' + net(S.nom) : ''}</h1><p>${new Date().toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+<button class="conseil" data-a="aller" data-id="conseil-${C.id}"><small>Le conseil du jour</small><b>${net(C.t)}${ic('droite')}</b></button>
+<p class="pensee"><span>J'avance chaque jour, à mon rythme.</span>${MARCHEUR()}</p></div></div>
+${semaineAccueil(vue.jour || auj())}
+${vue.jour ? `<section class="carte" id="journee"><h2>${nomJour(vue.jour)}</h2>${contenuJour(vue.jour)}</section>` : aujourdhui}`;
   },
 });

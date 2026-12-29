@@ -1,5 +1,5 @@
 /* =====================================================================
-   CALENDRIER.JS : le calendrier du mois, les sept jours de la semaine, et la fiche d’un jour
+   CALENDRIER.JS : le calendrier du mois, la semaine, et ce qu’il y a sur un jour
    ===================================================================== */
 import { EVOLUTIONS, JOURS, JOURS_LONGS } from '../../contenu/depart.js';
 import { net } from '../../noyau/outils.js';
@@ -7,7 +7,8 @@ import { auj, dateCourte, heures, jolieDate } from '../../noyau/dates.js';
 import { S, vue } from '../../noyau/etat.js';
 import { ic } from '../../composants/icones.js';
 import { BFERMER } from '../../composants/fenetres.js';
-import { plusTard, tachesDu } from '../taches/regles.js';
+import { plusTard } from '../taches/regles.js';
+import { surLeJour } from '../journee/regles.js';
 import { datees, joursSemaine } from './regles.js';
 
 /* Le mois affiché. vue.mois : 0 = ce mois-ci, 1 = le suivant, -1 = le précédent. */
@@ -42,26 +43,41 @@ export const datesSemaine = () => {
   const J = joursSemaine();
   return `${dateCourte(J[0])} au ${dateCourte(J[6])}`;
 };
-/* LA FICHE D'UN JOUR, quand on le touche : ses dates limites, ses habitudes, et les tâches sans date à y placer. */
-export const detailJour = (d) => {
+/* « Mercredi 30 décembre » */
+export const nomJour = (d) => {
+  const j = JOURS_LONGS[(new Date(d + 'T12:00').getDay() + 6) % 7];
+  return j[0].toUpperCase() + j.slice(1) + ' ' + jolieDate(d);
+};
+/* CE QU'IL Y A SUR UN JOUR : ses tâches et ses routines, ses dates limites, et les tâches sans date à y placer.
+   Le même contenu dans la fiche du calendrier et dans la semaine de l'Accueil. */
+export const contenuJour = (d) => {
   const L = datees().filter((x) => x.date === d && !x.plan),
-    numero = (new Date(d + 'T12:00').getDay() + 6) % 7,
-    H = S.habitudes.filter((h) => h.j[numero] === '1'),
     A = plusTard(),
     futur = d >= auj();
-  /* une tâche prévue ce jour-là : on la touche pour voir sa fiche, la déplacer ou la supprimer */
-  const plan = tachesDu(d)
-    .sort((a, b) => (S.heures[a.id] || '99').localeCompare(S.heures[b.id] || '99'))
+  /* on touche une ligne pour voir sa fiche, la déplacer ou la supprimer */
+  const plan = surLeJour(d)
     .map(
       (x) =>
-        `<button class="coche" data-a="ouvrirTache" data-id="${x.id}"><span class="pic">${ic(x.statut === 'faite' ? 'ok' : EVOLUTIONS[x.e].icone)}</span><span><b>${net(x.t)}</b><small>${S.heures[x.id] ? S.heures[x.id] + ' · ' : ''}${heures(x.min)}${x.statut === 'faite' ? ' · fait' : ''}</small></span>${ic('droite')}</button>`,
+        `<button class="coche" data-a="ouvrirTache" data-id="${x.id}"><span class="pic" style="--c:var(--${x.e})">${ic(x.ok ? 'ok' : EVOLUTIONS[x.e].icone)}</span><span><b>${net(x.t)}</b><small>${[S.heures[x.id], heures(x.min), x.j ? 'routine' : '', x.ok ? 'fait' : d < auj() ? 'pas fait' : ''].filter(Boolean).join(' · ')}</small></span>${ic('droite')}</button>`,
     )
     .join('');
-  return `<div class="dujour" id="dujour"><h2 style="font-size:24px">${d === auj() ? 'Aujourd’hui' : JOURS_LONGS[numero][0].toUpperCase() + JOURS_LONGS[numero].slice(1) + ' ' + jolieDate(d)}</h2>
+  return `${futur ? `<button class="verre principal" data-a="planifier" data-id="jour.${d}">${ic('plus')}Ajouter une tâche</button>` : ''}
 ${plan ? `<div>${plan}</div>` : ''}${L.map((x) => `<div class="lig"><span style="flex:1"><b>${net(x.t)}</b><br><small>${x.sous || 'Date limite'}</small></span>${x.id ? `<button class="lien" data-a="calRetirer" data-id="${x.id}" aria-label="Enlever la date de ${net(x.t)}">Enlever</button>` : ''}</div>`).join('')}
-${plan || L.length ? '' : `<p class="p">${futur ? 'Aucune tâche posée sur ce jour en plus de tes routines.' : 'Rien n’était planifié.'}</p>`}
-${H.length ? `<p class="p">Routines : ${H.map((h) => net(h.t)).join(', ')}.</p>` : ''}
-${futur ? `<button class="verre" data-a="planifier" data-id="jour.${d}">${ic('plus')}Ajouter une tâche</button>` : ''}
-${futur && A.length ? `<details><summary>${A.length} tâche${A.length > 1 ? 's' : ''} dans « Plus tard »</summary>${A.map((x) => `<div class="lig"><span style="flex:1">${net(x.t)}</span><button class="verre petit" data-a="calPlacer" data-id="${d}.${x.id}" aria-label="Placer ${net(x.t)} ce jour-là">Placer ici</button></div>`).join('')}</details>` : ''}
-${BFERMER}</div>`;
+${plan || L.length ? '' : `<p class="p">${futur ? 'Rien de prévu pour le moment.' : 'Rien n’a été noté ce jour-là.'}</p>`}
+${futur && A.length ? `<details><summary>${A.length} tâche${A.length > 1 ? 's' : ''} dans « Plus tard »</summary>${A.map((x) => `<div class="lig"><span style="flex:1">${net(x.t)}</span><button class="verre petit" data-a="calPlacer" data-id="${d}.${x.id}" aria-label="Placer ${net(x.t)} ce jour-là">Placer ici</button></div>`).join('')}</details>` : ''}`;
+};
+/* LA FICHE D'UN JOUR, quand on le touche dans le calendrier. */
+export const detailJour = (d) =>
+  `<div class="dujour" id="dujour"><h2 style="font-size:24px">${d === auj() ? 'Aujourd’hui' : nomJour(d)}</h2>${contenuJour(d)}${BFERMER}</div>`;
+/* LA SEMAINE DE L'ACCUEIL. choisi : le jour affiché dessous. Un point par évolution présente ce jour-là. */
+export const semaineAccueil = (choisi) => {
+  const titre = new Date(choisi + 'T12:00').toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' });
+  return `<section class="carte" id="bande"><div class="lig"><h2 class="mois">${titre}</h2><button class="verre rond petit" data-a="autreSemaine" data-id="-7" aria-label="Semaine précédente">${ic('gauche')}</button><button class="verre rond petit" data-a="autreSemaine" data-id="7" aria-label="Semaine suivante">${ic('droite')}</button></div>
+<div class="sept cal jours">${joursSemaine(choisi)
+    .map((d, i) => {
+      const T = surLeJour(d),
+        E = Object.keys(EVOLUTIONS).filter((k) => T.some((x) => x.e === k));
+      return `<button data-a="voirJour" data-id="${d}" ${d === auj() ? 'aria-current="date"' : ''} aria-pressed="${d === choisi}" aria-label="${JOURS_LONGS[i]} ${jolieDate(d)}${T.length ? `, ${T.length} tâche${T.length > 1 ? 's' : ''}` : ''}"><small>${JOURS[i]}</small>${+d.slice(8)}<span>${E.map((k) => `<i style="background:var(--${k})"></i>`).join('')}</span></button>`;
+    })
+    .join('')}</div>${choisi === auj() ? '' : '<button class="lien" data-a="voirJour" data-id="">Revenir à aujourd’hui</button>'}</section>`;
 };

@@ -91,9 +91,9 @@ export const creerRoutine = (g, jours, min) => {
   S.habitudes.push(h);
   return h;
 };
-/* Les sept jours de cette semaine, du lundi au dimanche. */
-export const joursSemaine = () => {
-  const lundi = plusJours(auj(), -((new Date(auj() + 'T12:00').getDay() + 6) % 7));
+/* Les sept jours d'une semaine, du lundi au dimanche. d : un jour de cette semaine, aujourd'hui si on ne dit rien. */
+export const joursSemaine = (d = auj()) => {
+  const lundi = plusJours(d, -((new Date(d + 'T12:00').getDay() + 6) % 7));
   return Array.from({ length: 7 }, (_, i) => plusJours(lundi, i));
 };
 /* Les routines à montrer dans Semaine : celles d'un objectif plus long qui n'a pas d'étape pour la semaine.

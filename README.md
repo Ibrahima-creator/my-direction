@@ -131,6 +131,8 @@ npm test
 - [x] Une petite description pour chaque tâche
 - [x] Objectifs du jour à l'année, avec découpage automatique d'un grand nombre
 - [x] Bannière de l'Accueil : conseil du jour et phrase écrits sur le paysage, avec le petit marcheur
+- [x] Semaine dans l'Accueil : toucher un jour pour le voir et y planifier ; marcheur qui avance, drapeau qui flotte
+- [x] « Mes rêves de l'année » en haut des Objectifs
 - [x] Déplacer une tâche en la glissant, en liste simple ou par heure
 - [x] « Liste simple » (sans les heures) en premier, puis « Par heure »
 - [x] **Refonte visuelle Aurora Luxe** : nouvelle palette premium indigo-violet-cyan, verre Liquid Glass amélioré, design SaaS moderne
