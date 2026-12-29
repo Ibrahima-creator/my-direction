@@ -14,6 +14,7 @@ const TRAITS = {
   moi: 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8M4 21c1-5 4-7 8-7s7 2 8 7',
   plus: 'M12 5v14M5 12h14',
   ok: 'M5 12l5 5 9-10',
+  non: 'M6 6l12 12M18 6L6 18',
   jouer: 'M8 5l11 7-11 7z',
   droite: 'M9 5l7 7-7 7',
   gauche: 'M15 5l-7 7 7 7',

@@ -5,14 +5,14 @@
 import { dans, heures, jour } from '../../noyau/dates.js';
 import { S } from '../../noyau/etat.js';
 import { maintenant, surLigne } from '../journee/horloge.js';
-import { estFait, tachesDu } from '../taches/regles.js';
+import { estFait, estNon, tachesDu } from '../taches/regles.js';
 import { tachesDuJour } from '../journee/regles.js';
 
 /* L'application donne au serveur les heures des 7 prochains jours, jamais le nom des tâches.
    SERVEUR est dans serveur.js. Tant qu'il est vide, rien n'est envoyé. */
 /* Les tâches d'un jour à venir : n = 1 pour demain, 2 pour après-demain… */
 const tachesDansJours = (n) => {
-  if (!n) return tachesDuJour().filter((x) => !estFait(x.id));
+  if (!n) return tachesDuJour().filter((x) => !estFait(x.id) && !estNon(x.id));
   const d = dans(n),
     j = (jour() + n) % 7;
   return [

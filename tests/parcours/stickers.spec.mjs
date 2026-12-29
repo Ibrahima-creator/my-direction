@@ -55,31 +55,47 @@ test('cochée : hachures et sticker heureux ; décochée : tout redevient normal
   }
 });
 
-test('pas faite : il se fâche, demande pourquoi, et rappelle la raison écrite', async ({ page }) => {
-  await passerAccueil(page);
-  await interroger(page, () => {
-    S.taches.find((x) => x.id === 'p1').pourquoi = 'pour mon diplôme';
-    delete S.taches.find((x) => x.id === 'p2').pourquoi;
-    for (const id of ['p1', 'p2']) S.taches.find((x) => x.id === id).jour = '2026-12-28';
-    garder();
-  });
-  await rouvrir(page, '2026-12-29T09:00:00');
-  const L = page.locator('#reprendre .double.fache');
-  expect(await L.count()).toBeGreaterThanOrEqual(2);
-  for (const t of await L.allInnerTexts()) expect(t.toLowerCase()).toContain('pourquoi');
-  await expect(page.locator('#reprendre')).toContainText('pour mon diplôme');
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-});
-
-test('une journée allégée ne gronde pas', async ({ page }) => {
+test('✗ : la colère pour rire, seulement quand on le touche ; ✓ l’efface', async ({ page }) => {
   await passerAccueil(page);
   await rouvrir(page, '2026-12-28T20:30:00');
-  expect(await page.locator('#journee .fache').count()).toBeGreaterThan(0);
+  /* des heures sont passées, mais personne n'a rien dit : aucun sticker en colère */
+  await expect(page.locator('.grognon')).toHaveCount(0);
+  const h = (await donnees(page)).habitudes[0].id;
+  for (const vue of ['liste', 'ligne'])
+    for (const id of ['p2', h]) {
+      await toucher(page, 'vueJour', vue);
+      await toucher(page, 'pasFait', id);
+      await expect(ligne(page, id).locator('.grognon')).toHaveCount(1);
+      await expect(ligne(page, id).locator('.mot')).toContainText('Pourquoi');
+      await expect(ligne(page, id).locator('[data-a="pasFait"]')).toHaveAttribute('aria-pressed', 'true');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+      await toucher(page, 'fait', id);
+      await expect(ligne(page, id).locator('.grognon')).toHaveCount(0);
+      await expect(ligne(page, id).locator('.sticker.content')).toHaveCount(1);
+      await toucher(page, 'pasFait', id);
+      await expect(ligne(page, id).locator('.sticker.content')).toHaveCount(0);
+      await toucher(page, 'pasFait', id);
+      await expect(ligne(page, id).locator('.sticker')).toHaveCount(0);
+    }
+});
+
+test('✗ reste le lendemain dans « À reprendre », rappelle le pourquoi, et s’efface quand on reprend', async ({ page }) => {
+  await passerAccueil(page);
   await interroger(page, () => {
-    S.mode = 'recup';
-    S.modeJour = '2026-12-28';
+    S.taches.find((x) => x.id === 'p2').pourquoi = 'pour mon diplôme';
     garder();
     dessiner();
   });
-  await expect(page.locator('#journee .fache')).toHaveCount(0);
+  await toucher(page, 'pasFait', 'p2');
+  expect(await interroger(page, () => agendaRappels().some((x) => x.id === 'p2'))).toBe(false);
+  await rouvrir(page, '2026-12-29T09:00:00');
+  await expect(page.locator('#reprendre .fache')).toHaveCount(1);
+  await expect(page.locator('#reprendre .fache')).toContainText('pour mon diplôme');
+  /* la semaine garde la trace du jour */
+  await toucher(page, 'voirJour', '2026-12-28');
+  await expect(page.locator('#journee .fache')).toContainText('pas fait');
+  await page.locator('#bande').getByText('Revenir à aujourd’hui').click();
+  await toucher(page, 'toutReprendre');
+  await expect(page.locator('.grognon')).toHaveCount(0);
+  expect('non' in (await donnees(page)).taches.find((x) => x.id === 'p2')).toBe(false);
 });

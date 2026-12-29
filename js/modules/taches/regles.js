@@ -41,10 +41,24 @@ export const estFait = (id) => {
   const x = S.taches.find((y) => y.id === id);
   return x ? x.statut === 'faite' : !!faits()[id];
 };
+/* La personne a-t-elle touché ✗, « pas fait » ? Une tâche retient le jour ; une routine a 0 dans la liste du jour. */
+export const estNon = (id) => {
+  const x = S.taches.find((y) => y.id === id);
+  return x ? !!x.non && x.statut === 'afaire' : faits()[id] === 0;
+};
+/* Dire « pas fait », ou l'enlever. Une tâche déjà cochée est d'abord décochée. */
+export const direNon = (id, oui = !estNon(id)) => {
+  const x = S.taches.find((y) => y.id === id);
+  if (oui) cocher(id, false);
+  if (!x) oui ? (faits()[id] = 0) : delete faits()[id];
+  else if (oui) x.non = auj();
+  else delete x.non;
+};
 /* Cocher ou décocher. Une tâche faite retient le jour : elle ne revient pas le lendemain. */
 export const cocher = (id, oui = !estFait(id)) => {
   const x = S.taches.find((y) => y.id === id);
   if (!x) return oui ? (faits()[id] = 1) : delete faits()[id];
+  delete x.non;
   x.statut = oui ? 'faite' : 'afaire';
   if (oui) x.le = auj();
   else delete x.le;
@@ -60,6 +74,8 @@ export const deplacer = (x, jour) => {
   if (jour === x.jour) return;
   if (x.jour && (!jour || jour > x.jour)) x.reports.push(x.jour);
   x.jour = jour;
+  /* nouveau jour, nouvelle chance : le « pas fait » s'efface */
+  delete x.non;
   delete x.ess;
   /* son heure la suit, sauf si elle n'a plus de sens : plus de jour, ou une heure déjà passée */
   if (!jour || (jour === auj() && S.heures[x.id] && surLigne(S.heures[x.id]) < maintenant())) delete S.heures[x.id];

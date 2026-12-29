@@ -10,7 +10,7 @@ import { ECRANS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { goutte, ligneDouble, quatre, tete } from '../../composants/boutons.js';
 import { jauge } from '../../composants/jauges.js';
-import { duree, estFait, quand } from '../taches/regles.js';
+import { duree, estFait, estNon, quand } from '../taches/regles.js';
 import { heureDe, toutDuJour } from '../journee/regles.js';
 import { avancee, avanceeCourte, but, dureeDe, DUREES, enPause, etapesDe, parents, pourcent, routinesSemaine } from './regles.js';
 import { bandeSemaine, calendrier, datesSemaine } from './calendrier.js';
@@ -49,7 +49,7 @@ Object.assign(ECRANS, {
         toutDuJour()
           .filter(garde)
           .map((x) =>
-            ligneDouble('ouvrirTache', 'fait', { ...x, ...reaction(x, estFait(x.id) ? 'heureux' : ''), ok: estFait(x.id), sous: [heureDe(x.id), heures(duree(x)), but(x.but) ? 'Pour : ' + but(x.but).t : ''].filter(Boolean).join(' · ') }),
+            ligneDouble('ouvrirTache', 'fait', { ...x, ...reaction(x, estFait(x.id) ? 'heureux' : estNon(x.id) ? 'fache' : ''), ok: estFait(x.id), non: estNon(x.id), sous: [heureDe(x.id), heures(duree(x)), but(x.but) ? 'Pour : ' + but(x.but).t : ''].filter(Boolean).join(' · ') }),
           )
           .join(''),
         ajouter('planifier', 'auj', 'Ajouter une tâche') + `<button class="lien" data-a="aller" data-id="semaine">Mes routines${ic('droite')}</button>`,

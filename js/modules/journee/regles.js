@@ -23,10 +23,10 @@ export const tachesDuJour = () => {
   });
 };
 /* TOUT CE QUI EST SUR UN AUTRE JOUR, dans l'ordre des heures : ses tâches, puis ses routines.
-   Pour un jour passé, seulement les routines qui ont été cochées : les autres n'existaient peut-être pas encore. */
+   Pour un jour passé, seulement les routines marquées ✓ ou ✗ : les autres n'existaient peut-être pas encore. */
 export const surLeJour = (d) => {
   const n = (new Date(d + 'T12:00').getDay() + 6) % 7,
-    R = S.habitudes.filter((h) => (d < auj() ? S.fait[d]?.[h.id] : h.j[n] === '1')).map((h) => ({ ...h, ok: !!S.fait[d]?.[h.id] }));
+    R = S.habitudes.filter((h) => (d < auj() ? h.id in (S.fait[d] || {}) : h.j[n] === '1')).map((h) => ({ ...h, ok: !!S.fait[d]?.[h.id], non: S.fait[d]?.[h.id] === 0 }));
   return [...tachesDu(d).map((x) => ({ ...x, ok: x.statut === 'faite' })), ...R].sort((a, b) => (S.heures[a.id] || '99').localeCompare(S.heures[b.id] || '99'));
 };
 /* En retard : l'heure est passée et la tâche n'est pas faite. */

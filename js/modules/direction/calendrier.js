@@ -58,7 +58,7 @@ export const contenuJour = (d) => {
   /* on touche une ligne pour voir sa fiche, la déplacer ou la supprimer */
   const plan = surLeJour(d)
     .map((x) => {
-      const R = reaction(x, x.ok ? 'heureux' : d < auj() ? 'fache' : '');
+      const R = reaction(x, x.ok ? 'heureux' : x.non ? 'fache' : '');
       return `<button class="coche ${x.ok ? 'fait' : ''} ${R.etat || ''}" data-a="ouvrirTache" data-id="${x.id}" style="--c:var(--${x.e})">${R.sticker || `<span class="pic">${ic(EVOLUTIONS[x.e].icone)}</span>`}<span><b>${net(x.t)}</b>${R.mot || ''}<small>${[S.heures[x.id], heures(x.min), x.j ? 'routine' : '', x.ok ? 'fait' : d < auj() ? 'pas fait' : ''].filter(Boolean).join(' · ')}</small></span>${ic('droite')}</button>`;
     })
     .join('');

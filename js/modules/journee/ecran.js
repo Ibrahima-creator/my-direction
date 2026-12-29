@@ -7,10 +7,10 @@ import { auj, dans, enHeure, enMin, heures, jolieDate } from '../../noyau/dates.
 import { S, vue } from '../../noyau/etat.js';
 import { ECRANS } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
-import { goutte, ligneDouble } from '../../composants/boutons.js';
+import { deuxChoix, goutte, ligneDouble } from '../../composants/boutons.js';
 import { anneau, jauge } from '../../composants/jauges.js';
 import { finJour, maintenant } from './horloge.js';
-import { aReprendre, essentielDuJour, estAFaire, estFait } from '../taches/regles.js';
+import { aReprendre, essentielDuJour, estAFaire, estFait, estNon } from '../taches/regles.js';
 import { conseilDuJour } from '../apprendre/regles.js';
 import { enRetard, tachesDuJour, toutDuJour } from './regles.js';
 import { reaction } from '../taches/stickers.js';
@@ -36,8 +36,8 @@ const extension = (x) => {
 ${p ? `<p><small>Cette tâche fait avancer ton projet</small><br><b>${net(p.t)}</b></p><div class="lig"><div style="flex:1">${jauge(n)}</div><b>${n} %</b></div>${autres.length ? `<div><small>Encore à faire dans ce projet</small><ul>${autres.slice(0, 3).map((y) => `<li>${net(y.t)}${jourEtape(y) ? `<small> · ${jourEtape(y)}</small>` : ''}</li>`).join('')}${autres.length > 3 ? `<li><small>et ${autres.length - 3} de plus</small></li>` : ''}</ul></div>` : estFait(x.id) ? '' : '<p class="p">C’est la dernière étape écrite.</p>'}` : g ? `<p><small>Pour ton objectif</small><br><b>${net(g.t)}</b></p>` : ''}
 <div class="rang">${p ? `<button class="lien" data-a="ouvrirProjet" data-id="${p.id}">Voir le projet</button>` : ''}<button class="lien" data-a="ouvrirTache" data-id="${x.id}" aria-label="Modifier ou reporter ${net(x.t)}">${conseil ? 'Voir le conseil' : 'Modifier ou reporter'}</button></div></div>`;
 };
-/* L'humeur du personnage : heureux si c'est fait, fâché si l'heure est passée. Un jour allégé, il ne gronde pas. */
-const humeur = (x) => reaction(x, estFait(x.id) ? 'heureux' : S.mode === 'normal' && x.fin !== null && x.fin <= maintenant() ? 'fache' : '');
+/* L'humeur du personnage : heureux après ✓, en colère pour rire après ✗. Sinon il ne dit rien. */
+const humeur = (x) => ({ ...reaction(x, estFait(x.id) ? 'heureux' : estNon(x.id) ? 'fache' : ''), ok: estFait(x.id), non: estNon(x.id) });
 const ouverte = (x) => `aria-expanded="${vue.deplie === x.id}"`;
 /* Le dessin de la ligne : réveil, tâches, temps libre, maintenant, coucher. */
 export const ligneDuTemps = () => {
@@ -77,7 +77,7 @@ export const ligneDuTemps = () => {
       R = humeur(x);
     const li =
       vide(bout, x.debut) +
-      `<li class="${ok ? 'fait' : encours ? 'encours' : ''} ${R.etat || ''}" data-placee style="--c:var(--${x.e});--h:${Math.min(144, Math.max(46, Math.round(34 + x.min * 0.7)))}px"><time>${enHeure(x.debut)}</time><span class="pilule">${R.sticker || ic(EVOLUTIONS[x.e].icone)}</span><button data-a="deplier" data-id="${x.id}" ${ouverte(x)}><small>${heures(x.min)}, jusqu’à ${enHeure(x.fin)}</small><b>${net(x.t)}</b>${R.mot || ''}${ligneProjet(x)}${marque(x)}${ok ? '' : ligneReport(x)}${encours ? '<small class="date proche">En ce moment</small>' : passe && !R.mot ? '<small>Heure passée</small>' : ''}</button><button class="rond-ok" data-a="fait" data-id="${x.id}" aria-pressed="${ok}" aria-label="${net(x.t)}, ${ok ? 'fait' : 'à faire'}">${ic('ok')}</button></li>${vue.deplie === x.id ? `<li class="depliee">${extension(x)}</li>` : ''}`;
+      `<li class="${ok ? 'fait' : encours ? 'encours' : ''} ${R.etat || ''}" data-placee style="--c:var(--${x.e});--h:${Math.min(144, Math.max(46, Math.round(34 + x.min * 0.7)))}px"><time>${enHeure(x.debut)}</time><span class="pilule">${R.sticker || ic(EVOLUTIONS[x.e].icone)}</span><button data-a="deplier" data-id="${x.id}" ${ouverte(x)}><small>${heures(x.min)}, jusqu’à ${enHeure(x.fin)}</small><b>${net(x.t)}</b>${R.mot || ''}${ligneProjet(x)}${marque(x)}${ok ? '' : ligneReport(x)}${encours ? '<small class="date proche">En ce moment</small>' : passe && !R.mot ? '<small>Heure passée</small>' : ''}</button>${deuxChoix({ ...x, ...R })}</li>${vue.deplie === x.id ? `<li class="depliee">${extension(x)}</li>` : ''}`;
     /* « Maintenant » pendant une tâche déjà cochée : on le montre juste après */
     const apres = ok && M >= x.debut && M < x.fin && M >= bout ? ici : '';
     bout = Math.max(bout, x.fin);
@@ -100,7 +100,6 @@ const listeDuJour = () => {
         ...x,
         ...humeur(x),
         ouverte: vue.deplie === x.id,
-        ok: estFait(x.id),
         placee: x.debut !== null,
         sous: heures(x.min),
         plus: ligneProjet(x) + marque(x) + (estFait(x.id) ? '' : ligneReport(x)) + ligneDate(x),
@@ -113,8 +112,8 @@ const listeDuJour = () => {
 const reprise = () => {
   const L = aReprendre();
   if (!L.length) return '';
-  return `<section class="carte" id="reprendre"><h2>À reprendre</h2><p class="p">${L.length > 1 ? 'Ces tâches n’ont pas été faites. Touche une tâche pour choisir quoi en faire' : 'Cette tâche n’a pas été faite. Touche-la pour choisir quoi en faire'}, ou coche-la si elle est faite.</p>
-${listeCourte(L.map((x) => ligneDouble('reporter', 'fait', { ...x, ...reaction(x, 'fache'), ok: false, plus: ligneProjet(x), sous: `Prévue ${x.jour === dans(-1) ? 'hier' : 'le ' + jolieDate(x.jour)} · ${heures(x.min)}` })))}
+  return `<section class="carte" id="reprendre"><h2>À reprendre</h2><p class="p">${L.length > 1 ? 'Ces tâches n’ont pas été faites. Touche une tâche pour choisir quoi en faire' : 'Cette tâche n’a pas été faite. Touche-la pour choisir quoi en faire'}, ou ✓ si elle est faite.</p>
+${listeCourte(L.map((x) => ligneDouble('reporter', 'fait', { ...x, ...humeur(x), plus: ligneProjet(x), sous: `Prévue ${x.jour === dans(-1) ? 'hier' : 'le ' + jolieDate(x.jour)} · ${heures(x.min)}` })))}
 <button class="verre large" data-a="toutReprendre">${L.length > 1 ? 'Tout reprendre aujourd’hui' : 'La reprendre aujourd’hui'}</button></section>`;
 };
 
