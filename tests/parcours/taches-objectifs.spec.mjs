@@ -26,7 +26,7 @@ test('toucher une tâche montre sa description, puis on la modifie', async ({ pa
   await toucher(page, 'ouvrirTache', 'h2');
   await toucher(page, 'modifierTache', 'h2');
   await page.fill('#note', '<b>Chapitre 5</b>');
-  await page.selectOption('#m', '15');
+  await page.fill('#m', '15');
   await page.fill('#h', '20:00');
   await valider(page);
   const s = await donnees(page);

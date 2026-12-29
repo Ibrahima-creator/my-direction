@@ -10,7 +10,7 @@ import { ic } from '../../composants/icones.js';
 import { BFERMER, dire, feuille, formulaire, ouvrir } from '../../composants/fenetres.js';
 import { heureDe, tachesDuJour } from '../journee/regles.js';
 import { deplacer, duree, essentielDuJour, estFait, quand, trouverTache } from './regles.js';
-import { champsTache, jourChoisi, ligneReport } from './ecran.js';
+import { champsTache, jourChoisi, ligneReport, minutes } from './ecran.js';
 
 /* Une tâche ou une routine ? C'est aussi le mot attendu par « supprimer ». */
 const genreDe = (id) => (S.taches.some((x) => x.id === id) ? 'tache' : 'habitude');
@@ -66,7 +66,7 @@ Object.assign(ENVOIS, {
     const x = trouverTache(vue.tache),
       t = f.t.trim();
     if (!t) return false;
-    Object.assign(x, { t, note: f.note.trim(), min: +f.m, e: f.evo });
+    Object.assign(x, { t, note: f.note.trim(), min: minutes(f), e: f.evo });
     if ('date' in f) x.date = f.date;
     if (f.phase) x.phase = f.phase;
     /* l'heure écrite dans le formulaire compte plus que celle d'avant : on change donc le jour d'abord */

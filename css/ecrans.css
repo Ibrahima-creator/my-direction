@@ -732,6 +732,86 @@ fieldset.phase .lig label {
   background: var(--plein);
   color: var(--surplein);
 }
+/* LA FENÊTRE « AJOUTER UNE TÂCHE ». Un groupe de champs, avec son titre. */
+fieldset.groupe {
+  display: grid;
+  gap: var(--e13);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.groupe legend {
+  padding: 0;
+  margin-bottom: var(--e5);
+  font-weight: 650;
+}
+.groupe .p,
+.groupe .erreur {
+  margin: 0;
+}
+/* Les choix côte à côte : trois sortes de tâches, deux colonnes pour les évolutions. */
+.trois,
+.deux {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--e8);
+}
+.trois {
+  grid-template-columns: repeat(auto-fit, minmax(89px, 1fr));
+}
+/* Une case à toucher : le vrai bouton du navigateur est invisible, mais il marche au clavier. */
+.case-texte {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--e8);
+  min-height: 46px;
+  padding: var(--e5);
+  border-radius: 16px;
+  text-align: center;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  background: light-dark(#ffffff80, #ffffff0a);
+  box-shadow: inset 0 0 0 1px light-dark(#a5b4fc, #4f46e5);
+}
+.sept .case-texte {
+  padding: 0;
+}
+.case-texte input {
+  position: absolute;
+  inset: 0;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.case-texte .ic {
+  display: block;
+  color: var(--c);
+}
+.case-texte:has(:checked) {
+  background: var(--plein);
+  color: var(--surplein);
+}
+.case-texte:has(:checked) .ic {
+  color: inherit;
+}
+.case-texte:has(:focus-visible) {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+/* La durée : le nombre, puis son mot, deux fois sur la même ligne. */
+.duree label {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--e8);
+}
 /* LA LIGNE DU TEMPS. Chaque rangée : l'heure, la pastille, le texte, le rond à cocher. */
 .temps {
   position: relative;

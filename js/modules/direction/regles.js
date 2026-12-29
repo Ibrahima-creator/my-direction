@@ -81,12 +81,13 @@ export const titrePart = (g, nb) => (titreCompte(g.t, g) ? g.t.replace(accorder(
 const JOURS_POUR = { 1: '0010000', 2: '1001000', 3: '1010100', 4: '1101100', 5: '1111100', 6: '1111110', 7: '1111111' };
 /* Le nom de la routine : « Lire 12 livres » donne « Lire des livres ». */
 const nomRoutine = (t, q) => (q?.nb > 1 && titreCompte(t, q) ? t.replace(accorder(q.nb, q.u), () => (q.u === 'fois' ? '' : 'des ' + q.u)).trim() : t);
-/* Créer la routine d'un objectif. Une routine du même nom, encore reliée à rien, est reprise : jamais deux fois la même. */
-export const creerRoutine = (g, fois) => {
+/* Créer la routine d'un objectif. jours : un nombre de fois, ou les jours choisis comme « 1010100 ». Une routine du même nom, encore reliée à rien, est reprise : jamais deux fois la même. */
+export const creerRoutine = (g, jours, min) => {
   const t = nomRoutine(g.t, g),
+    j = JOURS_POUR[jours] || jours,
     deja = S.habitudes.find((h) => !h.but && h.t.toLowerCase() === t.toLowerCase());
-  if (deja) return Object.assign(deja, { but: g.id, j: JOURS_POUR[fois] });
-  const h = { id: 'r' + g.id, t, e: g.e, min: 30, j: JOURS_POUR[fois], but: g.id };
+  if (deja) return Object.assign(deja, { but: g.id, j, ...(min ? { min } : {}) });
+  const h = { id: 'r' + g.id, t, e: g.e, min: min || 30, j, but: g.id };
   S.habitudes.push(h);
   return h;
 };

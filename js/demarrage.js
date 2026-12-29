@@ -48,6 +48,7 @@ import './composants/deplacer.js';
 import './composants/supprimer.js';
 import './modules/taches/ecran.js';
 import './modules/taches/actions.js';
+import './modules/taches/ajout.js';
 import './modules/taches/fiche.js';
 import './modules/journee/minuteur.js';
 import './modules/journee/actions.js';
