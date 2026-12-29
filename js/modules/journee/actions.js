@@ -2,7 +2,7 @@
    ACTIONS.JS : les boutons de l’Accueil
    ===================================================================== */
 import { net } from '../../noyau/outils.js';
-import { auj, dans, enHeure, enMin, heures } from '../../noyau/dates.js';
+import { auj, dans, enHeure, enMin, heures, plusJours } from '../../noyau/dates.js';
 import { S, vue } from '../../noyau/etat.js';
 import { ACTIONS, ENVOIS } from '../../noyau/registres.js';
 import { BFERMER, champ, dire, fermer, formulaire, ouvrir } from '../../composants/fenetres.js';
@@ -14,6 +14,15 @@ Object.assign(ACTIONS, {
   /* — Toucher une tâche de l'Accueil : elle s'ouvre juste en dessous. Toucher encore la referme. */
   deplier(id) {
     vue.deplie = vue.deplie === id ? '' : id;
+  },
+  /* — La semaine de l'Accueil : toucher un jour l'affiche en dessous. Vide, ou le jour même : aujourd'hui. */
+  voirJour(d) {
+    vue.jour = d === auj() ? '' : d;
+    vue.deplie = '';
+  },
+  /* Une semaine avant ou après, sur le même jour de la semaine. */
+  autreSemaine(n) {
+    ACTIONS.voirJour(plusJours(vue.jour || auj(), +n));
   },
   /* — « Tout revoir » : la journée n'est plus allégée. */
   toutRevoir() {

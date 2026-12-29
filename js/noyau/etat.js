@@ -12,8 +12,9 @@ export let S = moderniser(DEPART());
 export const remplacerDonnees = (donnees) => {
   S = moderniser(donnees);
 };
-/* vue : ce qui est affiché en ce moment, comme un filtre. Ce n'est pas gardé. */
-export const vue = { conseils: '', buts: 'long', evo: '', projets: 'Tous', carte: 0, reponse: false, pas: 1, mois: 0, lecture: 'articles', recap: null, deplie: '' };
+/* vue : ce qui est affiché en ce moment, comme un filtre. Ce n'est pas gardé.
+   jour : le jour touché dans la semaine de l'Accueil. Vide : aujourd'hui. */
+export const vue = { conseils: '', buts: 'long', evo: '', projets: 'Tous', carte: 0, reponse: false, pas: 1, mois: 0, lecture: 'articles', recap: null, deplie: '', jour: '' };
 /* Est-ce une fiche { … }, et non une liste, un texte ou rien ? */
 export const estObjet = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 /* Transformer le texte rangé en données. Rien de rangé : null. Texte illisible : une erreur.

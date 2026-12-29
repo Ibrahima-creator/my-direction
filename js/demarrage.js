@@ -127,6 +127,8 @@ addEventListener('hashchange', () => {
   suivreAdresse();
   fermer();
   if (page() !== 'objectifs') vue.recap = null;
+  /* on retrouve toujours l'Accueil sur aujourd'hui */
+  if (page() !== 'accueil') vue.jour = '';
   vue.reponse = false;
   relire();
   dessiner();
@@ -189,6 +191,7 @@ document.addEventListener('visibilitychange', () => {
     /* l'application est restée ouverte depuis hier : on affiche la nouvelle journée */
     if (jourAffiche !== auj()) {
       vue.mois = 0;
+      vue.jour = '';
       dessiner();
     }
   }

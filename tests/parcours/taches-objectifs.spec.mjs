@@ -1,12 +1,12 @@
 /* Les tâches d'abord sur l'Accueil, leur petite description, et les objectifs par durée, de l'année au jour. */
 import { test, expect, toucher, valider, donnees, interroger, passerAccueil, aller, rouvrir } from './outils.mjs';
 
-test('l’Accueil : la bannière avec le conseil, la journée, puis « Besoin d’ajuster »', async ({ page }) => {
+test('l’Accueil : la bannière avec le conseil, la semaine, la journée, puis « Besoin d’ajuster »', async ({ page }) => {
   await passerAccueil(page);
-  await expect(page.locator('#contenu h2').first()).toHaveText('Ma journée');
+  await expect(page.locator('#contenu h2').nth(1)).toHaveText('Ma journée');
   const textes = await page.locator('#contenu .carte').allInnerTexts();
-  expect(textes).toHaveLength(2);
-  expect(textes[1]).toContain('Besoin d’ajuster');
+  expect(textes).toHaveLength(3);
+  expect(textes[2]).toContain('Besoin d’ajuster');
   await expect(page.locator('.ciel')).toContainText('Le conseil du jour');
   await expect(page.locator('.ciel')).toContainText('à mon rythme');
   await expect(page.locator('#journee')).not.toContainText('à faire');

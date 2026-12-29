@@ -90,10 +90,9 @@ Object.assign(ECRANS, {
       return L.length ? L.filter((g) => g.ok).length + '/' + L.length : '0';
     };
     return (
-      tete(
-        'Objectifs',
-        `<button class="verre rond" data-a="ecrire" aria-label="Mes rêves de l’année">${ic('plus')}</button>`,
-      ) +
+      tete('Objectifs') +
+      /* tout part de là : écrire ce qu'on veut atteindre dans l'année, puis le ranger */
+      `<section class="carte" id="reves"><button class="coche" data-a="ecrire"><span class="pic">${ic('plume')}</span><span><b>Mes rêves de l’année</b><small>Écris tout ce que tu veux atteindre, puis range-le.</small></span>${ic('droite')}</button></section>` +
       /* juste après « Mes rêves de l’année » : où chaque idée a été rangée */
       (vue.recap
         ? `<section class="carte un"><h2>Tout est rangé</h2>${vue.recap.map(([ou, L]) => `<p><small>${ou}</small><br><b>${L.map(net).join(', ')}</b></p>`).join('')}<button class="verre" data-a="recapVu">J’ai compris</button></section>`

@@ -205,8 +205,57 @@ main > * {
 }
 .marcheur {
   flex: none;
-  width: 46px;
+  width: 51px;
   height: 53px;
+}
+/* LE MARCHEUR. Un pas complet dure 1,1 seconde. La jambe arrière a une demi-foulée d'avance.
+   Sans animation, il reste en position de marche. */
+.jambe {
+  transform-origin: 25px 38px;
+  transform: rotate(-26deg);
+  animation: cuisse 1.1s ease-in-out infinite;
+}
+.tibia {
+  transform-origin: 25px 47px;
+  transform: rotate(6deg);
+  animation: tibia 1.1s ease-in-out infinite;
+}
+.arriere {
+  transform: rotate(24deg);
+}
+.arriere,
+.arriere .tibia {
+  animation-delay: -0.55s;
+}
+.corps {
+  animation: rebond 0.55s ease-in-out infinite;
+}
+/* vers l'avant, le pied au sol recule ; puis la jambe revient, genou plié */
+@keyframes cuisse {
+  0%,
+  100% {
+    transform: rotate(-28deg);
+  }
+  50% {
+    transform: rotate(26deg);
+  }
+}
+@keyframes tibia {
+  0%,
+  100% {
+    transform: rotate(4deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+  75% {
+    transform: rotate(52deg);
+  }
+}
+@keyframes rebond {
+  50% {
+    transform: translateY(-1.5px);
+  }
 }
 /* listes à cocher */
 /* Une ligne à cocher : un texte à gauche, une case à droite. */
@@ -982,6 +1031,25 @@ fieldset.groupe {
 }
 .cal [aria-current] i {
   background: var(--surplein);
+}
+/* LA SEMAINE DE L'ACCUEIL : le jour affiché est rempli, aujourd'hui garde un contour. */
+#bande [aria-current] {
+  background: none;
+  color: inherit;
+  box-shadow: inset 0 0 0 2px var(--plein);
+}
+#bande [aria-pressed='true'] {
+  background: var(--plein);
+  color: var(--surplein);
+}
+#bande [aria-pressed='true'] small {
+  color: inherit;
+}
+#bande [aria-pressed='true'] i {
+  background: var(--surplein) !important;
+}
+#journee > .verre {
+  justify-self: start;
 }
 /* La semaine : le nom du jour est dans la case, donc la case est plus haute. */
 .jours button {
