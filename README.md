@@ -133,7 +133,7 @@ npm test
 - [x] Bannière de l'Accueil : conseil du jour et phrase écrits sur le paysage, avec le petit marcheur
 - [x] Semaine dans l'Accueil : toucher un jour pour le voir et y planifier ; marcheur qui avance, drapeau qui flotte
 - [x] « Mes rêves de l'année » en haut des Objectifs
-- [x] « Pourquoi c'est important pour toi ? » sur chaque tâche ; stickers : heureux et hachures si c'est fait, fâché pour rire sinon (`js/modules/taches/stickers.js`, où changer les phrases)
+- [x] « Pourquoi c'est important pour toi ? » sur chaque tâche ; stickers : ✓ le rend heureux (avec des hachures), ✗ le met en colère pour rire (`js/modules/taches/stickers.js`, où changer les phrases)
 - [x] Déplacer une tâche en la glissant, en liste simple ou par heure
 - [x] « Liste simple » (sans les heures) en premier, puis « Par heure »
 - [x] **Refonte visuelle Aurora Luxe** : nouvelle palette premium indigo-violet-cyan, verre Liquid Glass amélioré, design SaaS moderne

@@ -7,7 +7,7 @@ import { S, sansId, vue } from '../../noyau/etat.js';
 import { ACTIONS, ENVOIS, SUPPRIMABLES } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { BFERMER, champ, dire, fermer, formulaire, ouvrir } from '../../composants/fenetres.js';
-import { annuler, aReprendre, choisirEssentiel, cocher, deplacer, dureeCourte, estFait, reprendre, trouverTache } from './regles.js';
+import { annuler, aReprendre, choisirEssentiel, cocher, deplacer, direNon, dureeCourte, estFait, reprendre, trouverTache } from './regles.js';
 import { avancee, compterTache } from '../direction/regles.js';
 import { jourChoisi, ligneReport } from './ecran.js';
 
@@ -28,6 +28,12 @@ Object.assign(ACTIONS, {
     setTimeout(() => (vue.fete = ''), 900);
     const g = compterTache(trouverTache(id));
     if (g) dire(`${g.ok ? 'Objectif atteint' : 'Ton objectif'} : ${avancee(g)}.`);
+  },
+  /* — Le bouton ✗ : pas fait. Le personnage se fâche pour rire. Le toucher encore l'enlève. */
+  pasFait(id) {
+    direNon(id);
+    /* si elle était cochée, son objectif reprend l'avancée d'avant */
+    compterTache(trouverTache(id));
   },
   /* — « En faire la plus importante » : elle passe en premier. */
   essentiel(id) {

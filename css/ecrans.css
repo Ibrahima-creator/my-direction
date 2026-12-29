@@ -650,9 +650,9 @@ details .lig {
 .fete .sticker {
   animation: saute 0.8s ease-out;
 }
-/* Il gronde trois fois, puis se calme. */
+/* Il trépigne, puis se calme. */
 .grognon {
-  animation: gronde 0.5s ease-in-out 3;
+  animation: gronde 0.3s ease-in-out 4;
 }
 @keyframes saute {
   0% {
@@ -941,7 +941,7 @@ fieldset.groupe {
 .temps li {
   position: relative;
   display: grid;
-  grid-template-columns: 44px 46px minmax(0, 1fr) 44px;
+  grid-template-columns: 44px 46px minmax(0, 1fr) 76px;
   gap: var(--e8);
   align-items: center;
 }
@@ -962,7 +962,7 @@ fieldset.groupe {
     var(--fond);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 45%, transparent);
 }
-.temps li > button:not(.rond-ok) {
+.temps li > button {
   min-height: 46px;
   display: grid;
   align-content: center;
@@ -992,6 +992,33 @@ fieldset.groupe {
   background: var(--plein);
   color: var(--surplein);
   box-shadow: none;
+}
+/* ✓ et ✗, côte à côte : assez étroits pour laisser la place au titre, assez hauts pour le doigt. */
+.oui-non {
+  flex: none;
+  display: flex;
+}
+.oui-non .rond-ok {
+  width: 38px;
+}
+/* les deux signes se voient avant d'être touchés : on sait lequel est lequel */
+.oui-non .rond-ok .ic {
+  color: light-dark(#64748b, #94a3b8);
+}
+.oui-non .rond-ok[aria-pressed='true'] .ic {
+  color: var(--surplein);
+}
+.oui-non .non[aria-pressed='true'] .ic {
+  background: light-dark(#c2410c, #fdba74);
+}
+/* très petit écran, vue « Par heure » : ✓ au-dessus de ✗, pour garder de la place au titre */
+@media (max-width: 359px) {
+  .temps li {
+    grid-template-columns: 44px 46px minmax(0, 1fr) 38px;
+  }
+  .temps .oui-non {
+    flex-direction: column;
+  }
 }
 .fait b {
   color: var(--doux);
