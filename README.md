@@ -63,10 +63,10 @@ Chaque dossier de `js/modules/` contient jusqu'à trois sortes de fichiers : `re
 | Dossier | Ce qu'on y trouve |
 | --- | --- |
 | `bienvenue/` | L'accueil de départ, en cinq questions. |
-| `journee/` | L'Accueil, la ligne du temps, le minuteur, le bilan du soir. |
-| `taches/` | La liste unique des tâches : ajouter, reporter, annuler, la fenêtre « Ajouter une tâche » (`ajout.js`) et la fiche de chaque tâche (`fiche.js`). |
+| `journee/` | L'Accueil, la ligne du temps, le minuteur, le bilan du soir, le paysage et son marcheur (`paysage.js`). |
+| `taches/` | La liste unique des tâches : ajouter, reporter, annuler, la fenêtre « Ajouter une tâche » (`ajout.js`), la fiche de chaque tâche (`fiche.js`) et les stickers (`stickers.js`). |
 | `ecrire/` | « Mes rêves de l’année », en cinq étapes. |
-| `direction/` | Les objectifs par durée, le calendrier. |
+| `direction/` | Les objectifs par durée, le calendrier du mois et la semaine de l'Accueil (`calendrier.js`). |
 | `projets/` | Les projets, leurs phases et leurs étapes. Une étape est une vraie tâche, rangée avec les autres. |
 | `habitudes/` | Les routines. |
 | `apprendre/` | Les étapes, les articles et livres, les vidéos. |
@@ -102,6 +102,8 @@ npm test
 `tests/regles/` essaie les règles sans navigateur. `tests/parcours/` utilise l'application comme une vraie personne, en taille téléphone et ordinateur, en clair et en sombre. Cela ne remplace pas un essai sur un vrai iPhone.
 
 ## Feuille de route
+
+Mise à jour le 29 décembre 2026. **Les lots 1 à 5 sont en ligne.** Prochaine étape : les essais sur iPhone et avec cinq personnes, puis le lot 6. Le plan détaillé : https://claude.ai/artifact/JVBqfpP3amw8KAS15bUJZe
 
 ### Fait
 
@@ -145,23 +147,30 @@ npm test
 - [x] Lot 5 : projets en phases, étapes qui sont de vraies tâches (cochées à un endroit, cochées partout), anciens jalons convertis
 - [x] Accueil : une tâche touchée s'ouvre juste en dessous, avec « Commencer », son projet et les étapes qui restent
 - [x] « Ajouter une tâche » : une fois, une routine avec ses jours, ou un objectif de 1 jour à 1 an ; durée libre et évolution au choix (`js/modules/taches/ajout.js`)
+- [x] Un bouton en moins dans l'Accueil : « Ajouter ou modifier mes tâches » faisait double emploi, on modifie en touchant la tâche
+- [x] « Écrire mes tâches » s'appelle maintenant « Mes rêves de l'année »
 
 ### En cours
 
 - [ ] Essayer les rappels sur un PC
+- [ ] Essayer sur iPhone la semaine de l'Accueil, « Ajouter une tâche » et les boutons ✓ et ✗
+- [ ] Revoir les boutons ✓ et ✗ avec Khalilou, qui voulait y changer quelque chose
 - [ ] Vérifier sur iPhone que garder le doigt sur un texte n'ouvre plus la fenêtre de recherche
 
 ### Ensuite, un lot à la fois
 
 - [ ] Essai de l'application avec cinq personnes
-- [ ] Lot 6 : calendrier et quatre espaces
-- [ ] Lot 7 : routines
+- [ ] Ouvrir l'application sans connexion (proposé avant le lot 6)
+- [ ] Lot 6 : calendrier et quatre espaces (Aujourd'hui, Ma direction, Mon calendrier, Ma progression), avec rendez-vous, conflits et journées chargées
+- [ ] Lot 7 : routines, avec pause, « en partie » et historique ; une routine supprimée doit garder son nom dans l'historique
 - [ ] Lot 8 : bilans, progression et domaines
-- [ ] Lot 9 : apprendre
-- [ ] Lot 10 : rappels et hors ligne
+- [ ] Lot 9 : apprendre, quand l'idée sera prête
+- [ ] Lot 10 : rappels (catégories, heures silencieuses) et fin du hors ligne
 
 ### À décider plus tard
 
+- [ ] Les objectifs à 3 mois et à 6 mois
+- [ ] « Besoin d'ajuster ? » dans l'Accueil
 - [ ] Cours, synthèses et podcasts
 - [ ] Le rôle de l'intelligence artificielle
 - [ ] Les comptes et la synchronisation entre appareils
