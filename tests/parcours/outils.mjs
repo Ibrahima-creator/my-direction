@@ -19,8 +19,15 @@ export const test = base.extend({
 export { expect };
 
 /* Toucher un bouton par le nom de son action. */
-export const toucher = (page, action, id) =>
-  page.locator(`[data-a="${action}"]${id === undefined ? '' : `[data-id="${id}"]`}:visible`).first().click();
+const bouton = (page, action, id) => page.locator(`[data-a="${action}"]${id === undefined ? '' : `[data-id="${id}"]`}:visible`);
+export const toucher = async (page, action, id) => {
+  /* une fenêtre est ouverte : c'est son bouton qu'on touche, pas le même derrière elle */
+  const dedans = bouton(page.locator('#feuille[open]'), action, id);
+  if (await dedans.count()) return dedans.first().click();
+  /* dans l'Accueil, la fiche d'une tâche est derrière un premier toucher qui déplie la ligne */
+  if (action === 'ouvrirTache' && !(await bouton(page, action, id).count())) await bouton(page, 'deplier', id).first().click();
+  return bouton(page, action, id).first().click();
+};
 export const valider = (page) => page.locator('#feuille form button:not([type=button])').click();
 /* Lancer f dans la page, avec les outils de l'application (S, garder, ACTIONS…) à portée de main.
    Ils sont rangés dans des fichiers séparés : on les emprunte à l'application ouverte, sans en faire une copie. */

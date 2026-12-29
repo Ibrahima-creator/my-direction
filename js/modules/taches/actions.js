@@ -16,7 +16,7 @@ export const direPlace = ({ jour, min, projet }) => {
   if (!jour) dire(projet ? 'Gardée dans son projet, sans jour.' : 'Gardée dans « Plus tard », dans Ma progression.');
   else if (jour !== auj()) dire('Prévue le ' + jolieDate(jour) + '.');
   else if (S.mode !== 'normal' && min > dureeCourte()) dire('Gardée. Touche « Tout revoir » pour l’afficher.');
-  else dire('Ajoutée à ta journée.');
+  else dire(projet ? 'Ajoutée à ta journée. Coche-la dans l’Accueil quand c’est fait.' : 'Ajoutée à ta journée.');
 };
 
 Object.assign(ACTIONS, {

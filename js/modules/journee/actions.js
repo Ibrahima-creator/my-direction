@@ -11,6 +11,10 @@ import { aFaireAujourdhui, ajouterTache, alleger, choisirEssentiel, estFait } fr
 import { enRetard, heureDe, tachesDuJour, toutDuJour } from './regles.js';
 
 Object.assign(ACTIONS, {
+  /* — Toucher une tâche de l'Accueil : elle s'ouvre juste en dessous. Toucher encore la referme. */
+  deplier(id) {
+    vue.deplie = vue.deplie === id ? '' : id;
+  },
   /* — « Tout revoir » : la journée n'est plus allégée. */
   toutRevoir() {
     S.mode = 'normal';

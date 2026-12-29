@@ -11,6 +11,11 @@ export const ligneDate = (p) =>
   p.date && p.statut === 'afaire' ? `<small class="date ${estProche(p) ? 'proche' : ''}">${quand(p.date)}</small>` : '';
 /* Une tâche repoussée garde son premier jour. */
 export const ligneReport = (x) => (x.reports?.length ? `<small>Prévue au départ le ${jolieDate(x.reports[0])}</small>` : '');
+/* Une étape de projet dit à quel projet elle appartient. */
+export const ligneProjet = (x) => {
+  const p = x.projet && S.projets.find((y) => y.id === x.projet);
+  return p ? `<small>Projet : ${net(p.t)}</small>` : '';
+};
 /* Une longue liste : les cinq premières lignes, puis le reste à déplier. */
 export const listeCourte = (L) =>
   `<div>${L.slice(0, 5).join('')}</div>${L.length > 5 ? `<details><summary>Voir ${L.length > 6 ? `les ${L.length - 5} autres` : 'la dernière'}</summary><div>${L.slice(5).join('')}</div></details>` : ''}`;
