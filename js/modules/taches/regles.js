@@ -31,6 +31,8 @@ export const ajouterTache = (x) => {
 };
 /* Retrouver une tâche ou une routine grâce à son id. */
 export const trouverTache = (id) => S.taches.find((x) => x.id === id) || S.habitudes.find((x) => x.id === id);
+/* SON POURQUOI : celui écrit avec la tâche, sinon celui de l'objectif auquel elle mène. */
+export const pourquoiDe = (x) => x.pourquoi || S.buts.find((g) => g.id === x.but)?.ech?.[0] || '';
 export const estAFaire = (x) => x.statut === 'afaire';
 /* Les routines et les conseils cochés aujourd'hui. Chaque jour a sa propre liste, donc tout se décoche le lendemain. */
 export const faits = () => S.fait[auj()] || (S.fait[auj()] = {});

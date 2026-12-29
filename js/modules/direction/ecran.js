@@ -1,6 +1,7 @@
 /* =====================================================================
    ECRAN.JS : l’écran Objectifs
    ===================================================================== */
+import { reaction } from '../taches/stickers.js';
 import { EVOLUTIONS } from '../../contenu/depart.js';
 import { net, pct } from '../../noyau/outils.js';
 import { auj, heures } from '../../noyau/dates.js';
@@ -48,7 +49,7 @@ Object.assign(ECRANS, {
         toutDuJour()
           .filter(garde)
           .map((x) =>
-            ligneDouble('ouvrirTache', 'fait', { ...x, ok: estFait(x.id), sous: [heureDe(x.id), heures(duree(x)), but(x.but) ? 'Pour : ' + but(x.but).t : ''].filter(Boolean).join(' · ') }),
+            ligneDouble('ouvrirTache', 'fait', { ...x, ...reaction(x, estFait(x.id) ? 'heureux' : ''), ok: estFait(x.id), sous: [heureDe(x.id), heures(duree(x)), but(x.but) ? 'Pour : ' + but(x.but).t : ''].filter(Boolean).join(' · ') }),
           )
           .join(''),
         ajouter('planifier', 'auj', 'Ajouter une tâche') + `<button class="lien" data-a="aller" data-id="semaine">Mes routines${ic('droite')}</button>`,

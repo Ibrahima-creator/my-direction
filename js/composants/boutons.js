@@ -13,9 +13,10 @@ export const coche = (a, id, texte, sous, ok, avant = '', date = '') =>
 /* Une ligne à deux gestes : toucher le texte ouvre la fiche, toucher le rond coche.
    voir et cocher : les deux actions. avant : l'heure, si elle existe. x : id, t (titre), e (évolution), sous, ok, plus.
    ouverte : pour une ligne qui se déplie, vrai si son extension est visible.
+   etat, sticker, mot : la réaction du personnage (modules/taches/stickers.js), à la place de l'icône.
    placee : la tâche a une heure, même si on ne la montre pas (utile pour la glisser). */
 export const ligneDouble = (voir, cocher, x) =>
-  `<div class="double ${x.ok ? 'fait' : ''}" ${x.placee ? 'data-placee' : ''} style="--c:var(--${x.e})">${x.avant === undefined ? '' : `<time>${x.avant}</time>`}<span class="signe">${ic(EVOLUTIONS[x.e].icone)}</span><button data-a="${voir}" data-id="${x.id}" ${x.ouverte === undefined ? '' : `aria-expanded="${x.ouverte}"`}><b>${net(x.t)}</b>${x.sous ? `<small>${net(x.sous)}</small>` : ''}${x.plus || ''}</button><button class="rond-ok" data-a="${cocher}" data-id="${x.id}" aria-pressed="${!!x.ok}" aria-label="${net(x.t)}, ${x.ok ? 'fait' : 'à faire'}">${ic('ok')}</button></div>`;
+  `<div class="double ${x.ok ? 'fait' : ''} ${x.etat || ''}" ${x.placee ? 'data-placee' : ''} style="--c:var(--${x.e})">${x.avant === undefined ? '' : `<time>${x.avant}</time>`}${x.sticker || `<span class="signe">${ic(EVOLUTIONS[x.e].icone)}</span>`}<button data-a="${voir}" data-id="${x.id}" ${x.ouverte === undefined ? '' : `aria-expanded="${x.ouverte}"`}><b>${net(x.t)}</b>${x.sous ? `<small>${net(x.sous)}</small>` : ''}${x.mot || ''}${x.plus || ''}</button><button class="rond-ok" data-a="${cocher}" data-id="${x.id}" aria-pressed="${!!x.ok}" aria-label="${net(x.t)}, ${x.ok ? 'fait' : 'à faire'}">${ic('ok')}</button></div>`;
 /* Une barre de choix avec la goutte qui glisse (Semaine, Mois…). */
 export const goutte = (nom, choix, actif, a) =>
   `<div class="barre" data-goutte="${nom}" role="group"><i class="goutte" aria-hidden="true"></i>${choix.map(([k, t]) => `<button data-a="${a}" data-id="${k}" aria-pressed="${k === actif}">${t}</button>`).join('')}</div>`;

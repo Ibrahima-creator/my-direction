@@ -12,7 +12,7 @@ import { ic } from '../../composants/icones.js';
 import { champ, dire, formulaire } from '../../composants/fenetres.js';
 import { creerRoutine, dateDe, dureeDe } from '../direction/regles.js';
 import { ajouterTache } from './regles.js';
-import { choixDuree, choixQuand, jourChoisi, minutes } from './ecran.js';
+import { champPourquoi, choixDuree, choixQuand, jourChoisi, minutes } from './ecran.js';
 import { direPlace } from './actions.js';
 
 /* Des cases à toucher, côte à côte. type : radio (un seul choix) ou checkbox (plusieurs). */
@@ -68,6 +68,7 @@ Object.assign(ACTIONS, {
       'planifier',
       'Ajouter une tâche',
       champ('t', 'Quelle tâche ?', '', 'required maxlength="90" autocomplete="off"') +
+        champPourquoi() +
         /* sous un objectif, on n'en crée pas un autre : les étapes ont leur propre bouton */
         `<fieldset class="groupe"><legend>C’est…</legend><div class="trois">${cases('radio', SORTES.filter(([k]) => !but || k !== 'but').map(([k, t]) => ['sorte', k, t, k === 'une']))}</div></fieldset>` +
         `<fieldset class="groupe" data-pour="une">${choixQuand(jour)}</fieldset>` +
@@ -101,6 +102,8 @@ Object.assign(ENVOIS, {
       desJours = j.includes('1'),
       noms = JOURS_LONGS.filter((_, i) => j[i] === '1'),
       dits = noms.length === 7 ? 'tous les jours' : noms.join(', '),
+      /* rien d'écrit : on ne garde pas un champ vide */
+      pourquoi = f.pourquoi.trim() ? { pourquoi: f.pourquoi.trim() } : {},
       id = Date.now().toString(36);
     /* UNE ROUTINE : elle revient les jours choisis. */
     if (f.sorte === 'routine') {
@@ -108,13 +111,13 @@ Object.assign(ENVOIS, {
         $('#erreurJours').textContent = 'Choisis au moins un jour.';
         return false;
       }
-      S.habitudes.push({ id: 'r' + id, t, e, min, j, but: parent?.id || '' });
+      S.habitudes.push({ id: 'r' + id, t, e, min, j, but: parent?.id || '', ...pourquoi });
       if (f.h) S.heures['r' + id] = f.h;
       return dire(`Routine ajoutée : ${dits}.`);
     }
     /* UN OBJECTIF : il va dans Objectifs. Avec des jours, sa routine se place aussi dans les journées. */
     if (f.sorte === 'but' && f.h_but !== 'jour') {
-      const g = { id: 'b' + id, h: f.h_but, e, t, but: '', date: dateDe(f.h_but) };
+      const g = { id: 'b' + id, h: f.h_but, e, t, but: '', date: dateDe(f.h_but), ...(pourquoi.pourquoi ? { ech: [pourquoi.pourquoi, '', '', '', ''] } : {}) };
       S.buts.push(g);
       if (desJours) {
         const r = creerRoutine(g, j, min);
@@ -124,7 +127,7 @@ Object.assign(ENVOIS, {
     }
     /* UNE SEULE FOIS, ou un objectif pour aujourd'hui : une tâche. */
     const jour = f.sorte === 'but' ? auj() : jourChoisi(f),
-      x = ajouterTache({ t, min, jour, e, ...(parent ? { but: parent.id } : {}) });
+      x = ajouterTache({ t, min, jour, e, ...(parent ? { but: parent.id } : {}), ...pourquoi });
     if (f.h && jour) S.heures[x.id] = f.h;
     direPlace(x);
   },

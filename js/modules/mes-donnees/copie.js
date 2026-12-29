@@ -53,7 +53,7 @@ const ficheDe = (obligatoires, facultatifs = {}) => (v) => {
    sinon, il manquerait dans la copie (un test le vérifie). */
 const TACHE = [
   { id: unId, t: unTexte, e: evolution, min: unNombre, jour: ouVide(uneDate), statut: unParmi('afaire', 'faite', 'annulee'), reports: listeDe(uneDate) },
-  { note: unTexte, date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, ess: ouiNon, le: ouVide(uneDate), projet: unId, phase: ouVide(unId), compte: ficheDe({ n: unNombre, buts: listeDe(unId) }) },
+  { note: unTexte, pourquoi: unTexte, date: ouVide(uneDate), but: ouVide(unId), i: unNombre, u: unNombre, f: unNombre, ess: ouiNon, le: ouVide(uneDate), projet: unId, phase: ouVide(unId), compte: ficheDe({ n: unNombre, buts: listeDe(unId) }) },
 ];
 /* Une tâche terminée ou annulée doit dire quel jour. Vide : on ne sait plus, comme pour un ancien jalon déjà coché. */
 const uneTache = (v) => {
@@ -84,7 +84,7 @@ const TIROIRS = {
   fait: carnetDe(uneDate, carnetDe(unId, ouiNon)),
   essais: carnetDe(uneDate, listeDe(unId)),
   bilans: listeDe(ficheDe({ d: uneDate, t: unTexte })),
-  habitudes: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, j: septJours }, { but: ouVide(unId), note: unTexte })),
+  habitudes: listeDe(ficheDe({ id: unId, t: unTexte, e: evolution, min: unNombre, j: septJours }, { but: ouVide(unId), note: unTexte, pourquoi: unTexte })),
   buts: listeDe(
     ficheDe(
       { id: unId, h: unParmi('long', 'six', 'trois', 'mois', 'semaine'), e: evolution, t: unTexte },
