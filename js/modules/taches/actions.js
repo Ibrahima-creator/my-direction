@@ -1,5 +1,5 @@
 /* =====================================================================
-   ACTIONS.JS : cocher, ajouter, reporter et annuler une tâche
+   ACTIONS.JS : cocher, reporter et annuler une tâche
    ===================================================================== */
 import { net } from '../../noyau/outils.js';
 import { auj, dans, heures, jolieDate } from '../../noyau/dates.js';
@@ -7,9 +7,9 @@ import { S, sansId, vue } from '../../noyau/etat.js';
 import { ACTIONS, ENVOIS, SUPPRIMABLES } from '../../noyau/registres.js';
 import { ic } from '../../composants/icones.js';
 import { BFERMER, champ, dire, fermer, formulaire, ouvrir } from '../../composants/fenetres.js';
-import { ajouterTache, annuler, aReprendre, choisirEssentiel, cocher, deplacer, dureeCourte, reprendre, trouverTache } from './regles.js';
+import { annuler, aReprendre, choisirEssentiel, cocher, deplacer, dureeCourte, reprendre, trouverTache } from './regles.js';
 import { avancee, compterTache } from '../direction/regles.js';
-import { champsTache, jourChoisi, ligneReport } from './ecran.js';
+import { jourChoisi, ligneReport } from './ecran.js';
 
 /* Dire où la tâche vient d'être rangée. En journée allégée, une tâche longue reste cachée : on le dit. */
 export const direPlace = ({ jour, min, projet }) => {
@@ -31,13 +31,6 @@ Object.assign(ACTIONS, {
     choisirEssentiel(trouverTache(id));
     fermer();
     dire('C’est noté : elle passe en premier.');
-  },
-  /* — Ajouter une tâche. Le même formulaire partout. Depuis l'Accueil (« auj »), le jour proposé est aujourd'hui.
-     Depuis un objectif (« but.g1 »), la tâche garde le lien avec lui. Depuis le calendrier (« jour.2026-12-30 »), c'est ce jour-là. */
-  planifier(id = '') {
-    const but = id.startsWith('but.') ? id.slice(4) : '';
-    formulaire('planifier', 'Ajouter une tâche', champsTache({ jour: id.startsWith('jour.') ? id.slice(5) : auj(), min: 30, but }), 'Ajouter');
-    return false;
   },
   /* — « Reporter » : choisir un autre moment, ou annuler. Au troisième report, on propose aussi de réduire. */
   reporter(id) {
@@ -101,16 +94,6 @@ Object.assign(SUPPRIMABLES, {
 });
 
 Object.assign(ENVOIS, {
-  planifier(f) {
-    const t = f.t.trim();
-    if (!t) return false;
-    const but = S.buts.find((g) => g.id === f.but),
-      jour = jourChoisi(f),
-      /* une tâche reliée à un objectif prend son évolution, sinon on la devine */
-      x = ajouterTache({ t, note: f.note.trim(), min: +f.m, jour, ...(but ? { e: but.e, but: but.id } : {}) });
-    if (f.h && jour) S.heures[x.id] = f.h;
-    direPlace(x);
-  },
   autreJour(f) {
     deplacer(trouverTache(vue.tache), f.jour);
     dire('C’est noté pour le ' + jolieDate(f.jour) + '.');

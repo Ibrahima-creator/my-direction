@@ -64,7 +64,7 @@ Chaque dossier de `js/modules/` contient jusqu'à trois sortes de fichiers : `re
 | --- | --- |
 | `bienvenue/` | L'accueil de départ, en cinq questions. |
 | `journee/` | L'Accueil, la ligne du temps, le minuteur, le bilan du soir. |
-| `taches/` | La liste unique des tâches : ajouter, reporter, annuler, et la fiche de chaque tâche (`fiche.js`). |
+| `taches/` | La liste unique des tâches : ajouter, reporter, annuler, la fenêtre « Ajouter une tâche » (`ajout.js`) et la fiche de chaque tâche (`fiche.js`). |
 | `ecrire/` | « Écrire mes tâches », en cinq étapes. |
 | `direction/` | Les objectifs par durée, le calendrier. |
 | `projets/` | Les projets, leurs phases et leurs étapes. Une étape est une vraie tâche, rangée avec les autres. |
@@ -141,6 +141,7 @@ npm test
 - [x] Audit du 28 décembre et petites corrections : pas d'objectifs ni de projets d'exemple quand on écrit ses propres tâches, cocher « 3 versets » fait avancer l'objectif, plus de mots reconnus (`js/noyau/deviner.js`), icône et couleurs Aurora Luxe partout
 - [x] Lot 5 : projets en phases, étapes qui sont de vraies tâches (cochées à un endroit, cochées partout), anciens jalons convertis
 - [x] Accueil : une tâche touchée s'ouvre juste en dessous, avec « Commencer », son projet et les étapes qui restent
+- [x] « Ajouter une tâche » : une fois, une routine avec ses jours, ou un objectif de 1 jour à 1 an ; durée libre et évolution au choix (`js/modules/taches/ajout.js`)
 
 ### En cours
 

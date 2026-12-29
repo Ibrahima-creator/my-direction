@@ -87,7 +87,7 @@ test('après trois reports, on propose de réduire', async ({ page }) => {
   await toucher(page, 'reporter', 'p2');
   await expect(page.locator('#feuille')).toContainText('changé de jour 3 fois');
   await page.locator('#feuille [data-a="modifierTache"]').click();
-  await page.selectOption('#m', '10');
+  await page.fill('#m', '10');
   await valider(page);
   expect((await donnees(page)).taches.find((x) => x.id === 'p2')).toMatchObject({ min: 10, jour: '2026-12-28' });
 });

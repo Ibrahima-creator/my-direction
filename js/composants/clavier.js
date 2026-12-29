@@ -7,8 +7,8 @@ import { feuille } from './fenetres.js';
 /* Quand on touche un champ, on calcule la place libre au-dessus du clavier et on y remonte le champ. */
 let hauteurMax = innerHeight,
   largeur = innerWidth;
-/* Est-ce un champ où l'on tape du texte ? (une date n'ouvre pas le clavier) */
-const seTape = (el) => el && el.matches('textarea,input:not([type=date],[type=time])');
+/* Est-ce un champ où l'on tape du texte ? (une date ou une case à cocher n'ouvre pas le clavier) */
+const seTape = (el) => el && el.matches('textarea,input:not([type=date],[type=time],[type=radio],[type=checkbox])');
 /* el : le champ actif. vv : la partie de l'écran vraiment visible. */
 export function clavier() {
   const el = document.activeElement,
