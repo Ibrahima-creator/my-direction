@@ -65,7 +65,7 @@ Chaque dossier de `js/modules/` contient jusqu'à trois sortes de fichiers : `re
 | `bienvenue/` | L'accueil de départ, en cinq questions. |
 | `journee/` | L'Accueil, la ligne du temps, le minuteur, le bilan du soir. |
 | `taches/` | La liste unique des tâches : ajouter, reporter, annuler, la fenêtre « Ajouter une tâche » (`ajout.js`) et la fiche de chaque tâche (`fiche.js`). |
-| `ecrire/` | « Écrire mes tâches », en cinq étapes. |
+| `ecrire/` | « Mes rêves de l’année », en cinq étapes. |
 | `direction/` | Les objectifs par durée, le calendrier. |
 | `projets/` | Les projets, leurs phases et leurs étapes. Une étape est une vraie tâche, rangée avec les autres. |
 | `habitudes/` | Les routines. |

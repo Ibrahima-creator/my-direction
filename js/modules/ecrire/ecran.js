@@ -1,5 +1,5 @@
 /* =====================================================================
-   ECRAN.JS : l’écran « Écrire mes tâches », en cinq étapes
+   ECRAN.JS : l’écran « Mes rêves de l’année », en cinq étapes
    ===================================================================== */
 import { EVOLUTIONS, JOURS, JOURS_LONGS } from '../../contenu/depart.js';
 import { net } from '../../noyau/outils.js';
@@ -13,7 +13,7 @@ Object.assign(ECRANS, {
     /* n : l'étape en cours, de 1 à 5. L : les idées écrites, encore au brouillon. */
     const n = vue.pas,
       L = S.brouillon || [],
-      TITRES = ['J’écris tout', 'Je trie', 'Je classe', 'Je découpe', 'Je place'],
+      TITRES = ['Mes rêves de l’année', 'Je trie', 'Je classe', 'Je découpe', 'Je place'],
       AIDES = [
         'Une idée par ligne. Ne trie rien pour l’instant.',
         'Une routine se répète. Un objectif a un résultat.',
@@ -24,7 +24,7 @@ Object.assign(ECRANS, {
     /* Le contenu des cinq étapes, dans l'ordre. [n - 1] choisit la bonne : une liste commence à 0. */
     const corps = [
       () =>
-        `<label for="tx">Mes tâches et mes envies<textarea id="tx" placeholder="Lire un livre&#10;Musculation 4 fois par semaine&#10;Avoir une voiture">${net(S.texte || '')}</textarea></label>`,
+        `<label for="tx">Tout ce que je veux atteindre cette année<textarea id="tx" placeholder="Obtenir mon diplôme&#10;Musculation 4 fois par semaine&#10;Avoir une voiture">${net(S.texte || '')}</textarea></label>`,
       () =>
         L.map(
           (x, i) =>

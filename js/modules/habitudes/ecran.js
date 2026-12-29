@@ -26,7 +26,7 @@ Object.assign(ECRANS, {
             `<section class="carte demi"><div class="lig"><span class="pic">${ic(EVOLUTIONS[h.e].icone)}</span><h2>${net(h.t)}</h2><span class="fin">${h.min} min</span></div><div class="sept jours" role="group" aria-label="Jours : ${net(h.t)}">${JOURS.map((j, i) => `<button data-a="jourHab" data-id="${h.id}.${i}" aria-label="${JOURS_LONGS[i]}" aria-pressed="${h.j[i] === '1'}">${j}</button>`).join('')}</div><button class="lien" data-a="supprimer" data-id="habitude.${h.id}" aria-label="Supprimer la routine ${net(h.t)}">${ic('poubelle')}Supprimer</button></section>`,
         )
         .join('') +
-      `<div><button class="verre large" data-a="ecrire">${ic('plus')}Écrire de nouvelles tâches</button></div>`
+      `<div><button class="verre large" data-a="ecrire">${ic('plume')}Mes rêves de l’année</button></div>`
     );
   },
 });

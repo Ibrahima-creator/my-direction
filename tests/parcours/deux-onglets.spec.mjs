@@ -80,7 +80,7 @@ test('changer une tâche supprimée ailleurs : l’application prévient au lieu
   expect(await titres(page)).toEqual([]);
 });
 
-test('écrire mes tâches dans un onglet ne ramène pas les anciennes données', async ({ page }) => {
+test('mes rêves de l’année dans un onglet ne ramène pas les anciennes données', async ({ page }) => {
   await passerAccueil(page);
   await aller(page, 'ecrire');
   await page.fill('#tx', 'Première idée');
