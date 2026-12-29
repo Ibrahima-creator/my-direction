@@ -1,5 +1,5 @@
 /* =====================================================================
-   ACTIONS.JS : les boutons de « Écrire mes tâches »
+   ACTIONS.JS : les boutons de « Mes rêves de l’année »
    ===================================================================== */
 import { $ } from '../../noyau/outils.js';
 import { S, vue } from '../../noyau/etat.js';

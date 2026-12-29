@@ -92,9 +92,9 @@ Object.assign(ECRANS, {
     return (
       tete(
         'Objectifs',
-        `<button class="verre rond" data-a="ecrire" aria-label="Écrire toutes mes tâches et mes envies">${ic('plus')}</button>`,
+        `<button class="verre rond" data-a="ecrire" aria-label="Mes rêves de l’année">${ic('plus')}</button>`,
       ) +
-      /* juste après « Écrire mes tâches » : où chaque idée a été rangée */
+      /* juste après « Mes rêves de l’année » : où chaque idée a été rangée */
       (vue.recap
         ? `<section class="carte un"><h2>Tout est rangé</h2>${vue.recap.map(([ou, L]) => `<p><small>${ou}</small><br><b>${L.map(net).join(', ')}</b></p>`).join('')}<button class="verre" data-a="recapVu">J’ai compris</button></section>`
         : '') +

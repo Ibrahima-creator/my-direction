@@ -74,9 +74,10 @@ test('le bilan du soir pose l’essentiel de demain', async ({ page }) => {
   expect(await interroger(page, () => estFait(S.taches.at(-1).id))).toBe(true);
 });
 
-test('écrire mes tâches : chaque idée est rangée quelque part', async ({ page }) => {
+test('mes rêves de l’année : chaque idée est rangée quelque part', async ({ page }) => {
   await passerAccueil(page);
   await aller(page, 'ecrire');
+  await expect(page.locator('h1')).toHaveText('Mes rêves de l’année');
   await page.fill('#tx', 'Lire chaque jour\nAvoir une maison\nFinir le rapport');
   for (let i = 0; i < 5; i++) await toucher(page, 'pasPlus');
   const s = await donnees(page);
@@ -137,7 +138,7 @@ test('glisser vers la droite recule d’une étape, puis quitte l’écran', asy
   await glisser();
   await expect(page.locator('#arr')).toBeVisible();
   await passerAccueil(page);
-  /* « Écrire mes tâches » : de l'étape 2 à l'étape 1, puis l'écran d'avant */
+  /* « Mes rêves de l’année » : de l'étape 2 à l'étape 1, puis l'écran d'avant */
   await aller(page, 'ecrire');
   await page.fill('#tx', 'Lire chaque jour');
   await toucher(page, 'pasPlus');
