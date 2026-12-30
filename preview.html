@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<!--
+  PREVIEW.HTML : Prévisualisation format téléphone
+  Ouvrez ce fichier avec Live Server pour voir l'app dans un cadre iPhone.
+  Le vrai contenu reste dans index.html.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preview - MY DIRECTION</title>
+  <style>
+    /* ═══════════════════════════════════════════════════════════════
+       FOND ET MISE EN PAGE
+    ═══════════════════════════════════════════════════════════════ */
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      padding: 20px;
+      /* Grille subtile façon VS Code */
+      background:
+        linear-gradient(90deg, #1e1e1e 1px, transparent 1px),
+        linear-gradient(#1e1e1e 1px, transparent 1px),
+        #252526;
+      background-size: 20px 20px;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       BARRE D'OUTILS
+    ═══════════════════════════════════════════════════════════════ */
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      padding: 10px 16px;
+      background: #333;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.4);
+    }
+
+    .toolbar label {
+      color: #ccc;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .toolbar select {
+      background: #444;
+      color: #fff;
+      border: 1px solid #555;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .toolbar button {
+      background: #0078d4;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 6px 14px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .toolbar button:hover {
+      background: #1a8cff;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       CONTENEUR AVEC ZOOM
+    ═══════════════════════════════════════════════════════════════ */
+    .phone-container {
+      /* Réduit à 70% par défaut pour tenir sur les petits écrans */
+      transform: scale(var(--zoom, 0.7));
+      transform-origin: top center;
+      transition: transform 0.2s ease;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       CADRE DU TÉLÉPHONE
+    ═══════════════════════════════════════════════════════════════ */
+    .phone-frame {
+      position: relative;
+      /* Dimensions iPhone 14 Pro : 393 × 852 */
+      width: 393px;
+      height: 852px;
+      background: #1a1a1a;
+      border-radius: 54px;
+      padding: 14px;
+      box-shadow:
+        0 0 0 3px #333,
+        0 20px 60px rgba(0,0,0,0.6),
+        inset 0 0 4px rgba(255,255,255,0.05);
+      transition: width 0.3s, height 0.3s;
+    }
+
+    /* Dynamic Island (encoche iPhone 14+) */
+    .phone-frame::before {
+      content: '';
+      position: absolute;
+      top: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 126px;
+      height: 36px;
+      background: #000;
+      border-radius: 20px;
+      z-index: 10;
+    }
+
+    /* Bouton latéral droit (power) */
+    .phone-frame::after {
+      content: '';
+      position: absolute;
+      right: -3px;
+      top: 180px;
+      width: 3px;
+      height: 80px;
+      background: #333;
+      border-radius: 0 2px 2px 0;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       ÉCRAN (IFRAME)
+    ═══════════════════════════════════════════════════════════════ */
+    .screen {
+      width: 100%;
+      height: 100%;
+      border: none;
+      border-radius: 44px;
+      background: #000;
+      overflow: hidden;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       VARIANTES D'APPAREILS
+    ═══════════════════════════════════════════════════════════════ */
+    /* iPhone SE (petit) */
+    .phone-frame.iphone-se {
+      width: 375px;
+      height: 667px;
+      border-radius: 44px;
+      padding: 10px;
+    }
+    .phone-frame.iphone-se::before {
+      /* Bouton Home au lieu de Dynamic Island */
+      top: auto;
+      bottom: 10px;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      border: 3px solid #333;
+      background: transparent;
+    }
+    .phone-frame.iphone-se .screen {
+      border-radius: 0;
+    }
+
+    /* iPhone 14 Pro Max (grand) */
+    .phone-frame.iphone-max {
+      width: 430px;
+      height: 932px;
+    }
+
+    /* Android (Pixel) */
+    .phone-frame.pixel {
+      width: 393px;
+      height: 873px;
+      border-radius: 36px;
+      padding: 10px;
+    }
+    .phone-frame.pixel::before {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      top: 24px;
+    }
+    .phone-frame.pixel .screen {
+      border-radius: 28px;
+    }
+
+    /* ═══════════════════════════════════════════════════════════════
+       INFOS
+    ═══════════════════════════════════════════════════════════════ */
+    .info {
+      color: #666;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .info kbd {
+      background: #333;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Barre d'outils -->
+  <div class="toolbar">
+    <label>
+      Appareil :
+      <select id="device-select">
+        <option value="iphone-14">iPhone 14 Pro (393×852)</option>
+        <option value="iphone-se">iPhone SE (375×667)</option>
+        <option value="iphone-max">iPhone 14 Pro Max (430×932)</option>
+        <option value="pixel">Pixel 7 (393×873)</option>
+      </select>
+    </label>
+    <button onclick="reloadApp()">Recharger</button>
+    <button onclick="window.open('index.html', '_blank')">Ouvrir sans cadre</button>
+    <label>
+      Zoom :
+      <input type="range" id="zoom-slider" min="40" max="100" value="65" style="width:80px; cursor:pointer;">
+      <span id="zoom-value">65%</span>
+    </label>
+  </div>
+
+  <!-- Conteneur avec zoom -->
+  <div class="phone-container" id="phone-container">
+    <!-- Cadre téléphone -->
+    <div class="phone-frame" id="phone">
+    <iframe class="screen" src="index.html" id="app-frame"></iframe>
+    </div>
+  </div>
+
+  <!-- Aide -->
+  <p class="info">
+    <kbd>Ctrl</kbd> + <kbd>S</kbd> pour sauvegarder &rarr; Live Server recharge automatiquement
+  </p>
+
+  <script>
+    const phone = document.getElementById('phone');
+    const frame = document.getElementById('app-frame');
+    const select = document.getElementById('device-select');
+
+    // Changer d'appareil
+    select.addEventListener('change', () => {
+      phone.className = 'phone-frame';
+      if (select.value !== 'iphone-14') {
+        phone.classList.add(select.value);
+      }
+    });
+
+    // Recharger l'app dans l'iframe
+    function reloadApp() {
+      frame.src = frame.src;
+    }
+
+    // Raccourci clavier R pour recharger
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'r' && !e.ctrlKey && !e.metaKey) {
+        reloadApp();
+      }
+    });
+  </script>
+
+</body>
+</html>
